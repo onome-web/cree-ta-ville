@@ -166,7 +166,7 @@
 
   /* ---------- dock de construction ---------- */
   .bottombar{
-    width:min(980px,100%);margin:0 auto;
+    width:min(1060px,100%);margin:0 auto;
     border:1px solid var(--line);border-radius:22px;background:var(--paper);
     box-shadow:var(--shadow);padding:9px 12px 11px;backdrop-filter:blur(10px);
   }
@@ -174,7 +174,7 @@
   .tool-cats{display:flex;gap:5px;background:rgba(44,53,44,.08);border-radius:99px;padding:4px}
   body.night .tool-cats{background:rgba(255,255,255,.1)}
   .tool-cat{
-    border:none;background:transparent;border-radius:99px;padding:7px 15px;
+    border:none;background:transparent;border-radius:99px;padding:7px 12px;
     font-weight:900;font-size:13.5px;color:var(--muted);transition:all .18s;white-space:nowrap;
   }
   .tool-cat.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(31,44,34,.18)}
@@ -204,6 +204,8 @@
   .tool[data-tool="bulldozer"]{border-color:rgba(178,58,42,.55);background:#f7e3da !important}
   .tool[data-tool="bulldozer"] .price{color:#b23a2a}
   .tool[data-tool="bulldozer"].selected{outline-color:#b23a2a}
+  .tool.machine{border-color:rgba(154,100,16,.45)}
+  .tool.machine .price{color:#9a6410;font-weight:900}
   body.powerful .tool:hover{transform:translateY(-5px) scale(1.04)}
   body.night .tool{border-color:rgba(255,255,255,.18);color:#22301f}
   body.night .tool.selected{outline-color:#e8a33d}
@@ -309,7 +311,7 @@
     .bottombar{padding:8px 9px 9px;border-radius:20px}
     .dock-top{gap:7px;padding-bottom:7px;flex-wrap:wrap}
     .tool-cats{order:1}
-    .tool-cat{padding:6px 11px;font-size:12.5px}
+    .tool-cat{padding:6px 8px;font-size:12px}
     .sel-info{order:3;flex-basis:100%;justify-content:flex-start;text-align:left;font-size:13px}
     .dock-top .act{order:2;margin-left:auto;min-height:36px;padding:4px 11px;font-size:12.5px}
     .dock-top .act + .act{margin-left:0}
@@ -332,7 +334,7 @@
     .pill .ico{display:none}
     .pill .val{font-size:16px}
     .tool{font-size:9.8px}
-    .tool-cat{padding:6px 9px;font-size:12px}
+    .tool-cat{padding:6px 6.5px;font-size:11.5px}
     .event-desc{font-size:12.5px}
     .event-choices button{min-height:45px;font-size:13px}
     #btnMenu span{display:none}
@@ -531,6 +533,7 @@ window.addEventListener("error",function(e){
   if(b){ b.style.display="block"; b.textContent="Oups, la 3D a eu un souci : "+(e.message||"erreur inconnue")+". Recharge la page pour réessayer."; }
 });
 var COLS=16, ROWS=12, N=COLS*ROWS, TILE=2, SAVE_KEY="cree-ta-ville-v2";
+var HSTEP=0.5, HMIN=-2, HMAX=3; /* niveaux de terrain modifiables par les machines */
 var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var isPhone = Math.min(window.innerWidth,window.innerHeight)<760 || ((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches) && window.innerWidth<1024);
 var cores=navigator.hardwareConcurrency||4, mem=navigator.deviceMemory||4;
@@ -558,9 +561,15 @@ var TOOLS=[
   {id:"hospital", name:"Hôpital",     cost:550, color:"#7d9b76", desc:"Ambulances, bonheur +"},
   {id:"road",     name:"Route",       cost:20,  color:"#4a5058", desc:"Voitures · pont sur la rivière"},
   {id:"tree",     name:"Arbre",       cost:10,  color:"#4c7a3a", desc:"Bonheur +, air pur"},
+  {id:"excavator",name:"Pelleteuse",  cost:60,  color:"#d9a441", desc:"Creuse et baisse le terrain"},
+  {id:"dumptruck",name:"Camion",      cost:80,  color:"#c97a35", desc:"Apporte de la terre : colline"},
+  {id:"grader",   name:"Niveleuse",   cost:50,  color:"#7d9b76", desc:"Aplanit le terrain"},
+  {id:"dredger",  name:"Drague",      cost:150, color:"#4a7ba6", desc:"Crée ou agrandit un lac"},
+  {id:"fill",     name:"Remblai",     cost:120, color:"#c2a878", desc:"Comble l'eau : crée une plage"},
   {id:"bulldozer",name:"Détruire",    cost:0,   color:"#b23a2a", desc:"Arbres et bâtiments · remb. 50 %"}
 ];
 var TOOL_BY_ID={}; TOOLS.forEach(function(t){TOOL_BY_ID[t.id]=t;});
+var MACHINE_TOOLS={excavator:true,dumptruck:true,grader:true,dredger:true,fill:true};
 var CAPACITY={house:4,building:18};
 var JOBS={shop:8,school:10,stadium:14,wind:2,water:2,police:12,fire:12,hospital:16};
 var POWER_USE={house:1,building:4,shop:2,school:3,stadium:6,water:1,police:3,fire:3,hospital:5};
@@ -580,7 +589,8 @@ var state={
   sound:true, vib:true, missionsDone:{},
   pop:0, happy:55, day:1, clock:8.2, speed:1,
   weather:"clair", weatherHours:5, temp:18,
-  floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{}
+  floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{},
+  heights:new Array(N).fill(0), lakes:{}, filled:{}, sand:{}
 };
 var selected="house", undoStack=[], journal=[];
 function save(showTag){
@@ -625,6 +635,19 @@ function load(){
     if(typeof s.safety==="number") state.safety=clamp(s.safety,0,100);
     if(typeof s.eventsWon==="number") state.eventsWon=s.eventsWon;
     if(typeof s.eventsLost==="number") state.eventsLost=s.eventsLost;
+    state.heights=new Array(N).fill(0);
+    if(Array.isArray(s.heights)) s.heights.slice(0,N).forEach(function(v,idx){
+      if(typeof v==="number"&&isFinite(v)) state.heights[idx]=clamp(Math.round(v),HMIN,HMAX);
+    });
+    state.lakes={}; state.filled={}; state.sand={};
+    [["lakes",state.lakes],["filled",state.filled],["sand",state.sand]].forEach(function(pair){
+      var src=s[pair[0]];
+      if(src&&typeof src==="object") Object.keys(src).forEach(function(k){
+        var idx=parseInt(k,10);
+        if(src[k]&&idx>=0&&idx<N) pair[1][idx]=true;
+      });
+    });
+    Object.keys(state.lakes).forEach(function(k){ if(state.grid[k]) delete state.lakes[k]; else state.heights[k]=Math.min(state.heights[k],-1); });
     state.cleared={};
     if(s.cleared&&typeof s.cleared==="object"){
       Object.keys(s.cleared).forEach(function(k){
@@ -673,7 +696,12 @@ var sfx={
   alarm:function(){ beep(1047,.14,"square",.09); beep(1047,.14,"square",.09,.2); beep(1047,.22,"square",.09,.4); },
   cheer:function(){ [659,784,988,1319].forEach(function(f,i){ beep(f,.2,"triangle",.1,i*.09); }); },
   splash:function(){ beep(300,.25,"sine",.12,0,90); beep(180,.3,"triangle",.1,.06,70); },
-  cash:function(){ beep(1180,.08,"sine",.1); beep(1568,.14,"sine",.1,.07); beep(2093,.18,"sine",.08,.15); }
+  cash:function(){ beep(1180,.08,"sine",.1); beep(1568,.14,"sine",.1,.07); beep(2093,.18,"sine",.08,.15); },
+  engine:function(){ for(var i=0;i<5;i++) beep(58+Math.random()*14,.22,"sawtooth",.075,i*.24,44); beep(116,.5,"square",.035,.1,92); },
+  reverse:function(){ beep(1245,.11,"square",.055); beep(1245,.11,"square",.055,.24); beep(1245,.11,"square",.055,.48); },
+  hydraulic:function(){ beep(420,.34,"sine",.045,0,760); beep(760,.3,"sine",.04,.4,430); },
+  dump:function(){ beep(96,.4,"triangle",.13,0,52); beep(210,.18,"sawtooth",.05,.12,90); beep(150,.22,"triangle",.08,.3,70); },
+  dig:function(){ beep(140,.16,"sawtooth",.09,0,66); beep(90,.2,"square",.07,.16,48); }
 };
 var rainNoise=null, rainGain=null;
 function setRainSound(level){
@@ -745,9 +773,12 @@ function computeSim(){
   if(capacity>0&&state.pop/capacity>0.92&&c.park===0) happy-=5;
   if(state.budget<0) happy-=9;
   happy+=clamp(c.hospital*30/popRef,0,8);
+  var lakeCount=Object.keys(state.lakes).length, sandCount=Object.keys(state.sand).length, maxLevel=0;
+  state.heights.forEach(function(h){ if(h>maxLevel)maxLevel=h; });
+  happy+=clamp(lakeCount*1.6,0,6)+clamp(sandCount*0.9,0,4);
   happy+=clamp(c.police*18/popRef,0,6)+clamp(c.fire*14/popRef,0,5);
   /* pollution : bâtiments et voitures contre arbres et parcs */
-  var pollution=clamp(18+c.building*4+c.shop*2.5+c.road*0.55+state.pop*0.16-c.tree*2.4-c.park*6-c.wind*2,0,100);
+  var pollution=clamp(18+c.building*4+c.shop*2.5+c.road*0.55+state.pop*0.16-c.tree*2.4-c.park*6-c.wind*2-Object.keys(state.lakes).length*0.6,0,100);
   if(state.pop>=10) happy-=Math.max(0,pollution-55)*0.22;
   /* risque d'inondation : pluie, proximité de la rivière, digues */
   var riverHomes=0;
@@ -782,7 +813,8 @@ function computeSim(){
     waterUse:waterUse,waterSupply:waterSupply,powerCov:powerCov,waterCov:waterCov,jobCov:jobCov,
     homeCov:homeCov,happyTarget:happy,attract:attract,targetPop:targetPop,
     income:income,upkeep:upkeep,balance:balance,level:level,levelName:levelNames[level],pct:pct,
-    pollution:pollution,floodRisk:floodRisk,riverHomes:riverHomes,safetyTarget:safetyTarget};
+    pollution:pollution,floodRisk:floodRisk,riverHomes:riverHomes,safetyTarget:safetyTarget,
+    lakeCount:lakeCount,sandCount:sandCount,maxLevel:maxLevel};
 }
 var sim=computeSim(), popTrend=0, lastDayReport={income:0,upkeep:0,pop:state.pop};
 var dayAcc={income:0,upkeep:0};
@@ -869,6 +901,11 @@ function toolIcon(id){
     case "hospital": return '<svg viewBox="0 0 100 100"><rect x="20" y="24" width="60" height="64" rx="6" fill="#f2f0e8" '+ink+'/><rect x="15" y="17" width="70" height="11" rx="4" fill="#7d9b76" '+ink+'/><path d="M44 36h12v10h10v12H56v10H44V58H34V46h10Z" fill="#b23a2a" '+ink+'/><rect x="41" y="74" width="18" height="14" rx="3" fill="#3d4a52" '+ink+'/></svg>';
     case "road": return '<svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="10" fill="#454b52" '+ink+'/><g fill="#f2eee2"><rect x="46" y="20" width="8" height="15" rx="2"/><rect x="46" y="43" width="8" height="15" rx="2"/><rect x="46" y="66" width="8" height="15" rx="2"/></g><path d="M20 14v72M80 14v72" stroke="#c8c2b4" stroke-width="4"/></svg>';
     case "tree": return '<svg viewBox="0 0 100 100"><path d="M46 88 L48 58 h5 L54 88 Z" fill="#7a5a40" '+ink+'/><circle cx="50" cy="39" r="23" fill="#52703e" '+ink+'/><circle cx="33" cy="53" r="13" fill="#5c8a4a" '+ink+'/><circle cx="67" cy="53" r="13" fill="#5c7a45" '+ink+'/><circle cx="42" cy="33" r="3.4" fill="#b9553a"/><circle cx="58" cy="45" r="3.4" fill="#b9553a"/></svg>';
+    case "excavator": return '<svg viewBox="0 0 100 100"><rect x="12" y="72" width="46" height="14" rx="7" fill="#333a40" '+ink+'/><path d="M18 72 L26 46 h26 l6 26Z" fill="#e0aa3e" '+ink+'/><rect x="30" y="28" width="22" height="22" rx="5" fill="#e0aa3e" '+ink+'/><rect x="35" y="33" width="13" height="12" rx="3" fill="#b8ccd4"/><path d="M54 42 L78 26 L88 52" fill="none" stroke="#c97a35" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 50 q14 2 10 16 q-12 3-17-7Z" fill="#6e7a82" '+ink+'/><path d="M14 92 q18-8 34 0" fill="none" stroke="#8a6248" stroke-width="5" stroke-linecap="round"/></svg>';
+    case "dumptruck": return '<svg viewBox="0 0 100 100"><path d="M8 34 L58 26 L60 58 L12 60Z" fill="#c97a35" '+ink+'/><path d="M14 32 q16-13 34-4 q-18 7-34 4Z" fill="#8a6248" '+ink+'/><path d="M60 42 h18 l12 14 v6 H60Z" fill="#3e7d74" '+ink+'/><path d="M66 46 h10 l8 10 H66Z" fill="#b8ccd4"/><circle cx="26" cy="72" r="10" fill="#333a40" '+ink+'/><circle cx="74" cy="72" r="10" fill="#333a40" '+ink+'/><circle cx="26" cy="72" r="4" fill="#c8c2b4"/><circle cx="74" cy="72" r="4" fill="#c8c2b4"/><path d="M6 90 h88" stroke="#8a6248" stroke-width="5" stroke-linecap="round"/></svg>';
+    case "grader": return '<svg viewBox="0 0 100 100"><path d="M10 58 L88 50" stroke="#7d9b76" stroke-width="8" stroke-linecap="round"/><rect x="38" y="24" width="24" height="26" rx="6" fill="#e0aa3e" '+ink+'/><rect x="44" y="30" width="13" height="13" rx="3" fill="#b8ccd4"/><path d="M44 72 L72 66 L76 82 L48 88Z" fill="#9aa2a8" '+ink+'/><circle cx="20" cy="70" r="10" fill="#333a40" '+ink+'/><circle cx="86" cy="64" r="10" fill="#333a40" '+ink+'/><circle cx="20" cy="70" r="4" fill="#c8c2b4"/><circle cx="86" cy="64" r="4" fill="#c8c2b4"/><path d="M6 92 h88" stroke="#a3a862" stroke-width="5" stroke-linecap="round"/></svg>';
+    case "dredger": return '<svg viewBox="0 0 100 100"><path d="M12 66 h62 l-9 16 H22Z" fill="#4a7ba6" '+ink+'/><rect x="24" y="42" width="24" height="24" rx="5" fill="#e8e2d2" '+ink+'/><rect x="30" y="48" width="12" height="11" rx="3" fill="#b8ccd4"/><path d="M48 44 L78 20 L88 46" fill="none" stroke="#d9a441" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 46 v18" stroke="#6e7a82" stroke-width="6" stroke-linecap="round"/><path d="M6 90 q11-8 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#5d94b5" stroke-width="5" stroke-linecap="round"/></svg>';
+    case "fill": return '<svg viewBox="0 0 100 100"><path d="M6 30 L54 22 L57 54 L10 56Z" fill="#c2a878" '+ink+'/><path d="M12 28 q15-12 32-3 q-16 6-32 3Z" fill="#e3cf9f" '+ink+'/><path d="M57 40 h17 l12 13 v7 H57Z" fill="#b9553a" '+ink+'/><path d="M63 44 h9 l8 9 H63Z" fill="#b8ccd4"/><circle cx="24" cy="68" r="10" fill="#333a40" '+ink+'/><circle cx="72" cy="68" r="10" fill="#333a40" '+ink+'/><path d="M14 84 q14-10 28 0 q14 8 28 0" fill="none" stroke="#d8c69c" stroke-width="7" stroke-linecap="round"/><path d="M70 84 q10-6 20 0" fill="none" stroke="#5d94b5" stroke-width="5" stroke-linecap="round"/></svg>';
     case "bulldozer": return '<svg viewBox="0 0 100 100"><path d="M18 78 L30 42 h33 l10 20" fill="#d9a441" '+ink+'/><rect x="38" y="23" width="25" height="23" rx="5" fill="#d9a441" '+ink+'/><rect x="43" y="28" width="15" height="13" rx="3" fill="#b8ccd4"/><path d="M73 62 L91 58 L91 84 L73 80 Z" fill="#9aa2a8" '+ink+'/><rect x="14" y="72" width="57" height="15" rx="7.5" fill="#333a40" '+ink+'/></svg>';
   }
   return "";
@@ -876,9 +913,9 @@ function toolIcon(id){
 var toolsEl=document.getElementById("tools");
 TOOLS.forEach(function(t){
   var b=document.createElement("button");
-  b.type="button"; b.className="tool"; b.setAttribute("data-tool",t.id);
+  b.type="button"; b.className="tool"+(MACHINE_TOOLS[t.id]?" machine":""); b.setAttribute("data-tool",t.id);
   b.style.background="color-mix(in srgb, "+t.color+" 15%, white)";
-  b.setAttribute("aria-label",t.id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer, remboursement 50 %":t.name+(t.cost?" — "+t.cost+" euros":""));
+  b.setAttribute("aria-label",t.id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer, remboursement 50 %":MACHINE_TOOLS[t.id]?t.name+" — machine de chantier, "+t.cost+" euros par utilisation. "+t.desc:t.name+(t.cost?" — "+t.cost+" euros":""));
   b.innerHTML='<span class="t-ico">'+toolIcon(t.id)+'</span><span>'+t.name+'</span>'
     +(t.id==="bulldozer"?'<span class="price">Remb. 50 %</span>':t.cost?'<span class="price">'+coinSVG()+fmt(t.cost)+'</span>':'<span class="price">Gratuit</span>')
     +'<small>'+t.desc+'</small>';
@@ -889,7 +926,8 @@ var TOOL_CATS=[
   {id:"habiter",name:"Habiter",tools:["house","building","shop"]},
   {id:"ville",name:"Ville",tools:["school","park","stadium"]},
   {id:"services",name:"Services",tools:["police","fire","hospital","wind","water"]},
-  {id:"dehors",name:"Dehors",tools:["road","tree","bulldozer"]}
+  {id:"dehors",name:"Dehors",tools:["road","tree","bulldozer"]},
+  {id:"machines",name:"Machines",tools:["excavator","dumptruck","grader","dredger","fill","bulldozer"]}
 ];
 var activeCat="habiter";
 function toolCat(id){
@@ -927,6 +965,7 @@ function selectTool(id,feedback){
   document.getElementById("selDot").style.background=t.color;
   document.getElementById("selInfo").textContent=
     id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer (rembourse 50 %)":
+    MACHINE_TOOLS[id]?t.name+" · "+fmt(t.cost)+" € par chantier · "+t.desc:
     t.name+" · "+fmt(t.cost)+" € · "+t.desc;
   if(window.__cityGhost) window.__cityGhost();
   if(feedback){ sfx.select(); vibrate(12); }
@@ -1038,6 +1077,7 @@ var MISSIONS=[
   {id:"m8",title:"Plein emploi",desc:"60 habitants et presque tout le monde au travail",reward:900,test:function(s){return state.pop>=60&&s.jobCov>=0.9;}},
   {id:"m9",title:"Ville protégée",desc:"1 commissariat + 1 caserne de pompiers",reward:700,test:function(s){return s.c.police>=1&&s.c.fire>=1;}},
   {id:"m10",title:"Maire réactif",desc:"Gère bien 3 événements",reward:800,test:function(s){return state.eventsWon>=3;}},
+  {id:"m11",title:"Paysagiste",desc:"Avec les Machines : crée un lac ou une colline",reward:400,test:function(s){return s.lakeCount>=1||s.maxLevel>=2;}},
   {id:"m6",title:"Grande métropole",desc:"Atteins 160 habitants",reward:1500,test:function(s){return state.pop>=160;}}
 ];
 function renderMissions(){
@@ -1259,18 +1299,37 @@ var RIVER_TILES={};
 [[12,0],[12,1],[11,2],[11,3],[10,4],[10,5],[10,6],[9,7],[9,8],[8,9],[8,10],[8,11],
  [13,8],[14,8],[13,9],[14,9],[13,10],[14,10]].forEach(function(p){ RIVER_TILES[p[1]*COLS+p[0]]=true; });
 function isRiverTile(i){ return !!(typeof RIVER_TILES!=="undefined"&&RIVER_TILES&&RIVER_TILES[i]); }
+function isLakeTile(i){ return !!state.lakes[i]; }
+function isWaterTile(i){ return isLakeTile(i)||(isRiverTile(i)&&!state.filled[i]); }
+function isSandTile(i){ return !!state.sand[i]; }
+function tileLevel(i){ return state.heights[i]||0; }
+function tileDelta(i){ return tileLevel(i)*HSTEP+(state.filled[i]?0.95:0); }
+function tileSurfaceY(i){
+  if(isWaterTile(i)) return -0.1;
+  if(state.filled[i]) return 0.1+tileLevel(i)*HSTEP;
+  return 0.04+tileLevel(i)*HSTEP;
+}
+function adjacentTiles(i){
+  var x=i%COLS,y=Math.floor(i/COLS),out=[];
+  [[0,1],[1,0],[0,-1],[-1,0]].forEach(function(d){
+    var nx=x+d[0],ny=y+d[1];
+    if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS) out.push(ny*COLS+nx);
+  });
+  return out;
+}
 function nearRiver(i){
   var x=i%COLS,y=Math.floor(i/COLS);
   for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
     var nx=x+dx,ny=y+dy;
-    if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS&&isRiverTile(ny*COLS+nx)) return true;
+    if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS&&isWaterTile(ny*COLS+nx)) return true;
   }
   return false;
 }
 function terrainType(i){
-  if(isRiverTile(i)) return "river";
+  if(isWaterTile(i)) return "river";
+  if(isSandTile(i)) return "beach";
   var x=i%COLS,y=Math.floor(i/COLS);
-  if((isRiverTile(i-1)&&x>0||isRiverTile(i+1)&&x<COLS-1||isRiverTile(i-COLS)||isRiverTile(i+COLS))&&hash(i+55)>0.72) return "beach";
+  if((isWaterTile(i-1)&&x>0||isWaterTile(i+1)&&x<COLS-1||isWaterTile(i-COLS)||isWaterTile(i+COLS))&&hash(i+55)>0.72) return "beach";
   /* juste deux petits bosquets dans les coins et un bout de champ :
      le reste est un grand terrain dégagé, prêt à construire */
   if((x===0&&y<=1)||(x===1&&y===0)||(x>=14&&y===0)) return "forest";
@@ -1278,7 +1337,8 @@ function terrainType(i){
   return "meadow";
 }
 function hasNaturalDecor(i){
-  if(isRiverTile(i)||state.grid[i]||state.cleared[i]) return false;
+  if(isWaterTile(i)||state.grid[i]||state.cleared[i]) return false;
+  if(isSandTile(i)) return true;
   var tt=terrainType(i);
   if(tt==="forest"||tt==="field"||tt==="beach") return true;
   return hash(i+29)>0.94||hash(i+37)>0.92||hash(i+43)>0.94;
@@ -1857,7 +1917,7 @@ function roadArm(g,dir,len,width,material,y,thick){
 function buildRoad(i){
   var g=new THREE.Group(), n=neighborsOf(i);
   var any=n.up||n.down||n.left||n.right;
-  if(isRiverTile(i)){
+  if(isWaterTile(i)){
     /* pont en arc : tablier courbé, garde-corps tubulaires, piles en pierre */
     var vertical=(n.up||n.down)&&!(n.left||n.right);
     var bridge=new THREE.Group();
@@ -2042,12 +2102,84 @@ var BUILDERS={house:buildHouse,building:buildBuilding,shop:buildShop,school:buil
   stadium:buildStadium,wind:buildWind,water:buildWater,police:buildPolice,fire:buildFire,hospital:buildHospital,road:buildRoad,tree:buildTreeTile};
 function buildObject(type,i){
   if(type==="bulldozer") return mergeStatic(buildBulldozerGhost());
+  if(MACHINE_TOOLS[type]) return buildMachineModel(type);
   return mergeStatic(BUILDERS[type](i));
 }
 
 /* ===== paysage sculpté : île douce, rivière courbée, aucun damier ===== */
 var world=new THREE.Group(); scene.add(world);
 var terrainDecor=new Array(N).fill(null);
+var terrainPatches=new Array(N).fill(null);
+var groundGeoRef=null, groundBaseY=null, groundBaseCol=null, groundNearIdx=[];
+function userDeltaAt(x,z){
+  var gx=clamp(x/TILE+(COLS-1)/2,0,COLS-1), gz=clamp(z/TILE+(ROWS-1)/2,0,ROWS-1);
+  var x0=Math.floor(gx), z0=Math.floor(gz);
+  var x1=Math.min(COLS-1,x0+1), z1=Math.min(ROWS-1,z0+1);
+  var fx=gx-x0, fz=gz-z0;
+  fx=fx*fx*(3-2*fx); fz=fz*fz*(3-2*fz);
+  var d00=tileDelta(z0*COLS+x0), d10=tileDelta(z0*COLS+x1),
+      d01=tileDelta(z1*COLS+x0), d11=tileDelta(z1*COLS+x1);
+  var d=lerp(lerp(d00,d10,fx),lerp(d01,d11,fx),fz);
+  var out=Math.hypot(Math.max(0,Math.abs(x)-16.2),Math.max(0,Math.abs(z)-12.2));
+  return d*(1-smoothstep(0,4.6,out));
+}
+var _gcSand=null,_gcDirt=null,_gcRock=null,_gcBed=null,_gcTmp=null;
+function refreshGround(){
+  if(!groundGeoRef) return;
+  if(!_gcSand){ _gcSand=new THREE.Color("#dcc79e"); _gcDirt=new THREE.Color("#8a6a4c");
+    _gcRock=new THREE.Color("#9a9a8c"); _gcBed=new THREE.Color("#6d8a7a"); _gcTmp=new THREE.Color(); }
+  var pos=groundGeoRef.attributes.position, col=groundGeoRef.attributes.color;
+  for(var k=0;k<groundNearIdx.length;k++){
+    var vi=groundNearIdx[k], vx=pos.getX(vi), vz=pos.getZ(vi);
+    pos.setY(vi,groundBaseY[vi]+userDeltaAt(vx,vz));
+    _gcTmp.setRGB(groundBaseCol[vi*3],groundBaseCol[vi*3+1],groundBaseCol[vi*3+2]);
+    var gx=Math.round(vx/TILE+(COLS-1)/2), gz=Math.round(vz/TILE+(ROWS-1)/2);
+    if(gx>=0&&gx<COLS&&gz>=0&&gz<ROWS){
+      var ti=gz*COLS+gx, lvl=tileLevel(ti);
+      if(isLakeTile(ti)) _gcTmp.lerp(_gcBed,0.8);
+      else if(isSandTile(ti)) _gcTmp.lerp(_gcSand,0.88);
+      else if(lvl<=-1) _gcTmp.lerp(_gcDirt,clamp(-lvl*0.55,0,0.9));
+      else if(lvl>=2) _gcTmp.lerp(_gcRock,clamp((lvl-1)*0.34,0,0.7));
+    }
+    col.setXYZ(vi,_gcTmp.r,_gcTmp.g,_gcTmp.b);
+  }
+  pos.needsUpdate=true; col.needsUpdate=true;
+  groundGeoRef.computeVertexNormals();
+  if(typeof renderer!=="undefined") renderer.shadowMap.needsUpdate=true;
+}
+function refreshTerrainPatch(i,scaleIn){
+  if(terrainPatches[i]){ world.remove(terrainPatches[i]); terrainPatches[i]=null; }
+  var p=tilePos(i), g=new THREE.Group();
+  g.position.set(p.x,0,p.z);
+  if(isLakeTile(i)){
+    var rim=blobPatch(g,1.14,1.08,"#dcc79e",0,0,i+601,-0.16);
+    rim.castShadow=false;
+    var wat=blobPatch(g,1.05,1.0,new THREE.MeshStandardMaterial({
+      color:0x4a90b2,roughness:0.1,metalness:0.06,transparent:true,opacity:0.94}),0,0,i+607,-0.1);
+    wat.receiveShadow=true;
+    if(hash(i+613)>0.45){
+      for(var r=0;r<3;r++){
+        var reed=addMesh(g,cylGeo(0.016,0.028,0.5,6),mat("#6a8a52",0.95),
+          -0.82+hash(i+r*7)*0.3,0.08,0.72+hash(i+r*11)*0.2,false);
+        reed.rotation.z=(hash(i+r)-0.5)*0.3;
+      }
+    }
+  }else if(state.filled[i]){
+    var mound=ball(g,1.12,0,-0.06,0,"#dcc79e",0.17);
+    mound.scale.x=1.08; mound.castShadow=false;
+    var flat=blobPatch(g,1.16,1.06,"#e3cf9f",0,0,i+617,0.1);
+    flat.castShadow=false;
+  }else return;
+  if(scaleIn&&!reducedMotion){
+    g.scale.set(0.15,1,0.15);
+    buildAnims.push({obj:g,t:0,dur:0.7,mode:"patch"});
+  }
+  world.add(g); terrainPatches[i]=g;
+}
+function refreshAllTerrain(){
+  refreshGround();
+  for(var i=0;i<N;i++) refreshTerrainPatch(i,false);
+}
 var riverFoam=[], floodOverlays=[], snowCover=null, dikeGroup=null, waterTex=null;
 var RIVER_POINTS=[
   [11.5,-30],[10.2,-21],[9.2,-14],[9,-11],[9,-9],[8,-7],[8,-5],[6,-3],[6,-1],[6,1],[4,3],[4,5],[2,7],[2,9],[1,11],[0.2,16],[-0.8,23],[-1.6,31]
@@ -2157,6 +2289,14 @@ function waterTexture(){
   }
   groundGeo.setAttribute("color",new THREE.BufferAttribute(colors,3));
   groundGeo.computeVertexNormals();
+  groundGeoRef=groundGeo;
+  groundBaseY=new Float32Array(posAttr.count);
+  groundBaseCol=colors.slice();
+  groundNearIdx=[];
+  for(var gi=0;gi<posAttr.count;gi++){
+    groundBaseY[gi]=posAttr.getY(gi);
+    if(Math.abs(posAttr.getX(gi))<=21.5&&Math.abs(posAttr.getZ(gi))<=17.5) groundNearIdx.push(gi);
+  }
   var ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.98}));
   ground.receiveShadow=true;
   scene.add(ground);
@@ -2282,9 +2422,23 @@ function buildTerrainDecor(i){
   if(terrainDecor[i]){ world.remove(terrainDecor[i]); terrainDecor[i]=null; }
   if(state.grid[i]||state.cleared[i]) return;
   var tt=terrainType(i), p=tilePos(i), g=new THREE.Group();
-  g.position.set(p.x,Math.max(0.02,terrainHeight(p.x,p.z))+0.02,p.z);
+  g.position.set(p.x,tileSurfaceY(i)+0.02,p.z);
   if(tt==="river") return;
-  if(tt==="forest"){
+  if(isSandTile(i)){
+    ball(g,0.16,-0.62,0.06,0.55,"#b8b2a4",0.6);
+    ball(g,0.11,0.66,0.05,-0.5,"#a8a294",0.6);
+    addMesh(g,cylGeo(0.025,0.035,0.85,7),mat("#8a6248",0.9),0.42,0.42,0.34,false);
+    lathe(g,[[0.62,0],[0.56,0.05],[0.28,0.22],[0.02,0.32]],pick(["#c97a8a","#d9a441","#3e7d74"],i),0.42,0.82,0.34,18);
+    flowerDots(g,-0.4,-0.55,0.24,4,i+419);
+  }else if(tileLevel(i)<=-1){
+    ball(g,0.24,-0.55,0.08,0.45,"#9a8d78",0.65);
+    ball(g,0.17,0.58,0.06,-0.42,"#8a7a64",0.6);
+    ball(g,0.13,0.3,0.05,0.62,"#a89a82",0.6);
+  }else if(tileLevel(i)>=2){
+    makeTree(g,-0.5,-0.45,0.72,i+810,-1,true);
+    ball(g,0.26,0.55,0.09,0.4,"#9a9a8c",0.65);
+    ball(g,0.16,0.62,0.06,-0.55,"#a8a294",0.6);
+  }else if(tt==="forest"){
     var n=1+Math.floor(hash(i+3)*2);
     for(var t=0;t<n;t++){
       makeTree(g,-0.62+hash(i+t*7)*1.24,-0.62+hash(i+t*11)*1.24,0.78+hash(i+t*13)*0.55,i*10+t+400,-1,true);
@@ -2368,21 +2522,45 @@ function clearTileObject(i){
   if(tileGroups[i]){ world.remove(tileGroups[i]); tileGroups[i]=null; }
   dynamicParts=dynamicParts.filter(function(p){return p.tile!==i;});
 }
+function applySlopeTilt(g,i){
+  var x=i%COLS,y=Math.floor(i/COLS);
+  var e=x<COLS-1?tileDelta(i+1):tileDelta(i), w=x>0?tileDelta(i-1):tileDelta(i);
+  var so=y<ROWS-1?tileDelta(i+COLS):tileDelta(i), no=y>0?tileDelta(i-COLS):tileDelta(i);
+  g.rotation.z=clamp(Math.atan2(e-w,2*TILE),-0.34,0.34);
+  g.rotation.x=clamp(Math.atan2(no-so,2*TILE),-0.34,0.34);
+}
 function setTileObject(i,animate,delay){
   clearTileObject(i);
   buildTerrainDecor(i);
   var v=state.grid[i];
   if(!v) return;
   var g=buildObject(v,i), p=tilePos(i);
-  var baseY=Math.max(0.02,terrainHeight(p.x,p.z))+0.02;
-  if(isRiverTile(i)) baseY=0.02;
+  var baseY=(v==="road"&&isWaterTile(i))?0.02:tileSurfaceY(i)+0.02;
+  if(v!=="road"&&v!=="tree"&&v!=="park"&&(tileLevel(i)!==0||isSandTile(i)||nearRiver(i))){
+    var plinth=box(g,1.74,0.6,1.74,0,-0.26,0,"#b8ab94",0.16,false);
+    plinth.receiveShadow=true;
+  }
   g.position.set(p.x,baseY,p.z);
+  if(v==="road"&&!isWaterTile(i)) applySlopeTilt(g,i);
   g.userData.baseY=baseY;
   if(!g.userData.baseScale) g.userData.baseScale=1;
   world.add(g); tileGroups[i]=g;
   if(animate&&!reducedMotion){
     g.scale.setScalar(0.01);
     buildAnims.push({obj:g,t:-(delay||0),dur:v==="road"||v==="tree"?0.42:0.68,mode:"in"});
+  }
+}
+function updateTileY(i){
+  var v=state.grid[i];
+  if(tileGroups[i]){
+    var y=(v==="road"&&isWaterTile(i))?0.02:tileSurfaceY(i)+0.02;
+    tileGroups[i].position.y=y;
+    tileGroups[i].userData.baseY=y;
+    if(v==="road"&&!isWaterTile(i)) applySlopeTilt(tileGroups[i],i);
+  }
+  if(terrainDecor[i]){
+    terrainDecor[i].position.y=tileSurfaceY(i)+0.02;
+    terrainDecor[i].userData.baseY=terrainDecor[i].position.y;
   }
 }
 function rebuildAllTiles(animateStagger){
@@ -2402,19 +2580,33 @@ var particleGeo=sphereGeo(0.09);
 function burst(i,color,count){
   if(reducedMotion) return;
   var p=tilePos(i), n=count||(powerful?26:isPhone?12:18);
+  var by=Math.max(0.3,tileSurfaceY(i)+0.7);
   for(var k=0;k<n;k++){
     var m=new THREE.Mesh(particleGeo,mat(k%3===0?"#ffffff":color,0.7));
-    m.position.set(p.x,0.7,p.z);
+    m.position.set(p.x,by,p.z);
     m.scale.setScalar(0.6+Math.random()*1.1);
     scene.add(m);
     particles.push({obj:m,vx:(Math.random()-0.5)*4.4,vy:3+Math.random()*3.4,vz:(Math.random()-0.5)*4.4,life:0.75+Math.random()*0.4,t:0});
   }
   var ring=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.06,10,36),
     new THREE.MeshBasicMaterial({color:new THREE.Color(color),transparent:true,opacity:0.9}));
-  ring.rotation.x=Math.PI/2; ring.position.set(p.x,0.22,p.z); scene.add(ring);
+  ring.rotation.x=Math.PI/2; ring.position.set(p.x,Math.max(0.12,tileSurfaceY(i)+0.2),p.z); scene.add(ring);
   particles.push({obj:ring,ring:true,life:0.55,t:0});
 }
 
+function dustPuff(x,y,z,color,count,spread,up){
+  if(reducedMotion) return;
+  var n=count||6;
+  for(var k=0;k<n;k++){
+    var m=new THREE.Mesh(particleGeo,new THREE.MeshStandardMaterial({
+      color:new THREE.Color(color),roughness:1,transparent:true,opacity:0.75}));
+    m.position.set(x+(Math.random()-0.5)*(spread||1.1),y+Math.random()*0.25,z+(Math.random()-0.5)*(spread||1.1));
+    m.scale.setScalar(1.1+Math.random()*1.7);
+    scene.add(m);
+    particles.push({obj:m,dust:true,vx:(Math.random()-0.5)*1.5,vy:(up==null?0.9:up)+Math.random()*0.9,
+      vz:(Math.random()-0.5)*1.5,life:0.8+Math.random()*0.6,t:0});
+  }
+}
 /* aperçu fantôme */
 var ghost=null, ghostTile=-1, ghostType=null, ghostValid=false;
 var ghostRing=new THREE.Mesh(new THREE.TorusGeometry(1.02,0.07,7,20),
@@ -2426,7 +2618,9 @@ function clearGhost(){
 }
 function showGhost(i){
   if(i<0){ clearGhost(); return; }
-  var valid=selected==="bulldozer"?(!!state.grid[i]||hasNaturalDecor(i)):(!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&!(isRiverTile(i)&&selected!=="road"));
+  var valid=selected==="bulldozer"?(!!state.grid[i]||hasNaturalDecor(i)):
+    MACHINE_TOOLS[selected]?(machineCheck(selected,i).ok&&state.budget>=TOOL_BY_ID[selected].cost):
+    (!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&!(isWaterTile(i)&&selected!=="road"));
   if(ghostTile===i&&ghostType===selected&&ghostValid===valid) return;
   clearGhost();
   ghostTile=i; ghostType=selected; ghostValid=valid;
@@ -2445,7 +2639,7 @@ function showGhost(i){
     if(o.isSprite) o.visible=false;
   });
   var p=tilePos(i);
-  var gy=Math.max(0.02,terrainHeight(p.x,p.z))+0.05;
+  var gy=(isWaterTile(i)?0.02:tileSurfaceY(i))+0.05;
   ghost.position.set(p.x,gy,p.z);
   ghost.userData.baseY=gy;
   scene.add(ghost);
@@ -2549,7 +2743,7 @@ function makeServiceVehicle(kind){
 function walkable(i){
   var v=state.grid[i];
   if(v==="road"||v==="park"||v==="tree") return true;
-  return !v&&!isRiverTile(i);
+  return !v&&!isWaterTile(i);
 }
 function randomWalkable(){
   var opts=[];
@@ -2568,7 +2762,7 @@ function tilesOf(type){
 }
 function agentPos(tile,jitter){
   var p=tilePos(tile);
-  var y=(state.grid[tile]==="road"&&isRiverTile(tile))?0.68:0.12;
+  var y=(state.grid[tile]==="road"&&isWaterTile(tile))?0.68:tileSurfaceY(tile)+0.1;
   return new THREE.Vector3(p.x+(jitter?(Math.random()-0.5)*0.9:0),y,p.z+(jitter?(Math.random()-0.5)*0.9:0));
 }
 function stepToward(agent,goal,roadOnly){
@@ -2585,7 +2779,7 @@ function stepToward(agent,goal,roadOnly){
       if(nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
       var j=ny*COLS+nx;
       if(seen[j]) continue;
-      if(roadOnly?state.grid[j]==="road":(walkable(j)||j===goal)){
+      if(roadOnly?state.grid[j]==="road":((walkable(j)||j===goal)&&Math.abs(tileLevel(j)-tileLevel(cur))<=2)){
         seen[j]=true; prevMap[j]=cur; queue.push(j);
       }
     }
@@ -2663,7 +2857,7 @@ function syncAgents(){
         ? lastHomeTile : homes[Math.floor(Math.random()*homes.length)];
       p.tile=home; p.home=home;
       var hp=tilePos(home);
-      p.obj.position.set(hp.x+(Math.random()-0.5)*0.7,0.12,hp.z+1.05);
+      p.obj.position.set(hp.x+(Math.random()-0.5)*0.7,tileSurfaceY(home)+0.1,hp.z+1.05);
       p.wait=Math.random()*0.5;
     }else{
       p.tile=randomWalkable(); p.obj.position.copy(agentPos(p.tile,true));
@@ -2723,7 +2917,7 @@ function updateAgents(dt,time){
     if(p.playT>0){
       p.playT-=dt;
       var jump=p.child?Math.abs(Math.sin(time*6+p.phase))*0.16:Math.sin(time*2+p.phase)*0.02;
-      p.obj.position.y=0.12+jump;
+      p.obj.position.y=tileSurfaceY(p.tile)+0.1+jump;
       p.obj.rotation.y+=dt*(p.child?2.4:0.5);
       p.armL.rotation.x=Math.sin(time*7+p.phase)*0.9;
       p.armR.rotation.x=-Math.sin(time*7+p.phase)*0.9;
@@ -2754,7 +2948,7 @@ function updateAgents(dt,time){
       p.obj.position.y=baseY+Math.abs(Math.sin(time*(p.child?11:9)+p.phase))*(p.child?0.075:0.05);
     }else if(p.playT<=0){
       p.legL.rotation.x*=0.85; p.legR.rotation.x*=0.85;
-      p.obj.position.y=(state.grid[p.tile]==="road"&&isRiverTile(p.tile)?0.68:0.12)+Math.sin(time*2+p.phase)*0.015;
+      p.obj.position.y=(state.grid[p.tile]==="road"&&isWaterTile(p.tile)?0.68:tileSurfaceY(p.tile)+0.1)+Math.sin(time*2+p.phase)*0.015;
     }
   });
   cars.forEach(function(c){
@@ -2788,7 +2982,7 @@ function updateAgents(dt,time){
           /* pas de route jusqu'au bout : le véhicule s'approche en ligne droite */
           var tp=tilePos(v.target);
           v.from.copy(v.obj.position);
-          v.to.set(tp.x+(Math.random()-0.5)*1.4,0.14,tp.z+1.3);
+          v.to.set(tp.x+(Math.random()-0.5)*1.4,tileSurfaceY(v.target)+0.12,tp.z+1.3);
           v.tile=v.target; v.t=0; v.dur=Math.max(0.6,v.from.distanceTo(v.to)/5.5);
         }
       }
@@ -2843,7 +3037,7 @@ function updateThief(dt,time){
     var swing=Math.sin(time*13+p.phase)*0.7;
     p.legL.rotation.x=swing; p.legR.rotation.x=-swing;
     p.armL.rotation.x=-swing; p.armR.rotation.x=swing;
-    p.obj.position.y=0.12+Math.abs(Math.sin(time*13+p.phase))*0.08;
+    p.obj.position.y=tileSurfaceY(p.tile)+0.1+Math.abs(Math.sin(time*13+p.phase))*0.08;
   }
 }
 function dispatchService(kind,targetTile,stayDur){
@@ -2870,7 +3064,7 @@ function dispatchService(kind,targetTile,stayDur){
   }else{
     v.tile=goal;
     var tp=tilePos(goal);
-    v.obj.position.set(tp.x-9,0.14,tp.z+4);
+    v.obj.position.set(tp.x-9,tileSurfaceY(goal)+0.12,tp.z+4);
     v.from.copy(v.obj.position);
     v.to.copy(agentPos(goal,false));
     v.t=0; v.dur=2.2;
@@ -3049,7 +3243,8 @@ document.getElementById("camReset").addEventListener("click",function(){
 
 /* ================= construire / détruire ================= */
 function snapshot(){
-  undoStack.push(JSON.stringify({grid:state.grid,budget:state.budget,missionsDone:state.missionsDone,pop:state.pop,cleared:state.cleared}));
+  undoStack.push(JSON.stringify({grid:state.grid,budget:state.budget,missionsDone:state.missionsDone,pop:state.pop,cleared:state.cleared,
+    heights:state.heights.map(function(h){return Math.round(h);}),lakes:state.lakes,filled:state.filled,sand:state.sand}));
   if(undoStack.length>40) undoStack.shift();
 }
 var strokeSnapshotted=false;
@@ -3059,11 +3254,16 @@ function afterChange(pulseId){
 }
 function tryPlace(i,isDrag){
   if(i<0) return false;
+  if(MACHINE_TOOLS[selected]) return isDrag?false:enqueueMachine(i);
+  if(machineJob&&machineJob.affected.indexOf(i)>=0){
+    if(!isDrag){ sfx.error(); vibrate(25); toast("Chantier en cours ici : laisse la machine finir son travail."); }
+    return false;
+  }
   var current=state.grid[i];
   if(selected==="bulldozer"){
     if(!current){
-      if(isRiverTile(i)){
-        if(!isDrag){ sfx.error(); vibrate(25); toast("On ne détruit pas la rivière ! Pose une route dessus pour faire un pont."); }
+      if(isWaterTile(i)){
+        if(!isDrag){ sfx.error(); vibrate(25); toast(isLakeTile(i)?"C'est un lac ! Utilise le Remblai (Machines) pour le combler en plage.":"On ne détruit pas la rivière ! Pose une route dessus pour un pont, ou un Remblai pour une plage."); }
         return false;
       }
       if(!hasNaturalDecor(i)){
@@ -3078,7 +3278,7 @@ function tryPlace(i,isDrag){
       if(decor&&!reducedMotion) buildAnims.push({obj:decor,t:0,dur:0.34,mode:"out"});
       else if(decor) world.remove(decor);
       burst(i,"#7a9e5c",powerful?20:12);
-      if(!isDrag){ sfx.demolish(); vibrate(40); }
+      if(!isDrag){ sfx.demolish(); vibrate(40); spawnVisualBulldozer(i); }
       afterChange(null);
       if(!isDrag) toast(wasForest?"Arbres supprimés : terrain dégagé, tu peux construire ici.":"Terrain défriché : tu peux construire ici.");
       return true;
@@ -3106,8 +3306,8 @@ function tryPlace(i,isDrag){
     if(!isDrag){ sfx.error(); vibrate(25); toast("Cette case est déjà occupée par : "+TOOL_BY_ID[current].name.toLowerCase()+". Utilise Détruire pour la libérer."); }
     return false;
   }
-  if(isRiverTile(i)&&selected!=="road"){
-    if(!isDrag){ sfx.error(); vibrate(25); toast("C'est la rivière ! Pose une route dessus pour construire un pont."); }
+  if(isWaterTile(i)&&selected!=="road"){
+    if(!isDrag){ sfx.error(); vibrate(25); toast(isLakeTile(i)?"C'est un lac ! Comble-le avec le Remblai (Machines) pour construire dessus, ou pose une route pour un pont.":"C'est la rivière ! Pose une route dessus pour un pont, ou un Remblai pour créer une plage."); }
     return false;
   }
   var t=TOOL_BY_ID[selected];
@@ -3144,13 +3344,393 @@ function tryPlace(i,isDrag){
     sfx.popIn();
     toast(newcomers+" habitant"+(newcomers>1?"s arrivent":" arrive")+" ! Regarde-les sortir de la maison et se promener.",3000);
   }
-  if(selected==="road"&&isRiverTile(i)) toast("Pont construit ! Les voitures et les habitants peuvent traverser la rivière.");
+  if(selected==="road"&&isWaterTile(i)) toast("Pont construit ! Les voitures et les habitants peuvent traverser l'eau.");
   if(selected==="police") toast("Commissariat ouvert : la police patrouille et arrête les voleurs plus vite.");
   if(selected==="fire") toast("Caserne prête : les pompiers interviennent sur les incendies et les inondations.");
   if(selected==="hospital") toast("Hôpital ouvert : les ambulances veillent sur les habitants.");
   if(selected==="wind") toast("Éolienne en marche : elle alimente 75 points d'électricité.");
   if(selected==="water") toast("Château d'eau prêt : il alimente 75 points d'eau.");
   return true;
+}
+
+/* ================= machines de chantier ================= */
+var machineQueue=[], machineJob=null, visualJobs=[];
+function buildMachineModel(tool){
+  var g=new THREE.Group(), parts={wheels:[]};
+  function wheel(x,z,r){
+    var w=addMesh(g,cylGeo(r,r,0.16,16),mat("#262b30",0.85),x,r,z,true);
+    w.rotation.z=Math.PI/2; parts.wheels.push(w);
+    var hub=addMesh(g,cylGeo(r*0.45,r*0.45,0.18,12),mat("#c8c2b4",0.6),x,r,z,false);
+    hub.rotation.z=Math.PI/2;
+    return w;
+  }
+  function beacon(x,y,z){
+    var bm=new THREE.MeshBasicMaterial({color:0xffa03d});
+    var b=ball(g,0.09,x,y,z,bm,0.85); b.castShadow=false;
+    parts.beaconMat=bm;
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb45e,transparent:true,opacity:0.8,depthWrite:false}));
+    glow.scale.set(0.85,0.85,1); glow.position.set(x,y,z); g.add(glow);
+    parts.beaconGlow=glow;
+  }
+  if(tool==="excavator"||tool==="dredger"){
+    var dredge=tool==="dredger";
+    if(dredge){
+      roundedWall(g,1.18,0.52,2.05,0.24,0,0.3,0,"#4a7ba6");
+      var bow=ball(g,0.55,0,0.3,1.0,"#4a7ba6",0.5); bow.scale.x=1.05;
+      box(g,1.24,0.12,2.1,0,0.58,0,"#d8cdb6",0.05,false);
+      roundedWall(g,0.72,0.66,0.72,0.18,-0.18,0.95,-0.55,"#f2ead8");
+      box(g,0.5,0.38,0.05,-0.18,1.02,-0.17,glassMat,0.02,false);
+      addMesh(g,cylGeo(0.05,0.07,0.5,8),mat("#333a40",0.7),0.38,0.95,-0.8,false);
+      beacon(-0.18,1.42,-0.55);
+    }else{
+      [-0.44,0.44].forEach(function(px){
+        roundedWall(g,0.32,0.38,1.35,0.17,px,0.21,0,"#333a40");
+        for(var w=0;w<4;w++){
+          var tw=addMesh(g,cylGeo(0.13,0.13,0.34,12),mat("#565e66",0.8),px,0.2,-0.48+w*0.32,false);
+          tw.rotation.z=Math.PI/2; parts.wheels.push(tw);
+        }
+      });
+    }
+    var cab=new THREE.Group(); cab.position.set(0,dredge?0.62:0.4,dredge?0.1:-0.05); g.add(cab);
+    parts.cab=cab;
+    if(!dredge){
+      roundedWall(cab,0.98,0.52,1.05,0.2,0,0.26,-0.05,"#e0aa3e");
+      roundedWall(cab,0.58,0.62,0.66,0.18,-0.24,0.82,-0.22,"#e0aa3e");
+      box(cab,0.42,0.4,0.05,-0.24,0.88,0.12,glassMat,0.02,false);
+      box(cab,0.05,0.38,0.44,0.06,0.88,-0.22,glassMat,0.02,false);
+      addMesh(cab,cylGeo(0.05,0.07,0.42,8),mat("#333a40",0.7),0.36,0.72,-0.42,false);
+      var bm2=new THREE.MeshBasicMaterial({color:0xffa03d});
+      var bb=ball(cab,0.085,-0.24,1.22,-0.22,bm2,0.85); bb.castShadow=false;
+      parts.beaconMat=bm2;
+    }
+    var boom=new THREE.Group(); boom.position.set(dredge?0.22:0.2,dredge?0.35:0.62,0.42); cab.add(boom);
+    parts.boom=boom; parts.boomBase=-0.52;
+    boom.rotation.x=parts.boomBase;
+    var boomMesh=box(boom,0.24,1.05,0.3,0,0.46,0.1,dredge?"#d9a441":"#c97a35",0.09,true);
+    boomMesh.rotation.x=0.18;
+    var stick=new THREE.Group(); stick.position.set(0,0.92,0.28); boom.add(stick);
+    parts.stick=stick; parts.stickBase=0.95;
+    stick.rotation.x=parts.stickBase;
+    box(stick,0.18,0.85,0.22,0,-0.34,0.06,dredge?"#d9a441":"#c97a35",0.07,true);
+    if(dredge){
+      var pipe=addMesh(stick,cylGeo(0.09,0.11,0.85,10),mat("#6e7a82",0.55),0,-0.95,0.1,true);
+      ball(stick,0.16,0,-1.38,0.1,"#565e66",0.7);
+    }else{
+      var bucket=addMesh(stick,cylGeo(0.3,0.3,0.52,14,1,true,Math.PI*0.65,Math.PI*0.7),
+        new THREE.MeshStandardMaterial({color:0x6e7a82,roughness:0.55,side:THREE.DoubleSide}),0,-0.82,0.14,true);
+      bucket.rotation.z=Math.PI/2;
+      for(var tth=0;tth<3;tth++) box(stick,0.07,0.16,0.07,-0.18+tth*0.18,-1.02,0.3,"#9aa2a8",0.02,false);
+      ball(stick,0.2,0,-0.72,0.05,"#8a6248",0.65);
+    }
+  }else if(tool==="dumptruck"||tool==="fill"){
+    var sandLoad=tool==="fill";
+    box(g,0.9,0.22,2.15,0,0.52,0,"#3d444b",0.06,false);
+    roundedWall(g,0.94,0.78,0.78,0.2,0,0.95,0.78,sandLoad?"#b9553a":"#3e7d74");
+    var shield=box(g,0.72,0.42,0.06,0,1.08,1.16,glassMat,0.02,false);
+    shield.rotation.x=-0.16;
+    box(g,0.8,0.16,0.08,0,0.62,1.18,"#e8e2d2",0.03,false);
+    ball(g,0.09,-0.3,0.66,1.2,"#f5e6bd",0.7); ball(g,0.09,0.3,0.66,1.2,"#f5e6bd",0.7);
+    beacon(0,1.46,0.78);
+    var bed=new THREE.Group(); bed.position.set(0,0.72,-0.92); g.add(bed);
+    parts.bed=bed;
+    roundedWall(bed,1.06,0.56,1.5,0.14,0,0.3,0.62,sandLoad?"#c2a878":"#c97a35");
+    box(bed,1.12,0.1,1.56,0,0.6,0.62,sandLoad?"#a8905e":"#a85a2a",0.04,false);
+    var heap=ball(bed,0.52,0,0.62,0.62,sandLoad?"#e3cf9f":"#8a6248",0.5);
+    heap.scale.x=0.92; heap.scale.z=1.35;
+    parts.heap=heap;
+    wheel(-0.5,0.78,0.3); wheel(0.5,0.78,0.3);
+    wheel(-0.5,-0.68,0.32); wheel(0.5,-0.68,0.32);
+  }else if(tool==="grader"){
+    box(g,0.52,0.24,2.3,0,0.62,0,"#7d9b76",0.08,true);
+    roundedWall(g,0.82,0.78,0.82,0.2,0,1.08,-0.25,"#e0aa3e");
+    box(g,0.6,0.44,0.05,0,1.18,0.18,glassMat,0.02,false);
+    box(g,0.05,0.42,0.6,0.42,1.18,-0.25,glassMat,0.02,false);
+    roundedWall(g,0.78,0.5,0.85,0.16,0,0.82,-1.0,"#5c7a52");
+    addMesh(g,cylGeo(0.045,0.06,0.45,8),mat("#333a40",0.7),0.26,1.25,-1.15,false);
+    beacon(0,1.6,-0.25);
+    var bladeG=new THREE.Group(); bladeG.position.set(0,0.34,0.42); g.add(bladeG);
+    parts.blade=bladeG;
+    var bladeMesh=box(bladeG,1.62,0.46,0.1,0,0,0,"#9aa2a8",0.04,true);
+    bladeMesh.rotation.x=0.28;
+    box(bladeG,1.62,0.09,0.13,0,-0.24,0.05,"#6e7a82",0.03,false);
+    wheel(-0.52,1.0,0.32); wheel(0.52,1.0,0.32);
+    wheel(-0.52,-0.92,0.34); wheel(0.52,-0.92,0.34);
+  }
+  g.userData.parts=parts;
+  g.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
+  return g;
+}
+function machineCheck(tool,i){
+  var lvl=tileLevel(i), occ=state.grid[i], water=isWaterTile(i);
+  function no(msg){ return {ok:false,msg:msg}; }
+  function occMsg(verb){ return "La machine est bloquée par : "+TOOL_BY_ID[occ].name.toLowerCase()+". Détruis-le d'abord pour "+verb+" ici."; }
+  if(tool==="excavator"){
+    if(water) return no(isLakeTile(i)?"C'est déjà un lac ! Drague pour l'agrandir, Remblai pour le combler.":"La pelleteuse ne creuse pas dans la rivière. Essaie le Remblai pour une plage.");
+    if(occ) return no(occMsg("creuser"));
+    if(lvl<=HMIN) return no("Déjà très profond ici : la pelleteuse ne peut pas creuser plus bas.");
+    var to=lvl-1, adjWater=adjacentTiles(i).some(function(j){return isWaterTile(j);});
+    return {ok:true,to:to,makeLake:to<=-1&&adjWater,clearSand:to<0&&isSandTile(i),
+      result:to<=-1&&adjWater?"L'eau a rempli le trou : nouveau lac !":to<0?"Terrain creusé : beau trou, prêt pour un lac avec la Drague.":"Terrain baissé par la pelleteuse."};
+  }
+  if(tool==="dumptruck"){
+    if(water) return no("Le camion ne déverse pas dans l'eau : utilise le Remblai pour combler en plage.");
+    if(lvl>=HMAX) return no("Colline déjà au maximum ici : le camion ne peut pas monter plus haut.");
+    return {ok:true,to:lvl+1,result:occ?"Terre apportée : "+TOOL_BY_ID[occ].name+" perché plus haut sur sa colline !":lvl+1>=2?"Belle colline créée par le camion de terre !":"Terrain relevé par le camion de terre."};
+  }
+  if(tool==="grader"){
+    if(water) return no("La niveleuse ne va pas dans l'eau : Remblai pour combler, Drague pour agrandir.");
+    if(occ) return no(occMsg("aplanir"));
+    if(lvl===0&&!isSandTile(i)) return no("Déjà plat ici : la niveleuse n'a rien à aplanir, tu gardes ton argent.");
+    return {ok:true,to:0,clearSand:isSandTile(i),result:"Terrain aplani par la niveleuse : parfait pour construire."};
+  }
+  if(tool==="dredger"){
+    if(occ) return no(occMsg("creuser un lac"));
+    if(water){
+      var expand=adjacentTiles(i).filter(function(j){
+        return !state.grid[j]&&!isWaterTile(j)&&tileLevel(j)<=1;
+      });
+      if(expand.length){
+        var toLevels={}; expand.forEach(function(j){ toLevels[j]=-1; });
+        return {ok:true,affected:[i].concat(expand),toLevels:toLevels,makeLake:true,expand:expand,
+          result:"Lac agrandi par la drague ! Les habitants vont adorer se promener au bord."};
+      }
+      if(isLakeTile(i)&&lvl>HMIN) return {ok:true,to:lvl-1,result:"Lac approfondi par la drague."};
+      return no("Le lac ne peut pas s'agrandir ici : les cases autour sont occupées ou trop hautes.");
+    }
+    if(lvl>=2) return no("Trop haut pour un lac : baisse d'abord le terrain avec la Pelleteuse ou la Niveleuse.");
+    return {ok:true,to:-1,makeLake:true,result:"Lac créé par la drague ! Pose des arbres et un parc autour, bonheur garanti."};
+  }
+  if(tool==="fill"){
+    if(!water) return no("Le remblai sert à combler l'eau : touche un lac ou la rivière pour créer une plage.");
+    if(occ) return no("Détruis d'abord le pont pour combler l'eau ici avec le remblai.");
+    return {ok:true,to:0,makeSand:true,wasRiver:isRiverTile(i)&&!state.filled[i],
+      result:"Plage créée par le remblai ! Tu peux construire dessus ou laisser les parasols."};
+  }
+  return no("Machine inconnue.");
+}
+function enqueueMachine(i){
+  var tool=selected, t=TOOL_BY_ID[tool], chk=machineCheck(tool,i);
+  if(!chk.ok){ sfx.error(); vibrate(25); toast(chk.msg,3600); return false; }
+  if(state.budget<t.cost){
+    sfx.error(); vibrate([30,40,30]);
+    var sb=document.getElementById("statBudget");
+    sb.classList.remove("shake"); void sb.offsetWidth; sb.classList.add("shake");
+    toast("Pas assez d'argent pour la "+t.name.toLowerCase()+" ("+fmt(t.cost)+" € le chantier). Laisse la ville gagner de l'argent ou réussis une mission.",3600);
+    return false;
+  }
+  if(machineQueue.length>=8){ toast("Les machines ont déjà plein de chantiers en attente ! Laisse-les finir."); sfx.error(); return false; }
+  if(!machineJob&&machineQueue.length===0) snapshot();
+  machineQueue.push({tool:tool,tile:i});
+  vibrate(20);
+  if(machineJob) toast(t.name+" réservée : elle viendra après le chantier en cours ("+machineQueue.length+" en attente).",2600);
+  startNextMachine();
+  return true;
+}
+function groundYAt(x,z,onWater){
+  if(onWater) return -0.02;
+  return Math.max(0.03,userDeltaAt(x,z))+0.03;
+}
+function startNextMachine(){
+  if(machineJob) return;
+  while(machineQueue.length){
+    var next=machineQueue.shift(), tool=next.tool, i=next.tile, t=TOOL_BY_ID[tool];
+    var chk=machineCheck(tool,i);
+    if(!chk.ok){ toast(chk.msg,3200); continue; }
+    if(state.budget<t.cost){ toast("Plus assez d'argent pour la "+t.name.toLowerCase()+", chantier annulé.",3200); continue; }
+    state.budget-=t.cost;
+    var affected=chk.affected||[i];
+    var fromLevels={}, toLevels={};
+    affected.forEach(function(j){
+      fromLevels[j]=tileLevel(j);
+      toLevels[j]=(chk.toLevels&&chk.toLevels[j]!=null)?chk.toLevels[j]:((j===i&&chk.to!=null)?chk.to:tileLevel(j));
+    });
+    var tp=tilePos(i), x=i%COLS, y=Math.floor(i/COLS);
+    var dirs=[[0,1],[1,0],[-1,0],[0,-1]], bestDir=dirs[0], bestScore=-1e9;
+    dirs.forEach(function(d,di){
+      var nx=x+d[0], ny=y+d[1], score=3-di;
+      if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS){
+        var j=ny*COLS+nx;
+        if(!state.grid[j]) score+=4;
+        if(state.grid[j]==="road") score+=3;
+        if(isWaterTile(j)) score-=6;
+        score-=Math.abs(tileLevel(j)-tileLevel(i));
+      }else score+=1;
+      if(score>bestScore){ bestScore=score; bestDir=d; }
+    });
+    var onWater=tool==="dredger"&&isWaterTile(i);
+    var standDist=tool==="grader"||onWater?0:(tool==="dumptruck"||tool==="fill")?1.2:1.75;
+    var stand={x:tp.x+bestDir[0]*standDist,z:tp.z+bestDir[1]*standDist};
+    var start;
+    if(tool==="grader") start={x:tp.x-14,z:tp.z};
+    else start={x:stand.x+bestDir[0]*13,z:stand.z+bestDir[1]*13};
+    var yaw;
+    if(tool==="grader") yaw=Math.PI/2;
+    else if(tool==="dumptruck"||tool==="fill") yaw=Math.atan2(bestDir[0],bestDir[1]);
+    else yaw=Math.atan2(tp.x-stand.x,tp.z-stand.z);
+    var model=buildMachineModel(tool);
+    model.position.set(start.x,groundYAt(start.x,start.z,onWater),start.z);
+    model.rotation.y=yaw;
+    scene.add(model);
+    machineJob={tool:tool,tile:i,chk:chk,affected:affected,fromLevels:fromLevels,toLevels:toLevels,
+      model:model,parts:model.userData.parts,phase:"arrive",t:0,
+      arriveDur:reducedMotion?0.35:clamp(Math.hypot(stand.x-start.x,stand.z-start.z)/8.5,0.85,1.7),
+      workDur:reducedMotion?0.5:(powerful?1.8:1.55),leaveDur:reducedMotion?0.3:1.0,
+      start:start,stand:stand,target:tp,dir:bestDir,yaw:yaw,onWater:onWater,
+      dustT:0,sfxT:0,flagsApplied:false};
+    refreshUI(); pulseStat("statBudget"); save(false);
+    sfx.engine();
+    if(tool==="dumptruck"||tool==="fill") setTimeout(function(){sfx.reverse();},350);
+    toast(t.name+" en route : chantier à "+fmt(t.cost)+" €.",1900);
+    var gt=ghostTile; clearGhost(); if(gt>=0) showGhost(gt);
+    return;
+  }
+}
+function applyMachineFlags(job){
+  if(job.flagsApplied) return;
+  job.flagsApplied=true;
+  var chk=job.chk, i=job.tile;
+  if(chk.makeLake){
+    var targets=chk.expand||[i];
+    targets.forEach(function(j){
+      state.lakes[j]=true; delete state.sand[j]; state.cleared[j]=true;
+      refreshTerrainPatch(j,true);
+    });
+  }
+  if(chk.makeSand){
+    delete state.lakes[i];
+    if(chk.wasRiver) state.filled[i]=true;
+    state.sand[i]=true; state.cleared[i]=false;
+    refreshTerrainPatch(i,true);
+  }
+  if(chk.clearSand){ delete state.sand[i]; }
+}
+function finishMachineJob(job){
+  job.affected.forEach(function(j){ state.heights[j]=job.toLevels[j]; });
+  applyMachineFlags(job);
+  refreshGround();
+  var seen={};
+  job.affected.forEach(function(j){
+    if(state.grid[j]&&state.grid[j]!=="road") setTileObject(j,false);
+    buildTerrainDecor(j); updateTileY(j);
+    adjacentTiles(j).forEach(function(k){ if(!seen[k]){ seen[k]=true; updateTileY(k); } });
+  });
+  scene.remove(job.model);
+  machineJob=null;
+  burst(job.tile,TOOL_BY_ID[job.tool].color,powerful?22:13);
+  sfx.place(); vibrate([35,50,35]);
+  refreshUI(); save(true); syncAgents(); checkMissions();
+  toast(job.chk.result,3400);
+  if(job.chk.makeLake||job.chk.makeSand||job.toLevels[job.tile]>=2)
+    addJournal(job.chk.result);
+  var gt=ghostTile; clearGhost(); if(gt>=0) showGhost(gt);
+  startNextMachine();
+}
+function cancelMachines(){
+  if(machineJob){ scene.remove(machineJob.model); machineJob=null; }
+  machineQueue=[];
+  visualJobs.forEach(function(v){ scene.remove(v.model); });
+  visualJobs=[];
+}
+function spawnVisualBulldozer(i){
+  if(reducedMotion||visualJobs.length>=2) return;
+  var tp=tilePos(i), model=buildBulldozerGhost();
+  model.rotation.y=Math.PI/2;
+  model.position.set(tp.x-3.4,tileSurfaceY(i)+0.03,tp.z);
+  scene.add(model);
+  visualJobs.push({model:model,tile:i,t:0,dur:1.15,fromX:tp.x-3.4,toX:tp.x+3.4,z:tp.z,dustT:0});
+}
+function updateMachines(dt,time){
+  for(var vi=visualJobs.length-1;vi>=0;vi--){
+    var v=visualJobs[vi]; v.t+=dt;
+    var vp=clamp(v.t/v.dur,0,1);
+    v.model.position.x=lerp(v.fromX,v.toX,vp);
+    v.model.position.y=tileSurfaceY(v.tile)+0.03+Math.abs(Math.sin(time*17))*0.02;
+    v.dustT-=dt;
+    if(v.dustT<=0){ v.dustT=0.16; dustPuff(v.model.position.x,v.model.position.y+0.25,v.z,"#b8a888",4,0.8,0.7); }
+    if(vp>=1){ scene.remove(v.model); visualJobs.splice(vi,1); }
+  }
+  var job=machineJob;
+  if(!job) return;
+  job.t+=dt;
+  var parts=job.parts;
+  if(parts.beaconMat){
+    var flash=Math.sin(time*11)>0;
+    parts.beaconMat.color.set(flash?0xffa03d:0xc96a1e);
+    if(parts.beaconGlow) parts.beaconGlow.material.opacity=flash?0.9:0.3;
+  }
+  if(job.phase==="arrive"){
+    var p=clamp(job.t/job.arriveDur,0,1), e=p*p*(3-2*p);
+    var px=lerp(job.start.x,job.stand.x,e), pz=lerp(job.start.z,job.stand.z,e);
+    job.model.position.set(px,groundYAt(px,pz,job.onWater)+Math.abs(Math.sin(time*15))*0.025*(1-p),pz);
+    job.dustT-=dt;
+    if(job.dustT<=0&&!job.onWater){ job.dustT=0.18; dustPuff(px,job.model.position.y+0.2,pz,"#c4b28e",3,0.9,0.6); }
+    if(p>=1){ job.phase="work"; job.t=0; sfx.hydraulic(); vibrate(30); }
+    return;
+  }
+  if(job.phase==="work"){
+    var wp=clamp(job.t/job.workDur,0,1);
+    var te=wp*wp*(3-2*wp);
+    job.affected.forEach(function(j){
+      state.heights[j]=lerp(job.fromLevels[j],job.toLevels[j],te);
+    });
+    refreshGround();
+    var seen2={};
+    job.affected.forEach(function(j){
+      updateTileY(j);
+      adjacentTiles(j).forEach(function(k){ if(!seen2[k]){ seen2[k]=true; updateTileY(k); } });
+    });
+    if(wp>0.42) applyMachineFlags(job);
+    var sy=Math.max(0.05,tileSurfaceY(job.tile));
+    job.dustT-=dt;
+    if(job.dustT<=0){
+      job.dustT=0.14;
+      var dc=job.tool==="dredger"?"#7fb2d9":job.tool==="fill"?"#e3cf9f":job.tool==="grader"?"#c9bd9a":"#a8845c";
+      dustPuff(job.target.x,sy+0.35,job.target.z,dc,powerful?7:4,1.5,job.tool==="dredger"?1.5:0.95);
+      if(job.chk.expand) job.chk.expand.forEach(function(j){
+        var ep=tilePos(j); dustPuff(ep.x,0.3,ep.z,"#7fb2d9",3,1.2,1.3);
+      });
+    }
+    job.sfxT-=dt;
+    if(job.sfxT<=0){
+      job.sfxT=0.55;
+      if(job.tool==="excavator"||job.tool==="grader") sfx.dig();
+      else if(job.tool==="dumptruck"||job.tool==="fill") sfx.dump();
+      else sfx.splash();
+      vibrate(18);
+    }
+    if(parts.cab) parts.cab.rotation.y=Math.sin(wp*Math.PI*4)*0.38;
+    if(parts.boom) parts.boom.rotation.x=parts.boomBase+Math.sin(wp*Math.PI*6)*0.3;
+    if(parts.stick) parts.stick.rotation.x=parts.stickBase+Math.cos(wp*Math.PI*6)*0.42;
+    if(parts.bed){
+      parts.bed.rotation.x=-Math.sin(Math.min(1,wp*1.12)*Math.PI)*0.64;
+      if(parts.heap) parts.heap.scale.setScalar(Math.max(0.25,1-wp*0.75));
+    }
+    if(job.tool==="grader"){
+      job.model.position.x=job.target.x+Math.sin(wp*Math.PI*3)*0.8;
+      job.model.position.y=groundYAt(job.model.position.x,job.target.z,false)+Math.abs(Math.sin(time*16))*0.02;
+      if(parts.blade) parts.blade.rotation.y=0.5+Math.sin(wp*Math.PI*3)*0.35;
+    }else{
+      job.model.position.y=groundYAt(job.stand.x,job.stand.z,job.onWater)+Math.sin(time*13)*0.012;
+    }
+    if(wp>=1){ job.phase="leave"; job.t=0; sfx.engine(); }
+    return;
+  }
+  if(job.phase==="leave"){
+    var lp=clamp(job.t/job.leaveDur,0,1), le=lp*lp;
+    var fromX=job.tool==="grader"?job.model.position.x:job.stand.x;
+    var toX=job.tool==="grader"?job.target.x+14:job.start.x;
+    var toZ=job.tool==="grader"?job.target.z:job.start.z;
+    if(job.tool!=="grader"){
+      var outYaw=Math.atan2(job.dir[0],job.dir[1]);
+      var diff=((outYaw-job.model.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+      job.model.rotation.y+=diff*Math.min(1,dt*4.5);
+    }
+    var lx=lerp(fromX,toX,le), lz=lerp(job.stand.z,toZ,le);
+    job.model.position.set(lx,groundYAt(lx,lz,job.onWater)+Math.abs(Math.sin(time*15))*0.02,lz);
+    job.dustT-=dt;
+    if(job.dustT<=0&&!job.onWater){ job.dustT=0.2; dustPuff(lx,job.model.position.y+0.2,lz,"#c4b28e",3,0.9,0.6); }
+    if(lp>=1) finishMachineJob(job);
+  }
 }
 
 /* pointeur : poser, peindre, tourner, zoomer, déplacer */
@@ -3161,13 +3741,22 @@ function tileFromEvent(e){
   var r=renderer.domElement.getBoundingClientRect();
   ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
   raycaster.setFromCamera(ndc,camera);
-  if(!raycaster.ray.intersectPlane(groundPlane,hitPoint)) return -1;
-  var col=Math.round(hitPoint.x/TILE+(COLS-1)/2);
-  var row=Math.round(hitPoint.z/TILE+(ROWS-1)/2);
-  if(col<0||col>=COLS||row<0||row>=ROWS) return -1;
-  var p=tilePos(row*COLS+col);
-  if(Math.abs(hitPoint.x-p.x)>1.05||Math.abs(hitPoint.z-p.z)>1.05) return -1;
-  return row*COLS+col;
+  function pickAt(planeY){
+    groundPlane.constant=-planeY;
+    if(!raycaster.ray.intersectPlane(groundPlane,hitPoint)) return -1;
+    var col=Math.round(hitPoint.x/TILE+(COLS-1)/2);
+    var row=Math.round(hitPoint.z/TILE+(ROWS-1)/2);
+    if(col<0||col>=COLS||row<0||row>=ROWS) return -1;
+    var p=tilePos(row*COLS+col);
+    if(Math.abs(hitPoint.x-p.x)>1.15||Math.abs(hitPoint.z-p.z)>1.15) return -1;
+    return row*COLS+col;
+  }
+  var first=pickAt(0.1);
+  if(first>=0&&Math.abs(tileSurfaceY(first))>0.35){
+    var second=pickAt(tileSurfaceY(first));
+    if(second>=0) return second;
+  }
+  return first;
 }
 var pointers=new Map(), gesture=null;
 var canvas=renderer.domElement;
@@ -3428,7 +4017,7 @@ function gatherPeople(tile,count){
   });
 }
 function flamesAt(tile){
-  var p=tilePos(tile), g=new THREE.Group(); g.position.set(p.x,0.5,p.z);
+  var p=tilePos(tile), g=new THREE.Group(); g.position.set(p.x,tileSurfaceY(tile)+0.5,p.z);
   for(var i=0;i<7;i++){
     var flame=addMesh(g,new THREE.ConeGeometry(0.24+hash(i)*0.16,0.9+hash(i+3)*0.7,8),
       new THREE.MeshBasicMaterial({color:i%2?0xe86a2a:0xf2a03d,transparent:true,opacity:0.92}),
@@ -3446,9 +4035,9 @@ function flamesAt(tile){
 function floodVisual(level){
   floodOverlays=[];
   for(var i=0;i<N;i++){
-    if(isRiverTile(i)||!nearRiver(i)) continue;
+    if(isWaterTile(i)||!nearRiver(i)) continue;
     var p=tilePos(i);
-    var ov=blobPatch(eventVisuals,1.05,1.0,null,p.x,p.z,i+503,0.12+level*0.09);
+    var ov=blobPatch(eventVisuals,1.05,1.0,null,p.x,p.z,i+503,tileSurfaceY(i)+0.12+level*0.09);
     ov.material=new THREE.MeshStandardMaterial({color:0x3d7d9e,transparent:true,opacity:0.55+level*0.14,roughness:0.15});
     floodOverlays.push(ov);
   }
@@ -3478,11 +4067,11 @@ function conesAt(tile){
 function stallsAt(tile){
   var spots=[];
   for(var i=0;i<N&&spots.length<4;i++){
-    if(!state.grid[i]&&!isRiverTile(i)&&Math.abs(i-tile)<40&&walkable(i)) spots.push(i);
+    if(!state.grid[i]&&!isWaterTile(i)&&Math.abs(i-tile)<40&&walkable(i)) spots.push(i);
   }
   spots.sort(function(a,b){return Math.abs(a-tile)-Math.abs(b-tile);});
   spots.slice(0,4).forEach(function(s,idx){
-    var p=tilePos(s), g=new THREE.Group(); g.position.set(p.x,0.12,p.z);
+    var p=tilePos(s), g=new THREE.Group(); g.position.set(p.x,tileSurfaceY(s)+0.1,p.z);
     g.rotation.y=hash(s)*0.8-0.4;
     box(g,1.1,0.55,0.7,0,0.35,0,"#8a6248",0.03,true);
     var canopy=box(g,1.35,0.09,0.95,0,1.02,0,pick(["#b9553a","#3e7d74","#d9a441","#7d9b76"],s),0.03,false);
@@ -3514,7 +4103,7 @@ function buntingAt(tile){
   }
 }
 function snowmanAt(tile){
-  var p=tilePos(tile), g=new THREE.Group(); g.position.set(p.x+0.5,0.12,p.z+0.5);
+  var p=tilePos(tile), g=new THREE.Group(); g.position.set(p.x+0.5,tileSurfaceY(tile)+0.1,p.z+0.5);
   ball(g,0.34,0,0.3,0,"#f2f5f5",0.9);
   ball(g,0.24,0,0.78,0,"#f2f5f5",0.95);
   ball(g,0.17,0,1.14,0,"#f8fafa");
@@ -3766,7 +4355,7 @@ var EVENT_DEFS=[
           run:function(){
             var planted=0;
             for(var i=0;i<N&&planted<6;i++){
-              if(!state.grid[i]&&!isRiverTile(i)&&terrainType(i)==="meadow"&&hash(i+state.day)>0.4){
+              if(!state.grid[i]&&!isWaterTile(i)&&terrainType(i)==="meadow"&&hash(i+state.day)>0.4){
                 state.grid[i]="tree"; setTileObject(i,true,planted*0.12); planted++;
               }
             }
@@ -3972,6 +4561,10 @@ function animate(now){
         a.obj.scale.set(s,s*(1-Math.sin(p*Math.PI)*0.14),s);
         a.obj.position.y=baseY+Math.sin(p*Math.PI)*0.22;
         if(p>=1){ a.obj.scale.setScalar(baseS); a.obj.position.y=baseY; buildAnims.splice(ai,1); }
+      }else if(a.mode==="patch"){
+        var sp2=0.15+0.85*(1-Math.pow(1-p,3));
+        a.obj.scale.set(sp2,1,sp2);
+        if(p>=1){ a.obj.scale.set(1,1,1); buildAnims.splice(ai,1); }
       }else{
         var s2=Math.max(0.01,1-p)*baseS;
         a.obj.scale.set(s2,s2*(1+p*0.4),s2);
@@ -4014,6 +4607,7 @@ function animate(now){
       });
     }
     updateAgents(dt,elapsed);
+    updateMachines(dt,elapsed);
     /* particules */
     for(var pi=particles.length-1;pi>=0;pi--){
       var pt=particles[pi]; pt.t+=dt;
@@ -4022,6 +4616,11 @@ function animate(now){
         var rs=0.6+pp*2.1;
         pt.obj.scale.set(rs,rs,1);
         pt.obj.material.opacity=0.9*(1-pp);
+      }else if(pt.dust){
+        pt.vy-=1.6*dt;
+        pt.obj.position.x+=pt.vx*dt; pt.obj.position.y+=pt.vy*dt; pt.obj.position.z+=pt.vz*dt;
+        pt.obj.scale.multiplyScalar(1+dt*1.5);
+        pt.obj.material.opacity=0.75*(1-pp);
       }else{
         pt.vy-=8.5*dt;
         pt.obj.position.x+=pt.vx*dt; pt.obj.position.y+=pt.vy*dt; pt.obj.position.z+=pt.vz*dt;
@@ -4115,20 +4714,27 @@ nameInput.addEventListener("change",function(){
   sfx.select();
 });
 document.getElementById("btnUndo").addEventListener("click",function(){
+  if(machineJob||machineQueue.length){ toast("Attends la fin du chantier pour annuler."); sfx.error(); return; }
   if(!undoStack.length){ toast("Rien à annuler pour le moment."); sfx.error(); return; }
   var prev=JSON.parse(undoStack.pop());
   state.grid=prev.grid; state.budget=prev.budget; state.missionsDone=prev.missionsDone;
   state.cleared=(prev.cleared&&typeof prev.cleared==="object")?prev.cleared:{};
+  if(Array.isArray(prev.heights)&&prev.heights.length===N) state.heights=prev.heights.slice();
+  state.lakes=(prev.lakes&&typeof prev.lakes==="object")?prev.lakes:{};
+  state.filled=(prev.filled&&typeof prev.filled==="object")?prev.filled:{};
+  state.sand=(prev.sand&&typeof prev.sand==="object")?prev.sand:{};
   if(typeof prev.pop==="number") state.pop=prev.pop;
+  refreshAllTerrain();
   rebuildAllTiles(false); renderMissions();
   refreshUI(); save(true); syncAgents(); clearGhost();
   sfx.undo(); vibrate(20);
   toast("Action annulée.");
 });
 document.getElementById("btnSurprise").addEventListener("click",function(){
+  cancelMachines();
   snapshot();
   var plan=new Array(N).fill(null);
-  function put(x,y,v){ if(x>=0&&x<COLS&&y>=0&&y<ROWS&&!(isRiverTile(y*COLS+x)&&v!=="road")) plan[y*COLS+x]=v; }
+  function put(x,y,v){ if(x>=0&&x<COLS&&y>=0&&y<ROWS&&!(isWaterTile(y*COLS+x)&&v!=="road")) plan[y*COLS+x]=v; }
   var ry,rx;
   for(rx=1;rx<COLS-1;rx++){ put(rx,3,"road"); put(rx,8,"road"); }
   for(ry=1;ry<ROWS-1;ry++){ put(4,ry,"road"); put(11,ry,"road"); }
@@ -4144,6 +4750,8 @@ document.getElementById("btnSurprise").addEventListener("click",function(){
   ];
   blocks.forEach(function(b){ put(b[0],b[1],b[2]); });
   state.grid=plan.slice(); state.cleared={};
+  state.heights=new Array(N).fill(0); state.lakes={}; state.filled={}; state.sand={};
+  refreshAllTerrain();
   if(state.budget<900) state.budget=900;
   state.pop=Math.max(state.pop,150); /* ville déjà vivante : habitants partout dès l'ouverture */
   lastHomeTile=-1;
@@ -4175,8 +4783,11 @@ document.getElementById("btnRestartNo").addEventListener("click",function(){ mod
 modalRestart.addEventListener("click",function(e){ if(e.target===modalRestart) modalRestart.classList.remove("open"); });
 document.getElementById("btnRestartYes").addEventListener("click",function(){
   modalRestart.classList.remove("open");
+  cancelMachines();
   snapshot();
   state.grid=new Array(N).fill(null); state.cleared={};
+  state.heights=new Array(N).fill(0); state.lakes={}; state.filled={}; state.sand={};
+  refreshAllTerrain();
   state.budget=3000; state.missionsDone={}; state.pop=0; state.happy=55;
   state.day=1; state.clock=8.2; state.speed=1;
   state.weather="clair"; state.weatherHours=6; state.temp=18;
@@ -4248,6 +4859,7 @@ document.addEventListener("visibilitychange",function(){ if(document.hidden) sav
 /* départ sur terrain naturel vide : c'est le joueur qui pose tout */
 sim=computeSim();
 if(state.pop>sim.capacity&&sim.capacity>0) state.pop=sim.capacity;
+refreshAllTerrain();
 rebuildAllTiles(false);
 renderMissions();
 selectTool("house",false);
@@ -4265,7 +4877,7 @@ if(hadSave&&sim.c.total>0){
   setTimeout(function(){ toast("Bon retour à "+state.name+" ! Pose des maisons, les habitants arrivent tout de suite.",3400); },600);
 }else{
   addJournal("Bienvenue, maire ! Grand terrain dégagé : rivière, lac et collines. À toi de bâtir la ville.");
-  setTimeout(function(){ toast("Bienvenue, maire ! Voici ton grand terrain dégagé : une rivière, un lac et des collines. Pose une route, puis des maisons : les habitants arrivent tout de suite. Et avec Détruire, tu supprimes arbres et bâtiments.",5200); },600);
+  setTimeout(function(){ toast("Bienvenue, maire ! Pose une route, puis des maisons : les habitants arrivent tout de suite. Et dans Machines, paie une pelleteuse, un camion ou une drague pour creuser, faire des collines et des lacs.",5600); },600);
 }
 requestAnimationFrame(animate);
 })();
