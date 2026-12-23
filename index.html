@@ -201,6 +201,9 @@
   .tool.selected{outline-color:var(--accent);transform:translateY(-3px)}
   .tool.cant{opacity:.45}
   .tool.cant .price{color:#c23a2a}
+  .tool[data-tool="bulldozer"]{border-color:rgba(178,58,42,.55);background:#f7e3da !important}
+  .tool[data-tool="bulldozer"] .price{color:#b23a2a}
+  .tool[data-tool="bulldozer"].selected{outline-color:#b23a2a}
   body.powerful .tool:hover{transform:translateY(-5px) scale(1.04)}
   body.night .tool{border-color:rgba(255,255,255,.18);color:#22301f}
   body.night .tool.selected{outline-color:#e8a33d}
@@ -496,7 +499,7 @@
 <div class="modal-bg" id="modalRestart" role="dialog" aria-modal="true" aria-labelledby="restartTitle">
   <div class="modal">
     <h2 id="restartTitle">Recommencer ta ville ?</h2>
-    <p>Toute ta ville actuelle sera effacée et tu repartiras au jour 1, avec un terrain naturel vide et 3 000 €. Tu es sûr ?</p>
+    <p>Toute ta ville actuelle sera effacée et tu repartiras au jour 1, avec un grand terrain dégagé et 3 000 €. Tu es sûr ?</p>
     <div class="row">
       <button class="act" id="btnRestartNo" type="button">Non, je garde ma ville</button>
       <button class="act danger" id="btnRestartYes" type="button">Oui, recommencer</button>
@@ -555,7 +558,7 @@ var TOOLS=[
   {id:"hospital", name:"Hôpital",     cost:550, color:"#7d9b76", desc:"Ambulances, bonheur +"},
   {id:"road",     name:"Route",       cost:20,  color:"#4a5058", desc:"Voitures · pont sur la rivière"},
   {id:"tree",     name:"Arbre",       cost:10,  color:"#4c7a3a", desc:"Bonheur +, air pur"},
-  {id:"bulldozer",name:"Bulldozer",   cost:0,   color:"#d9a441", desc:"Détruire (rembourse 50 %)"}
+  {id:"bulldozer",name:"Détruire",    cost:0,   color:"#b23a2a", desc:"Arbres et bâtiments · remb. 50 %"}
 ];
 var TOOL_BY_ID={}; TOOLS.forEach(function(t){TOOL_BY_ID[t.id]=t;});
 var CAPACITY={house:4,building:18};
@@ -577,7 +580,7 @@ var state={
   sound:true, vib:true, missionsDone:{},
   pop:0, happy:55, day:1, clock:8.2, speed:1,
   weather:"clair", weatherHours:5, temp:18,
-  floodResist:0, safety:62, eventsWon:0, eventsLost:0
+  floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{}
 };
 var selected="house", undoStack=[], journal=[];
 function save(showTag){
@@ -622,6 +625,13 @@ function load(){
     if(typeof s.safety==="number") state.safety=clamp(s.safety,0,100);
     if(typeof s.eventsWon==="number") state.eventsWon=s.eventsWon;
     if(typeof s.eventsLost==="number") state.eventsLost=s.eventsLost;
+    state.cleared={};
+    if(s.cleared&&typeof s.cleared==="object"){
+      Object.keys(s.cleared).forEach(function(k){
+        var idx=parseInt(k,10);
+        if(s.cleared[k]&&idx>=0&&idx<N) state.cleared[idx]=true;
+      });
+    }
     return true;
   }catch(e){ return false; }
 }
@@ -868,9 +878,9 @@ TOOLS.forEach(function(t){
   var b=document.createElement("button");
   b.type="button"; b.className="tool"; b.setAttribute("data-tool",t.id);
   b.style.background="color-mix(in srgb, "+t.color+" 15%, white)";
-  b.setAttribute("aria-label",t.name+(t.cost?" — "+t.cost+" euros":""));
+  b.setAttribute("aria-label",t.id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer, remboursement 50 %":t.name+(t.cost?" — "+t.cost+" euros":""));
   b.innerHTML='<span class="t-ico">'+toolIcon(t.id)+'</span><span>'+t.name+'</span>'
-    +(t.cost?'<span class="price">'+coinSVG()+fmt(t.cost)+'</span>':'<span class="price">Gratuit</span>')
+    +(t.id==="bulldozer"?'<span class="price">Remb. 50 %</span>':t.cost?'<span class="price">'+coinSVG()+fmt(t.cost)+'</span>':'<span class="price">Gratuit</span>')
     +'<small>'+t.desc+'</small>';
   b.addEventListener("click",function(){ selectTool(t.id,true); });
   toolsEl.appendChild(b);
@@ -893,7 +903,8 @@ function setCat(id){
     el.setAttribute("aria-selected",el.getAttribute("data-cat")===id);
   });
   document.querySelectorAll(".tool").forEach(function(el){
-    el.style.display=toolCat(el.getAttribute("data-tool"))===id?"flex":"none";
+    var tid=el.getAttribute("data-tool");
+    el.style.display=(tid==="bulldozer"||toolCat(tid)===id)?"flex":"none";
   });
 }
 var toolCatsEl=document.getElementById("toolCats");
@@ -908,14 +919,14 @@ setCat("habiter");
 var PAINT_TOOLS={road:true,tree:true,bulldozer:true};
 function selectTool(id,feedback){
   selected=id;
-  if(toolCat(id)!==activeCat) setCat(toolCat(id));
+  if(id!=="bulldozer"&&toolCat(id)!==activeCat) setCat(toolCat(id));
   document.querySelectorAll(".tool").forEach(function(el){
     el.classList.toggle("selected",el.getAttribute("data-tool")===id);
   });
   var t=TOOL_BY_ID[id];
   document.getElementById("selDot").style.background=t.color;
   document.getElementById("selInfo").textContent=
-    id==="bulldozer"?"Bulldozer — touche pour détruire":
+    id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer (rembourse 50 %)":
     t.name+" · "+fmt(t.cost)+" € · "+t.desc;
   if(window.__cityGhost) window.__cityGhost();
   if(feedback){ sfx.select(); vibrate(12); }
@@ -1259,16 +1270,18 @@ function nearRiver(i){
 function terrainType(i){
   if(isRiverTile(i)) return "river";
   var x=i%COLS,y=Math.floor(i/COLS);
-  if((isRiverTile(i-1)&&x>0||isRiverTile(i+1)&&x<COLS-1||isRiverTile(i-COLS)||isRiverTile(i+COLS))&&hash(i+55)>0.52) return "beach";
-  if(x<=2&&y>=7) return "field";
-  if(x<=1&&y<=3) return "forest";
-  if(x>=13&&y<=2) return "forest";
-  if(x>=14&&y>=4&&y<=6) return "field";
-  if(x<=3&&y>=4&&y<=6&&hash(i+7)>0.35) return "forest";
-  if(y>=10&&x<=5) return "field";
-  if(hash(i+123)>0.86) return "forest";
-  if(hash(i+321)>0.88) return "field";
+  if((isRiverTile(i-1)&&x>0||isRiverTile(i+1)&&x<COLS-1||isRiverTile(i-COLS)||isRiverTile(i+COLS))&&hash(i+55)>0.72) return "beach";
+  /* juste deux petits bosquets dans les coins et un bout de champ :
+     le reste est un grand terrain dégagé, prêt à construire */
+  if((x===0&&y<=1)||(x===1&&y===0)||(x>=14&&y===0)) return "forest";
+  if(x<=1&&y>=10) return "field";
   return "meadow";
+}
+function hasNaturalDecor(i){
+  if(isRiverTile(i)||state.grid[i]||state.cleared[i]) return false;
+  var tt=terrainType(i);
+  if(tt==="forest"||tt==="field"||tt==="beach") return true;
+  return hash(i+29)>0.94||hash(i+37)>0.92||hash(i+43)>0.94;
 }
 var TERRAIN_COLORS={
   meadow:["#7a975c","#77945a","#7f9c60","#75915a"],
@@ -2135,7 +2148,7 @@ function waterTexture(){
     var patch=Math.sin(vx*0.075+2.2)*Math.cos(vz*0.09-1.1)+Math.sin((vx-vz)*0.045)*0.6;
     var outside=smoothstep(2,10,Math.hypot(Math.max(0,Math.abs(vx)-17.5),Math.max(0,Math.abs(vz)-13.5)));
     tmpC.lerp(patch>0.55?cWheat:cOlive,smoothstep(0.35,0.95,Math.abs(patch))*0.75*outside);
-    tmpC.lerp(cForest,smoothstep(0.55,1.25,terrainNoise(vx*0.4-7,vz*0.4+3))*0.55);
+    tmpC.lerp(cForest,smoothstep(0.55,1.25,terrainNoise(vx*0.4-7,vz*0.4+3))*0.55*outside);
     var rd=distToRiver(vx,vz);
     tmpC.lerp(cSand,smoothstep(2.05,1.3,rd)*0.75);
     tmpC.lerp(cBed,smoothstep(1.15,0.3,rd)*0.85);
@@ -2219,7 +2232,7 @@ function waterTexture(){
       "#f2f5f5",m[0],-2.2+m[3]*0.68,m[1],26);
     cap.castShadow=false;
   });
-  var treeCount=powerful?300:isPhone?150:220;
+  var treeCount=powerful?110:isPhone?55:80;
   var trunkIM=new THREE.InstancedMesh(cylGeo(0.07,0.15,0.95,7),mat("#7a5a40",0.96),treeCount);
   var crownIM=new THREE.InstancedMesh(sphereGeo(0.62),new THREE.MeshStandardMaterial({roughness:0.95}),treeCount);
   var crown2IM=new THREE.InstancedMesh(sphereGeo(0.44),new THREE.MeshStandardMaterial({roughness:0.95}),treeCount);
@@ -2228,7 +2241,7 @@ function waterTexture(){
   while(placed<treeCount&&guard<treeCount*22){
     guard++;
     var tx=(hash(guard*3+1)-0.5)*104, tz=(hash(guard*7+2)-0.5)*78-4;
-    if(Math.abs(tx)<W/2+3.4&&Math.abs(tz)<D/2+3.4) continue;
+    if(Math.abs(tx)<W/2+7.5&&Math.abs(tz)<D/2+7.5) continue;
     if(distToRiver(tx,tz)<2.6) continue;
     if(terrainNoise(tx*0.4-7,tz*0.4+3)<0.05&&hash(guard+31)>0.3) continue;
     var ty=terrainHeight(tx,tz);
@@ -2267,7 +2280,7 @@ function waterTexture(){
 })();
 function buildTerrainDecor(i){
   if(terrainDecor[i]){ world.remove(terrainDecor[i]); terrainDecor[i]=null; }
-  if(state.grid[i]) return;
+  if(state.grid[i]||state.cleared[i]) return;
   var tt=terrainType(i), p=tilePos(i), g=new THREE.Group();
   g.position.set(p.x,Math.max(0.02,terrainHeight(p.x,p.z))+0.02,p.z);
   if(tt==="river") return;
@@ -2278,7 +2291,7 @@ function buildTerrainDecor(i){
     }
     bush(g,0.58,0.6,0.95);
   }else if(tt==="field"){
-    for(var w=0;w<(isPhone?6:9);w++){
+    for(var w=0;w<(isPhone?4:6);w++){
       var wx=-0.78+hash(i+w*7)*1.56, wz=-0.78+hash(i+w*11)*1.56;
       var tuft2=lathe(g,[[0.17,0],[0.13,0.2],[0.05,0.42],[0.01,0.56]],
         pick(["#d8bc72","#cbb26e","#e0c078"],i+w),wx,0.02,wz,9);
@@ -2299,14 +2312,15 @@ function buildTerrainDecor(i){
     }
     flowerDots(g,0.3,0.66,0.26,4,i+419);
   }else{
-    if(hash(i+23)>0.62) flowerDots(g,0,0,0.72,isPhone?3:5,i+421);
-    if(hash(i+29)>0.78) makeTree(g,0.55,-0.55,0.66,i+800,-1,true);
-    if(hash(i+37)>0.72) bush(g,-0.6,0.58,1);
-    if(hash(i+43)>0.82){
+    if(hash(i+23)>0.8) flowerDots(g,0,0,0.72,isPhone?3:5,i+421);
+    if(hash(i+29)>0.94) makeTree(g,0.55,-0.55,0.66,i+800,-1,true);
+    if(hash(i+37)>0.92) bush(g,-0.6,0.58,1);
+    if(hash(i+43)>0.94){
       var st2=ball(g,0.19,0.62,0.07,0.55,"#a8a294",0.6);
       st2.rotation.y=hash(i)*3;
     }
   }
+  g.userData.baseY=g.position.y;
   mergeStatic(g);
   world.add(g); terrainDecor[i]=g;
 }
@@ -2412,7 +2426,7 @@ function clearGhost(){
 }
 function showGhost(i){
   if(i<0){ clearGhost(); return; }
-  var valid=selected==="bulldozer"?!!state.grid[i]:(!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&!(isRiverTile(i)&&selected!=="road"));
+  var valid=selected==="bulldozer"?(!!state.grid[i]||hasNaturalDecor(i)):(!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&!(isRiverTile(i)&&selected!=="road"));
   if(ghostTile===i&&ghostType===selected&&ghostValid===valid) return;
   clearGhost();
   ghostTile=i; ghostType=selected; ghostValid=valid;
@@ -3035,7 +3049,7 @@ document.getElementById("camReset").addEventListener("click",function(){
 
 /* ================= construire / détruire ================= */
 function snapshot(){
-  undoStack.push(JSON.stringify({grid:state.grid,budget:state.budget,missionsDone:state.missionsDone,pop:state.pop}));
+  undoStack.push(JSON.stringify({grid:state.grid,budget:state.budget,missionsDone:state.missionsDone,pop:state.pop,cleared:state.cleared}));
   if(undoStack.length>40) undoStack.shift();
 }
 var strokeSnapshotted=false;
@@ -3047,10 +3061,32 @@ function tryPlace(i,isDrag){
   if(i<0) return false;
   var current=state.grid[i];
   if(selected==="bulldozer"){
-    if(!current) return false;
+    if(!current){
+      if(isRiverTile(i)){
+        if(!isDrag){ sfx.error(); vibrate(25); toast("On ne détruit pas la rivière ! Pose une route dessus pour faire un pont."); }
+        return false;
+      }
+      if(!hasNaturalDecor(i)){
+        if(!isDrag){ sfx.error(); vibrate(25); toast("Déjà dégagé : pose un bâtiment ici."); }
+        return false;
+      }
+      if(!strokeSnapshotted){ snapshot(); strokeSnapshotted=true; }
+      var wasForest=terrainType(i)==="forest";
+      state.cleared[i]=true;
+      var decor=terrainDecor[i];
+      terrainDecor[i]=null;
+      if(decor&&!reducedMotion) buildAnims.push({obj:decor,t:0,dur:0.34,mode:"out"});
+      else if(decor) world.remove(decor);
+      burst(i,"#7a9e5c",powerful?20:12);
+      if(!isDrag){ sfx.demolish(); vibrate(40); }
+      afterChange(null);
+      if(!isDrag) toast(wasForest?"Arbres supprimés : terrain dégagé, tu peux construire ici.":"Terrain défriché : tu peux construire ici.");
+      return true;
+    }
     if(!strokeSnapshotted){ snapshot(); strokeSnapshotted=true; }
     var refund=Math.floor(TOOL_BY_ID[current].cost/2);
     state.grid[i]=null; state.budget+=refund;
+    state.cleared[i]=true;
     var capLeft=computeSim().capacity;
     if(state.pop>capLeft) state.pop=capLeft;
     var old=tileGroups[i];
@@ -3067,7 +3103,7 @@ function tryPlace(i,isDrag){
     return true;
   }
   if(current){
-    if(!isDrag){ sfx.error(); vibrate(25); toast("Cette case est déjà occupée par : "+TOOL_BY_ID[current].name.toLowerCase()+"."); }
+    if(!isDrag){ sfx.error(); vibrate(25); toast("Cette case est déjà occupée par : "+TOOL_BY_ID[current].name.toLowerCase()+". Utilise Détruire pour la libérer."); }
     return false;
   }
   if(isRiverTile(i)&&selected!=="road"){
@@ -3232,6 +3268,7 @@ window.addEventListener("keydown",function(e){
   else if(e.key==="+"||e.key==="="){ cam.tDist*=0.85; }
   else if(e.key==="-"){ cam.tDist*=1.18; }
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){ document.getElementById("btnUndo").click(); }
+  else if(e.key==="Delete"||e.key==="Backspace"){ selectTool("bulldozer",true); }
   else return;
   clampCam();
 });
@@ -4081,6 +4118,7 @@ document.getElementById("btnUndo").addEventListener("click",function(){
   if(!undoStack.length){ toast("Rien à annuler pour le moment."); sfx.error(); return; }
   var prev=JSON.parse(undoStack.pop());
   state.grid=prev.grid; state.budget=prev.budget; state.missionsDone=prev.missionsDone;
+  state.cleared=(prev.cleared&&typeof prev.cleared==="object")?prev.cleared:{};
   if(typeof prev.pop==="number") state.pop=prev.pop;
   rebuildAllTiles(false); renderMissions();
   refreshUI(); save(true); syncAgents(); clearGhost();
@@ -4105,7 +4143,7 @@ document.getElementById("btnSurprise").addEventListener("click",function(){
     [2,10,"house"],[3,10,"tree"],[5,10,"park"],[6,10,"house"],[7,10,"tree"],[9,10,"house"],[10,10,"tree"],[15,10,"water"]
   ];
   blocks.forEach(function(b){ put(b[0],b[1],b[2]); });
-  state.grid=plan.slice();
+  state.grid=plan.slice(); state.cleared={};
   if(state.budget<900) state.budget=900;
   state.pop=Math.max(state.pop,150); /* ville déjà vivante : habitants partout dès l'ouverture */
   lastHomeTile=-1;
@@ -4138,7 +4176,7 @@ modalRestart.addEventListener("click",function(e){ if(e.target===modalRestart) m
 document.getElementById("btnRestartYes").addEventListener("click",function(){
   modalRestart.classList.remove("open");
   snapshot();
-  state.grid=new Array(N).fill(null);
+  state.grid=new Array(N).fill(null); state.cleared={};
   state.budget=3000; state.missionsDone={}; state.pop=0; state.happy=55;
   state.day=1; state.clock=8.2; state.speed=1;
   state.weather="clair"; state.weatherHours=6; state.temp=18;
@@ -4148,9 +4186,9 @@ document.getElementById("btnRestartYes").addEventListener("click",function(){
   dayAcc={income:0,upkeep:0}; lastDayReport={pop:0};
   rebuildAllTiles(false); renderMissions(); applySpeed();
   refreshUI(); save(true); syncAgents(); clearGhost();
-  addJournal("Nouveau départ : un terrain naturel vide, une rivière, des collines… à toi de bâtir.");
+  addJournal("Nouveau départ : un grand terrain dégagé, une rivière, des collines… à toi de bâtir.");
   sfx.demolish(); vibrate([50,60,50]);
-  toast("Terrain vide, maire ! Pose tes routes et tes maisons où tu veux. Une route sur la rivière devient un pont.");
+  toast("Terrain dégagé, maire ! Pose tes routes et tes maisons où tu veux. Une route sur la rivière devient un pont.");
 });
 
 /* photo 3D téléchargeable */
@@ -4226,8 +4264,8 @@ if(hadSave&&sim.c.total>0){
   addJournal("Bon retour à "+state.name+" : la ville a continué de vivre.");
   setTimeout(function(){ toast("Bon retour à "+state.name+" ! Pose des maisons, les habitants arrivent tout de suite.",3400); },600);
 }else{
-  addJournal("Bienvenue, maire ! Terrain vide : rivière, forêt, champs et collines. À toi de bâtir la ville.");
-  setTimeout(function(){ toast("Bienvenue, maire ! Voici ton île : une rivière, un lac, des collines et la mer tout autour. Pose une route, puis des maisons : les habitants arrivent tout de suite. Une route sur la rivière devient un pont !",5200); },600);
+  addJournal("Bienvenue, maire ! Grand terrain dégagé : rivière, lac et collines. À toi de bâtir la ville.");
+  setTimeout(function(){ toast("Bienvenue, maire ! Voici ton grand terrain dégagé : une rivière, un lac et des collines. Pose une route, puis des maisons : les habitants arrivent tout de suite. Et avec Détruire, tu supprimes arbres et bâtiments.",5200); },600);
 }
 requestAnimationFrame(animate);
 })();
