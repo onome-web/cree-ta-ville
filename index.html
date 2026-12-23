@@ -340,6 +340,54 @@
     #btnMenu span{display:none}
     #btnMenu{padding:6px 11px}
   }
+  /* ---------- tutoriel guidé ---------- */
+  .tuto-card{
+    position:fixed;left:50%;transform:translate(-50%,16px);z-index:78;
+    bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(540px,calc(100vw - 20px));
+    background:rgba(255,253,247,.98);color:var(--ink);border:2px solid var(--brass);
+    border-radius:22px;box-shadow:0 22px 52px rgba(20,30,24,.45);
+    padding:15px 17px 14px;display:none;
+  }
+  .tuto-card.show{display:block;transform:translate(-50%,0);animation:tutoin .35s cubic-bezier(.3,1.3,.5,1)}
+  @keyframes tutoin{from{transform:translate(-50%,16px)}to{transform:translate(-50%,0)}}
+  .tuto-card.at-top{bottom:auto;top:calc(84px + env(safe-area-inset-top,0px))}
+  body.night .tuto-card{background:rgba(28,40,51,.97);color:#eef2e8}
+  .tuto-head{display:flex;align-items:center;gap:11px}
+  .tuto-badge{flex:0 0 auto;width:44px;height:44px;border-radius:50%;background:linear-gradient(150deg,#f2d492,#d9a441);
+    display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:19px;color:#4a3410;
+    box-shadow:inset 0 -3px 6px rgba(120,80,10,.3)}
+  .tuto-step{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+  body.night .tuto-step{color:#a9b8a6}
+  .tuto-title{font-family:"Baloo 2",sans-serif;font-size:23px;font-weight:800;line-height:1.05}
+  .tuto-text{margin:9px 0 0;font-size:14.5px;font-weight:700;line-height:1.48;color:#4c574c}
+  body.night .tuto-text{color:#cfdcc9}
+  .tuto-action{margin:11px 0 0;display:flex;align-items:center;gap:9px;background:rgba(92,138,74,.14);
+    border:1px solid rgba(92,138,74,.4);border-radius:14px;padding:9px 12px;font-weight:900;font-size:13.5px;line-height:1.35}
+  .tuto-action .t-check{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--green);
+    display:grid;place-items:center;background:transparent;transition:background .3s}
+  .tuto-action .t-check svg{width:16px;height:16px;opacity:0;transform:scale(.3);transition:all .35s cubic-bezier(.34,1.8,.64,1)}
+  .tuto-action.done{background:rgba(92,138,74,.3)}
+  .tuto-action.done .t-check{background:var(--green)}
+  .tuto-action.done .t-check svg{opacity:1;transform:scale(1)}
+  .tuto-dots{display:flex;gap:5px;margin:13px 2px 0;flex-wrap:wrap}
+  .tuto-dots span{width:9px;height:9px;border-radius:99px;background:rgba(44,53,44,.18);transition:all .3s}
+  body.night .tuto-dots span{background:rgba(255,255,255,.22)}
+  .tuto-dots span.on{width:26px;background:var(--brass)}
+  .tuto-dots span.done{background:var(--green)}
+  .tuto-btns{display:flex;gap:10px;margin-top:13px}
+  .tuto-btns .act{flex:1;min-height:52px;font-size:15.5px;border-radius:16px}
+  .tuto-btns .act.skip{flex:0 0 auto;padding:6px 20px}
+  .tuto-highlight{outline:4px solid var(--brass) !important;outline-offset:3px !important;
+    animation:tutopulse 1.15s ease-in-out infinite}
+  @keyframes tutopulse{50%{outline-color:#f2d492;outline-offset:7px}}
+  @media (max-width:980px){
+    .tuto-card{bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:13px 14px 12px}
+    .tuto-card.at-top{top:calc(118px + env(safe-area-inset-top,0px))}
+    .tuto-title{font-size:20px}
+    .tuto-text{font-size:13.5px}
+    .tuto-badge{width:39px;height:39px;font-size:17px}
+  }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   }
@@ -474,6 +522,10 @@
       <svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z" fill="#d9a441" stroke="#26304d" stroke-width="1.7" stroke-linejoin="round"/></svg>
       <span>Déclencher un événement surprise</span>
     </button>
+    <button class="act" id="btnTutorial" type="button" style="grid-column:span 2">
+      <svg viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l7.5-3.9V17" fill="none" stroke="#26304d" stroke-width="2" stroke-linejoin="round"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5" fill="none" stroke="#26304d" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Revoir le tutoriel guidé</span>
+    </button>
     <button class="act danger" id="btnRestart" type="button" style="grid-column:span 2">
       <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="#26304d" stroke-width="2.4" stroke-linecap="round"/><path d="M20.5 3.5v4h-4" fill="none" stroke="#26304d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Recommencer une nouvelle ville</span>
@@ -495,6 +547,26 @@
   <h3>Journal de la ville</h3>
   <ul class="journal" id="journal"></ul>
 </aside>
+
+<div class="tuto-card" id="tutoCard" role="dialog" aria-labelledby="tutoTitle" aria-describedby="tutoText" aria-hidden="true">
+  <div class="tuto-head">
+    <div class="tuto-badge" id="tutoBadge">1</div>
+    <div>
+      <div class="tuto-step" id="tutoStep">Tutoriel · étape 1 sur 12</div>
+      <div class="tuto-title" id="tutoTitle"></div>
+    </div>
+  </div>
+  <p class="tuto-text" id="tutoText"></p>
+  <div class="tuto-action" id="tutoAction">
+    <span class="t-check"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span id="tutoActionText"></span>
+  </div>
+  <div class="tuto-dots" id="tutoDots" aria-hidden="true"></div>
+  <div class="tuto-btns">
+    <button class="act skip" id="btnTutoSkip" type="button">Passer</button>
+    <button class="act primary" id="btnTutoNext" type="button">Suivant</button>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -532,7 +604,7 @@ window.addEventListener("error",function(e){
   var b=document.getElementById("errBox");
   if(b){ b.style.display="block"; b.textContent="Oups, la 3D a eu un souci : "+(e.message||"erreur inconnue")+". Recharge la page pour réessayer."; }
 });
-var COLS=16, ROWS=12, N=COLS*ROWS, TILE=2, SAVE_KEY="cree-ta-ville-v2";
+var COLS=22, ROWS=16, N=COLS*ROWS, TILE=2, SAVE_KEY="cree-ta-ville-v2";
 var HSTEP=0.5, HMIN=-2, HMAX=3; /* niveaux de terrain modifiables par les machines */
 var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var isPhone = Math.min(window.innerWidth,window.innerHeight)<760 || ((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches) && window.innerWidth<1024);
@@ -589,10 +661,31 @@ var state={
   sound:true, vib:true, missionsDone:{},
   pop:0, happy:55, day:1, clock:8.2, speed:1,
   weather:"clair", weatherHours:5, temp:18,
-  floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{},
+  floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{}, tutorialDone:false,
   heights:new Array(N).fill(0), lakes:{}, filled:{}, sand:{}
 };
 var selected="house", undoStack=[], journal=[];
+var tutoFlags={placed:{},demolished:0,machine:0,camera:0};
+/* Espacement obligatoire : un bâtiment réserve sa case + son jardin tout autour.
+   Aucun autre bâtiment dans les 8 cases voisines (routes, arbres et parcs restent
+   autorisés dans la marge : ce sont le chemin, la verdure et le jardin). */
+var SPACED_TOOLS={house:true,building:true,shop:true,school:true,stadium:true,
+  wind:true,water:true,police:true,fire:true,hospital:true};
+function spacingBlock(i,type,grid){
+  if(!SPACED_TOOLS[type]) return null;
+  var g=grid||state.grid, x=i%COLS, y=Math.floor(i/COLS);
+  for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+    if(!dx&&!dy) continue;
+    var nx=x+dx, ny=y+dy;
+    if(nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
+    var v=g[ny*COLS+nx];
+    if(v&&SPACED_TOOLS[v]) return v;
+  }
+  return null;
+}
+function spacingMessage(type,blocker){
+  return "Trop près de "+TOOL_BY_ID[blocker].name.toLowerCase()+" ! Chaque bâtiment garde son jardin autour : laisse au moins une case libre entre deux bâtiments (une route, un arbre ou un parc peuvent aller dans la marge).";
+}
 function save(showTag){
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(state)); }catch(e){}
   if(showTag){
@@ -607,16 +700,21 @@ function load(){
     if(!raw) return false;
     var s=JSON.parse(raw);
     if(!s||!Array.isArray(s.grid)) return false;
-    if(s.grid.length===80&&N!==80){
-      /* ancienne île 10x8 : on replace la ville au centre du grand terrain */
-      var migrated=new Array(N).fill(null), ox=Math.floor((COLS-10)/2), oy=Math.floor((ROWS-8)/2);
-      s.grid.forEach(function(v,idx){
-        if(v&&TOOL_BY_ID[v]&&v!=="bulldozer") migrated[(Math.floor(idx/10)+oy)*COLS+(idx%10)+ox]=v;
-      });
-      state.grid=migrated;
-    }else if(s.grid.length===N){
-      state.grid=s.grid.map(function(v){ return (v&&TOOL_BY_ID[v]&&v!=="bulldozer")?v:null; });
-    }else return false;
+    var oldDims={80:[10,8],192:[16,12]}; oldDims[N]=[COLS,ROWS];
+    if(!oldDims[s.grid.length]) return false;
+    var oldCols=oldDims[s.grid.length][0], oldRows=oldDims[s.grid.length][1];
+    var mox=Math.floor((COLS-oldCols)/2), moy=Math.floor((ROWS-oldRows)/2);
+    function remapIdx(idx){
+      var ox2=idx%oldCols, oy2=Math.floor(idx/oldCols);
+      if(ox2<0||oy2<0||ox2>=oldCols||oy2>=oldRows) return -1;
+      return (oy2+moy)*COLS+(ox2+mox);
+    }
+    /* ancienne ville replacée au centre du terrain agrandi, rien n'est perdu */
+    var migrated=new Array(N).fill(null);
+    s.grid.forEach(function(v,idx){
+      if(v&&TOOL_BY_ID[v]&&v!=="bulldozer") migrated[remapIdx(idx)]=v;
+    });
+    state.grid=migrated;
     if(typeof s.budget==="number") state.budget=s.budget;
     if(typeof s.name==="string"&&s.name) state.name=s.name.slice(0,22);
     state.sound=s.sound!==false; state.vib=s.vib!==false;
@@ -635,15 +733,17 @@ function load(){
     if(typeof s.safety==="number") state.safety=clamp(s.safety,0,100);
     if(typeof s.eventsWon==="number") state.eventsWon=s.eventsWon;
     if(typeof s.eventsLost==="number") state.eventsLost=s.eventsLost;
+    state.tutorialDone=s.tutorialDone===true;
     state.heights=new Array(N).fill(0);
-    if(Array.isArray(s.heights)) s.heights.slice(0,N).forEach(function(v,idx){
-      if(typeof v==="number"&&isFinite(v)) state.heights[idx]=clamp(Math.round(v),HMIN,HMAX);
+    if(Array.isArray(s.heights)) s.heights.forEach(function(v,idx){
+      var ni=remapIdx(idx);
+      if(ni>=0&&typeof v==="number"&&isFinite(v)) state.heights[ni]=clamp(Math.round(v),HMIN,HMAX);
     });
     state.lakes={}; state.filled={}; state.sand={};
     [["lakes",state.lakes],["filled",state.filled],["sand",state.sand]].forEach(function(pair){
       var src=s[pair[0]];
       if(src&&typeof src==="object") Object.keys(src).forEach(function(k){
-        var idx=parseInt(k,10);
+        var idx=remapIdx(parseInt(k,10));
         if(src[k]&&idx>=0&&idx<N) pair[1][idx]=true;
       });
     });
@@ -651,7 +751,7 @@ function load(){
     state.cleared={};
     if(s.cleared&&typeof s.cleared==="object"){
       Object.keys(s.cleared).forEach(function(k){
-        var idx=parseInt(k,10);
+        var idx=remapIdx(parseInt(k,10));
         if(s.cleared[k]&&idx>=0&&idx<N) state.cleared[idx]=true;
       });
     }
@@ -957,6 +1057,7 @@ setCat("habiter");
 var PAINT_TOOLS={road:true,tree:true,bulldozer:true};
 function selectTool(id,feedback){
   selected=id;
+  if(typeof pendingConfirmTile!=="undefined"){ pendingConfirmTile=-1; pendingConfirmTool=null; }
   if(id!=="bulldozer"&&toolCat(id)!==activeCat) setCat(toolCat(id));
   document.querySelectorAll(".tool").forEach(function(el){
     el.classList.toggle("selected",el.getAttribute("data-tool")===id);
@@ -966,7 +1067,7 @@ function selectTool(id,feedback){
   document.getElementById("selInfo").textContent=
     id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer (rembourse 50 %)":
     MACHINE_TOOLS[id]?t.name+" · "+fmt(t.cost)+" € par chantier · "+t.desc:
-    t.name+" · "+fmt(t.cost)+" € · "+t.desc;
+    t.name+" · "+fmt(t.cost)+" € · "+t.desc+(SPACED_TOOLS[id]?" · jardin autour, jamais collé à un autre bâtiment":"");
   if(window.__cityGhost) window.__cityGhost();
   if(feedback){ sfx.select(); vibrate(12); }
 }
@@ -1130,18 +1231,18 @@ renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
-var basePixelRatio=Math.min(window.devicePixelRatio||1,powerful?1.5:isPhone?1.25:1.5);
+renderer.toneMappingExposure=1.18;
+var basePixelRatio=Math.min(window.devicePixelRatio||1,powerful?1.5:isPhone?1.1:1.5);
 renderer.setPixelRatio(basePixelRatio);
 stage.insertBefore(renderer.domElement,stage.firstChild);
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xe2efe6,70,175);
-var camera=new THREE.PerspectiveCamera(42,1,0.1,260);
+scene.fog=new THREE.Fog(0xe8efdc,95,215);
+var camera=new THREE.PerspectiveCamera(42,1,0.1,340);
 
 /* ciel dégradé doux */
-var skyUniforms={top:{value:new THREE.Color(0x74b2d8)},bottom:{value:new THREE.Color(0xeaf2e2)}};
+var skyUniforms={top:{value:new THREE.Color(0x5ea9d6)},bottom:{value:new THREE.Color(0xf2e8ce)}};
 var sky=new THREE.Mesh(
-  new THREE.SphereGeometry(130,24,16),
+  new THREE.SphereGeometry(170,24,16),
   new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyUniforms,
     vertexShader:"varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
@@ -1168,14 +1269,14 @@ var glowTex=glowTexture();
 var starMat=new THREE.PointsMaterial({color:0xfff3bf,size:1.5,map:glowTex,transparent:true,opacity:0,depthWrite:false,fog:false});
 scene.add(new THREE.Points(starGeo,starMat));
 
-var hemi=new THREE.HemisphereLight(0xcfe0ea,0x7a8a66,0.85); scene.add(hemi);
-var sun=new THREE.DirectionalLight(0xfff0d8,2.6);
+var hemi=new THREE.HemisphereLight(0xd8ecf4,0x8a9a68,0.9); scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xffdfae,2.75);
 sun.castShadow=true;
 sun.shadow.mapSize.set(powerful?2048:isPhone?1024:1536,powerful?2048:isPhone?1024:1536);
-sun.shadow.camera.left=-30; sun.shadow.camera.right=30;
-sun.shadow.camera.top=24; sun.shadow.camera.bottom=-24;
+sun.shadow.camera.left=-40; sun.shadow.camera.right=40;
+sun.shadow.camera.top=32; sun.shadow.camera.bottom=-32;
 sun.shadow.camera.near=4; sun.shadow.camera.far=150;
-sun.shadow.bias=-0.0006; sun.shadow.radius=6;
+sun.shadow.bias=-0.0006; sun.shadow.radius=7;
 scene.add(sun); scene.add(sun.target);
 var fill=new THREE.DirectionalLight(0xbfe3ff,0.45); fill.position.set(-18,14,-20); scene.add(fill);
 if(powerful){ var rim=new THREE.DirectionalLight(0xffd9ec,0.5); rim.position.set(-24,10,26); scene.add(rim); }
@@ -1199,7 +1300,7 @@ function mat(color,rough,extra){
 }
 var windowMat=new THREE.MeshStandardMaterial({color:0x9db8c4,roughness:0.18,metalness:0.35,emissive:0xffb45e,emissiveIntensity:0});
 var glassMat=new THREE.MeshStandardMaterial({color:0x7fa3b5,roughness:0.12,metalness:0.45,emissive:0xffb45e,emissiveIntensity:0});
-var waterMat=new THREE.MeshStandardMaterial({color:0x3d7d9e,roughness:0.12,metalness:0.1,transparent:true,opacity:0.88});
+var waterMat=new THREE.MeshStandardMaterial({color:0x3d84a8,roughness:0.06,metalness:0.42,transparent:true,opacity:0.9,emissive:0x1d4a63,emissiveIntensity:0.35});
 var asphaltMat=new THREE.MeshStandardMaterial({color:0x3f454c,roughness:0.94});
 var concreteMat=new THREE.MeshStandardMaterial({color:0xb8b2a4,roughness:0.9});
 var lampGlowMat=new THREE.SpriteMaterial({map:glowTex,color:0xffe98a,transparent:true,opacity:0,depthWrite:false});
@@ -1296,8 +1397,8 @@ function mergeStatic(root){
 }
 /* ===== terrain naturel : rivière, lac, plage, forêt, champs, prairie ===== */
 var RIVER_TILES={};
-[[12,0],[12,1],[11,2],[11,3],[10,4],[10,5],[10,6],[9,7],[9,8],[8,9],[8,10],[8,11],
- [13,8],[14,8],[13,9],[14,9],[13,10],[14,10]].forEach(function(p){ RIVER_TILES[p[1]*COLS+p[0]]=true; });
+[[17,0],[17,1],[16,2],[16,3],[15,4],[15,5],[14,6],[14,7],[13,8],[13,9],[12,10],[11,11],[11,12],[10,13],[10,14],[9,15],
+ [18,11],[19,11],[18,12],[19,12],[18,13],[19,13]].forEach(function(p){ RIVER_TILES[p[1]*COLS+p[0]]=true; });
 function isRiverTile(i){ return !!(typeof RIVER_TILES!=="undefined"&&RIVER_TILES&&RIVER_TILES[i]); }
 function isLakeTile(i){ return !!state.lakes[i]; }
 function isWaterTile(i){ return isLakeTile(i)||(isRiverTile(i)&&!state.filled[i]); }
@@ -1332,8 +1433,8 @@ function terrainType(i){
   if((isWaterTile(i-1)&&x>0||isWaterTile(i+1)&&x<COLS-1||isWaterTile(i-COLS)||isWaterTile(i+COLS))&&hash(i+55)>0.72) return "beach";
   /* juste deux petits bosquets dans les coins et un bout de champ :
      le reste est un grand terrain dégagé, prêt à construire */
-  if((x===0&&y<=1)||(x===1&&y===0)||(x>=14&&y===0)) return "forest";
-  if(x<=1&&y>=10) return "field";
+  if((x===0&&y<=1)||(x===1&&y===0)||(x>=20&&y===0)) return "forest";
+  if(x<=1&&y>=13) return "field";
   return "meadow";
 }
 function hasNaturalDecor(i){
@@ -1618,6 +1719,9 @@ function buildHouse(i){
   fenceLine(g,-0.92,0.88,-0.34,0.88);
   fenceLine(g,0.34,0.88,0.92,0.88);
   bush(g,-0.78,0.62,0.95); bush(g,0.8,0.55,0.8);
+  addMesh(g,cylGeo(0.03,0.04,0.52,8),mat("#7a5a40",0.9),0.52,0.26,0.92,false);
+  var mailbox=roundedWall(g,0.3,0.24,0.2,0.1,0.52,0.62,0.92,pick(["#b9553a","#3e7d74","#4a7ba6","#d9a441"],i+17));
+  ball(g,0.045,0.7,0.74,0.92,"#e0aa3e");
   flowerDots(g,-0.62,0.82,0.26,5,i+31);
   flowerDots(g,0.66,0.8,0.24,5,i+37);
   if(variant===0){
@@ -1981,9 +2085,9 @@ function buildRoad(i){
     }
   });
   var manhole=addMesh(g,cylGeo(0.16,0.16,0.025,18),mat("#565e66",0.8),0.22,0.125,-0.18,false);
-  if(hash(i+99)>0.55) makeLamp(g,0.86,-0.86);
-  if(hash(i+55)>0.78) bush(g,-0.84,0.84,0.8);
-  if(hash(i+63)>0.85) flowerDots(g,0.84,0.84,0.18,4,i+83);
+  if(hash(i+99)>(isPhone?0.72:0.34)) makeLamp(g,0.86,-0.86);
+  if(!isPhone&&hash(i+55)>0.78) bush(g,-0.84,0.84,0.8);
+  if(!isPhone&&hash(i+63)>0.85) flowerDots(g,0.84,0.84,0.18,4,i+83);
   return g;
 }
 function buildPolice(i){
@@ -2103,7 +2207,9 @@ var BUILDERS={house:buildHouse,building:buildBuilding,shop:buildShop,school:buil
 function buildObject(type,i){
   if(type==="bulldozer") return mergeStatic(buildBulldozerGhost());
   if(MACHINE_TOOLS[type]) return buildMachineModel(type);
-  return mergeStatic(BUILDERS[type](i));
+  var g=BUILDERS[type](i);
+  addGardenMargin(g,type,i); /* jardin fusionné avec le bâtiment : peu d'appels de dessin */
+  return mergeStatic(g);
 }
 
 /* ===== paysage sculpté : île douce, rivière courbée, aucun damier ===== */
@@ -2120,7 +2226,7 @@ function userDeltaAt(x,z){
   var d00=tileDelta(z0*COLS+x0), d10=tileDelta(z0*COLS+x1),
       d01=tileDelta(z1*COLS+x0), d11=tileDelta(z1*COLS+x1);
   var d=lerp(lerp(d00,d10,fx),lerp(d01,d11,fx),fz);
-  var out=Math.hypot(Math.max(0,Math.abs(x)-16.2),Math.max(0,Math.abs(z)-12.2));
+  var out=Math.hypot(Math.max(0,Math.abs(x)-22.2),Math.max(0,Math.abs(z)-16.2));
   return d*(1-smoothstep(0,4.6,out));
 }
 var _gcSand=null,_gcDirt=null,_gcRock=null,_gcBed=null,_gcTmp=null;
@@ -2182,7 +2288,7 @@ function refreshAllTerrain(){
 }
 var riverFoam=[], floodOverlays=[], snowCover=null, dikeGroup=null, waterTex=null;
 var RIVER_POINTS=[
-  [11.5,-30],[10.2,-21],[9.2,-14],[9,-11],[9,-9],[8,-7],[8,-5],[6,-3],[6,-1],[6,1],[4,3],[4,5],[2,7],[2,9],[1,11],[0.2,16],[-0.8,23],[-1.6,31]
+  [15.5,-34],[14.2,-24],[13,-16],[13,-13],[12,-11],[12,-9],[11,-7],[11,-5],[9,-3],[9,-1],[8,1],[8,3],[7,5],[7,7],[6,9],[5,11],[5,13],[4,15],[3,17],[2,24],[1,32]
 ];
 function distToRiver(x,z){
   var best=1e9;
@@ -2194,7 +2300,7 @@ function distToRiver(x,z){
     var d=Math.hypot(x-px,z-pz);
     if(d<best)best=d;
   }
-  var lakeD=Math.hypot((x-12.2)/3.4,(z-7.2)/3.1);
+  var lakeD=Math.hypot((x-16)/3.4,(z-9)/3.1);
   if(lakeD<1.6) best=Math.min(best,Math.max(0,(lakeD-0.72)*3.2));
   return best;
 }
@@ -2208,14 +2314,14 @@ function terrainNoise(x,z){
        + Math.sin((x+z)*0.055)*0.6;
 }
 function terrainHeight(x,z){
-  var outX=Math.max(0,Math.abs(x)-17.5), outZ=Math.max(0,Math.abs(z)-13.5);
+  var outX=Math.max(0,Math.abs(x)-23.5), outZ=Math.max(0,Math.abs(z)-17.5);
   var out=Math.hypot(outX,outZ);
   var rolling=smoothstep(0,16,out);
   var h=0.02+Math.sin(x*0.32)*Math.cos(z*0.27)*0.025;
   h+=terrainNoise(x,z)*1.15*rolling;
-  h+=smoothstep(-14,-34,z)*4.2*rolling;
+  h+=smoothstep(-18,-40,z)*4.2*rolling;
   h+=smoothstep(20,44,Math.abs(x))*1.6*rolling;
-  var r=Math.hypot(x/56,z/42);
+  var r=Math.hypot(x/68,z/52);
   h-=smoothstep(0.68,1.02,r)*8.5;
   var rd=distToRiver(x,z);
   h-=0.95*Math.exp(-Math.pow(rd/1.6,2));
@@ -2262,12 +2368,12 @@ function waterTexture(){
 }
 (function buildLandscape(){
   var W=COLS*TILE, D=ROWS*TILE;
-  var segX=powerful?170:isPhone?120:150, segZ=Math.round(segX*0.74);
-  var groundGeo=new THREE.PlaneGeometry(116,86,segX,segZ);
+  var segX=powerful?190:isPhone?132:168, segZ=Math.round(segX*0.74);
+  var groundGeo=new THREE.PlaneGeometry(142,106,segX,segZ);
   groundGeo.rotateX(-Math.PI/2);
   var posAttr=groundGeo.attributes.position;
   var colors=new Float32Array(posAttr.count*3);
-  var cGrass=new THREE.Color("#7fa35e"), cMeadow=new THREE.Color("#93b46c"),
+  var cGrass=new THREE.Color("#7ca35c"), cMeadow=new THREE.Color("#9cbc6e"),
       cForest=new THREE.Color("#5d7f4e"), cWheat=new THREE.Color("#c9b06a"),
       cOlive=new THREE.Color("#a3a862"), cSand=new THREE.Color("#d8c69c"),
       cBed=new THREE.Color("#7d9a8a"), tmpC=new THREE.Color();
@@ -2278,7 +2384,12 @@ function waterTexture(){
     var n=terrainNoise(vx*0.7+9,vz*0.7-4);
     tmpC.copy(cGrass).lerp(cMeadow,clamp(0.5+n*0.4,0,1));
     var patch=Math.sin(vx*0.075+2.2)*Math.cos(vz*0.09-1.1)+Math.sin((vx-vz)*0.045)*0.6;
-    var outside=smoothstep(2,10,Math.hypot(Math.max(0,Math.abs(vx)-17.5),Math.max(0,Math.abs(vz)-13.5)));
+    var outside=smoothstep(2,10,Math.hypot(Math.max(0,Math.abs(vx)-23.5),Math.max(0,Math.abs(vz)-17.5)));
+    /* herbe variée : micro-nuances + plaques de prairie fleurie dorée */
+    var micro=Math.sin(vx*2.3+Math.sin(vz*1.9)*2.4)*Math.cos(vz*2.1+Math.sin(vx*1.6)*2.2);
+    tmpC.offsetHSL(0.004*micro,0.02*micro,0.016*micro);
+    var meadowPatch=Math.sin(vx*0.14+4.1)*Math.cos(vz*0.17-2.3);
+    if(meadowPatch>0.62) tmpC.lerp(new THREE.Color("#b5c078"),smoothstep(0.62,0.95,meadowPatch)*0.4);
     tmpC.lerp(patch>0.55?cWheat:cOlive,smoothstep(0.35,0.95,Math.abs(patch))*0.75*outside);
     tmpC.lerp(cForest,smoothstep(0.55,1.25,terrainNoise(vx*0.4-7,vz*0.4+3))*0.55*outside);
     var rd=distToRiver(vx,vz);
@@ -2295,13 +2406,13 @@ function waterTexture(){
   groundNearIdx=[];
   for(var gi=0;gi<posAttr.count;gi++){
     groundBaseY[gi]=posAttr.getY(gi);
-    if(Math.abs(posAttr.getX(gi))<=21.5&&Math.abs(posAttr.getZ(gi))<=17.5) groundNearIdx.push(gi);
+    if(Math.abs(posAttr.getX(gi))<=27.5&&Math.abs(posAttr.getZ(gi))<=21.5) groundNearIdx.push(gi);
   }
   var ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.98}));
   ground.receiveShadow=true;
   scene.add(ground);
-  var sea=new THREE.Mesh(new THREE.CircleGeometry(190,48),
-    new THREE.MeshStandardMaterial({color:0x4a90b2,roughness:0.16,metalness:0.08,transparent:true,opacity:0.94}));
+  var sea=new THREE.Mesh(new THREE.CircleGeometry(230,48),
+    new THREE.MeshStandardMaterial({color:0x4a90b2,roughness:0.08,metalness:0.35,transparent:true,opacity:0.94,emissive:0x1d4a63,emissiveIntensity:0.3}));
   sea.rotation.x=-Math.PI/2; sea.position.y=-2.55;
   scene.add(sea);
   waterTex=waterTexture();
@@ -2311,7 +2422,7 @@ function waterTexture(){
   bankMesh.receiveShadow=true; world.add(bankMesh);
   var river=ribbonGeometry(RIVER_POINTS,1.08,0.035,function(t){return 1+Math.sin(t*34+1.4)*0.1;});
   var riverMesh=new THREE.Mesh(river.geo,new THREE.MeshStandardMaterial({
-    map:waterTex,color:0xbfe0ea,roughness:0.1,metalness:0.06,transparent:true,opacity:0.94,side:THREE.DoubleSide}));
+    map:waterTex,color:0xcfe8f2,roughness:0.05,metalness:0.45,transparent:true,opacity:0.94,side:THREE.DoubleSide,emissive:0x1d4a63,emissiveIntensity:0.32}));
   riverMesh.receiveShadow=true; world.add(riverMesh);
   [-1,1].forEach(function(side){
     var edgePts=RIVER_POINTS.map(function(p,idx){
@@ -2323,23 +2434,30 @@ function waterTexture(){
     var edgeMesh=new THREE.Mesh(edge.geo,new THREE.MeshBasicMaterial({color:0xf4faf8,transparent:true,opacity:0.5,side:THREE.DoubleSide}));
     world.add(edgeMesh);
   });
-  blobPatch(world,3.6,3.3,"#d8c69c",12.2,7.2,301,-0.04);
+  blobPatch(world,3.6,3.3,"#d8c69c",16,9,301,-0.04);
   var lake=blobPatch(world,3.05,2.78,new THREE.MeshStandardMaterial({
-    color:0x4a90b2,roughness:0.1,metalness:0.06,transparent:true,opacity:0.95}),12.2,7.2,307,0.035);
+    color:0x4a90b2,roughness:0.05,metalness:0.45,transparent:true,opacity:0.95,emissive:0x1d4a63,emissiveIntensity:0.32}),16,9,307,0.035);
   lake.receiveShadow=true;
-  var armBank=ribbonGeometry([[4,5],[7,6.2],[9.6,7],[11.6,7.2]],1.18,-0.04,null);
+  var armBank=ribbonGeometry([[7,7],[10,8],[13,8.8],[15,9]],1.18,-0.04,null);
   var armBankMesh=new THREE.Mesh(armBank.geo,bankMat); armBankMesh.receiveShadow=true; world.add(armBankMesh);
-  var arm=ribbonGeometry([[4,5],[7,6.2],[9.6,7],[11.6,7.2]],0.82,0.035,function(t){return 1+Math.sin(t*22)*0.08;});
+  var arm=ribbonGeometry([[7,7],[10,8],[13,8.8],[15,9]],0.82,0.035,function(t){return 1+Math.sin(t*22)*0.08;});
   var armMesh=new THREE.Mesh(arm.geo,new THREE.MeshStandardMaterial({
-    map:waterTex,color:0xbfe0ea,roughness:0.1,transparent:true,opacity:0.94,side:THREE.DoubleSide}));
+    map:waterTex,color:0xcfe8f2,roughness:0.05,metalness:0.45,transparent:true,opacity:0.94,side:THREE.DoubleSide,emissive:0x1d4a63,emissiveIntensity:0.32}));
   armMesh.receiveShadow=true; world.add(armMesh);
-  for(var f=0;f<(powerful?34:22);f++){
+  for(var f=0;f<(powerful?46:30);f++){
     var ft=hash(f*7+3);
     var fp=river.curve.getPoint(ft);
     var foam=ball(world,0.13+hash(f+5)*0.13,fp.x+(hash(f+9)-0.5)*1.1,0.07,fp.z+(hash(f+13)-0.5)*0.6,"#f4faf8",0.22);
     foam.material=new THREE.MeshBasicMaterial({color:0xf4faf8,transparent:true,opacity:0.55});
     foam.scale.x=1.9; foam.castShadow=false;
     riverFoam.push({obj:foam,baseX:foam.position.x,phase:hash(f)*6.28});
+  }
+  for(var lk=0;lk<(powerful?20:12);lk++){
+    var la=hash(lk*7+401)*Math.PI*2, lr=Math.sqrt(hash(lk*11+403))*0.82;
+    var spark=ball(world,0.06+hash(lk+405)*0.06,16+Math.cos(la)*2.7*lr,0.075,9+Math.sin(la)*2.45*lr,"#ffffff",0.2);
+    spark.material=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55});
+    spark.scale.x=2.1; spark.castShadow=false;
+    riverFoam.push({obj:spark,baseX:spark.position.x,phase:hash(lk+407)*6.28});
   }
   for(var rk=0;rk<26;rk++){
     var rt=hash(rk*11+17);
@@ -2380,7 +2498,7 @@ function waterTexture(){
   var crownCols=["#527a40","#5f8448","#6d9452","#40604a","#7a9e5c","#e2a4ba"];
   while(placed<treeCount&&guard<treeCount*22){
     guard++;
-    var tx=(hash(guard*3+1)-0.5)*104, tz=(hash(guard*7+2)-0.5)*78-4;
+    var tx=(hash(guard*3+1)-0.5)*128, tz=(hash(guard*7+2)-0.5)*96-4;
     if(Math.abs(tx)<W/2+7.5&&Math.abs(tz)<D/2+7.5) continue;
     if(distToRiver(tx,tz)<2.6) continue;
     if(terrainNoise(tx*0.4-7,tz*0.4+3)<0.05&&hash(guard+31)>0.3) continue;
@@ -2404,6 +2522,45 @@ function waterTexture(){
   }
   [trunkIM,crownIM,crown2IM].forEach(function(im){
     im.count=placed;
+    im.instanceMatrix.needsUpdate=true;
+    if(im.instanceColor) im.instanceColor.needsUpdate=true;
+    im.castShadow=false; im.receiveShadow=true;
+    scene.add(im);
+  });
+  var tuftCount=powerful?520:isPhone?240:380;
+  var tuftIM=new THREE.InstancedMesh(new THREE.ConeGeometry(0.13,0.34,6),
+    new THREE.MeshStandardMaterial({roughness:0.95}),tuftCount);
+  var flowerIM=new THREE.InstancedMesh(sphereGeo(0.055),
+    new THREE.MeshStandardMaterial({roughness:0.8}),Math.round(tuftCount*0.55));
+  var tuftCols=["#6d9452","#7a9e5c","#648a4e","#86aa64","#74965a"];
+  var flowerCols=["#e8a2b8","#f2d492","#ffffff","#e0785a","#b8a8d8","#f4e3a1"];
+  var tdummy=new THREE.Object3D(), tPlaced=0, fPlaced=0, tGuard=0;
+  while(tPlaced<tuftCount&&tGuard<tuftCount*16){
+    tGuard++;
+    var gx2=(hash(tGuard*3+501)-0.5)*66, gz2=(hash(tGuard*7+503)-0.5)*50;
+    if(distToRiver(gx2,gz2)<2.1) continue;
+    var inside=Math.abs(gx2)<22&&Math.abs(gz2)<16;
+    if(inside&&hash(tGuard+507)>0.16) continue; /* discret dans la zone à bâtir */
+    var gy2=terrainHeight(gx2,gz2);
+    if(gy2<-1.2) continue;
+    var tsc=0.5+hash(tGuard+509)*0.55;
+    tdummy.position.set(gx2,gy2+0.15*tsc,gz2);
+    tdummy.rotation.set((hash(tGuard+511)-0.5)*0.35,hash(tGuard)*3,(hash(tGuard+513)-0.5)*0.35);
+    tdummy.scale.set(tsc,tsc,tsc); tdummy.updateMatrix();
+    tuftIM.setMatrixAt(tPlaced,tdummy.matrix);
+    tuftIM.setColorAt(tPlaced,new THREE.Color(pick(tuftCols,tGuard)));
+    tPlaced++;
+    if(fPlaced<flowerIM.count&&hash(tGuard+515)>0.42){
+      tdummy.position.set(gx2+(hash(tGuard+517)-0.5)*0.5,gy2+0.16,gz2+(hash(tGuard+519)-0.5)*0.5);
+      tdummy.rotation.set(0,0,0); tdummy.scale.setScalar(0.85+hash(tGuard+521)*0.7);
+      tdummy.updateMatrix();
+      flowerIM.setMatrixAt(fPlaced,tdummy.matrix);
+      flowerIM.setColorAt(fPlaced,new THREE.Color(pick(flowerCols,tGuard+3)));
+      fPlaced++;
+    }
+  }
+  [tuftIM,flowerIM].forEach(function(im,imIdx){
+    im.count=imIdx===0?tPlaced:fPlaced;
     im.instanceMatrix.needsUpdate=true;
     if(im.instanceColor) im.instanceColor.needsUpdate=true;
     im.castShadow=false; im.receiveShadow=true;
@@ -2466,6 +2623,7 @@ function buildTerrainDecor(i){
     }
     flowerDots(g,0.3,0.66,0.26,4,i+419);
   }else{
+    if(hash(i+23)<=0.8&&hash(i+29)<=0.94&&hash(i+37)<=0.92&&hash(i+43)<=0.94) return;
     if(hash(i+23)>0.8) flowerDots(g,0,0,0.72,isPhone?3:5,i+421);
     if(hash(i+29)>0.94) makeTree(g,0.55,-0.55,0.66,i+800,-1,true);
     if(hash(i+37)>0.92) bush(g,-0.6,0.58,1);
@@ -2485,7 +2643,7 @@ function refreshDikes(){
   for(var s=0;s<46;s++){
     var t=s/45;
     var p=curve.getPoint(t), tan=curve.getTangent(t);
-    if(Math.abs(p.x)>17||Math.abs(p.z)>13) continue;
+    if(Math.abs(p.x)>23||Math.abs(p.z)>17) continue;
     [-1,1].forEach(function(side){
       var bx=p.x+(-tan.z)*1.5*side, bz=p.z+(tan.x)*1.5*side;
       for(var lvl=0;lvl<Math.min(2,state.floodResist);lvl++){
@@ -2502,16 +2660,43 @@ var clouds=[];
   for(var i=0;i<count;i++){
     var g=new THREE.Group();
     var cm=new THREE.MeshStandardMaterial({color:0xf4f6f6,roughness:1,transparent:true,opacity:0.88});
-    var puffs=3+Math.floor(hash(i+2)*2);
+    var puffs=4+Math.floor(hash(i+2)*3);
     for(var p=0;p<puffs;p++){
       var s=addMesh(g,sphereGeo(1.1+hash(i+p*7)*1.3),cm,(p-(puffs-1)/2)*1.7,hash(i+p)*0.5,(hash(i+p*3)-0.5)*1.4,false);
       s.scale.y=0.42; s.receiveShadow=false; s.castShadow=false;
     }
-    var ang=hash(i+11)*Math.PI*2, rad=42+hash(i+13)*46;
-    g.position.set(Math.cos(ang)*rad,17+hash(i+17)*13,Math.sin(ang)*rad);
-    g.scale.setScalar(1+hash(i+19)*1.3);
+    var ang=hash(i+11)*Math.PI*2, rad=62+hash(i+13)*42;
+    g.position.set(Math.cos(ang)*rad,26+hash(i+17)*13,Math.sin(ang)*rad);
+    g.scale.setScalar(1.15+hash(i+19)*1.25);
     g.userData={ang:ang,rad:rad,speed:0.0035+hash(i+23)*0.007,y:g.position.y,phase:hash(i)*6.28,mat:cm};
     scene.add(g); clouds.push(g);
+  }
+})();
+
+var birds=[];
+(function makeBirds(){
+  var count=powerful?11:isPhone?6:8;
+  for(var i=0;i<count;i++){
+    var g=new THREE.Group();
+    var bodyCol=pick(["#f4f1e6","#d8dee2","#b8c4cc","#e8dcc4"],i+601);
+    var body=ball(g,0.17,0,0,0,bodyCol,0.82);
+    body.scale.z=1.7; body.castShadow=false;
+    ball(g,0.11,0,0.07,0.3,bodyCol).castShadow=false;
+    var beak=addMesh(g,new THREE.ConeGeometry(0.045,0.17,7),mat("#d9a441",0.8),0,0.06,0.47,false);
+    beak.rotation.x=Math.PI/2;
+    var tail=ball(g,0.13,0,0.02,-0.34,bodyCol,0.35);
+    tail.scale.z=1.5; tail.castShadow=false;
+    var wings=[];
+    [-1,1].forEach(function(side){
+      var pivot=new THREE.Group(); pivot.position.set(side*0.1,0.08,0.02); g.add(pivot);
+      var wing=ball(pivot,0.34,side*0.42,0,-0.03,bodyCol,0.16);
+      wing.scale.x=1.75; wing.scale.z=0.62; wing.castShadow=false;
+      wings.push({pivot:pivot,side:side});
+    });
+    g.scale.setScalar(0.4+hash(i+603)*0.22);
+    scene.add(g);
+    birds.push({obj:g,wings:wings,rad:26+hash(i+605)*14,h:17+hash(i+607)*6,
+      speed:0.05+hash(i+609)*0.035,phase:hash(i+611)*6.28,flap:7+hash(i+613)*3});
   }
 })();
 
@@ -2528,6 +2713,25 @@ function applySlopeTilt(g,i){
   var so=y<ROWS-1?tileDelta(i+COLS):tileDelta(i), no=y>0?tileDelta(i-COLS):tileDelta(i);
   g.rotation.z=clamp(Math.atan2(e-w,2*TILE),-0.34,0.34);
   g.rotation.x=clamp(Math.atan2(no-so,2*TILE),-0.34,0.34);
+}
+function addGardenMargin(g,v,i){
+  if(!SPACED_TOOLS[v]) return;
+  /* pelouse du jardin, qui s'étend dans la marge libre autour du bâtiment */
+  var lawn=blobPatch(g,1.48,1.42,pick(["#8ab068","#84aa62","#92b672"],i+301),0,0,i+307,0.018);
+  lawn.castShadow=false;
+  /* haies aux coins + massifs de fleurs dans la marge */
+  [[-1.34,-1.3],[1.34,-1.3],[-1.34,1.28],[1.34,1.28]].forEach(function(c,k){
+    if(hash(i+k*7+311)>0.22) bush(g,c[0],c[1],0.92);
+  });
+  flowerDots(g,-1.22,0.72,0.34,6,i+313);
+  flowerDots(g,1.24,0.66,0.32,6,i+317);
+  flowerDots(g,-1.18,-0.78,0.3,5,i+319);
+  flowerDots(g,1.2,-0.84,0.3,5,i+323);
+  /* allée de pierres qui traverse le jardin jusqu'au chemin */
+  pathStones(g,0,1.52,0,1.02,i+331);
+  if(v==="shop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium")
+    makeLamp(g,1.3,1.3);
+  if(v==="house"&&hash(i+337)>0.45) makeLamp(g,-1.3,1.3);
 }
 function setTileObject(i,animate,delay){
   clearTileObject(i);
@@ -2609,9 +2813,43 @@ function dustPuff(x,y,z,color,count,spread,up){
 }
 /* aperçu fantôme */
 var ghost=null, ghostTile=-1, ghostType=null, ghostValid=false;
-var ghostRing=new THREE.Mesh(new THREE.TorusGeometry(1.02,0.07,7,20),
-  new THREE.MeshBasicMaterial({color:0x63c74d,transparent:true,opacity:0.95}));
-ghostRing.rotation.x=Math.PI/2; ghostRing.position.y=0.18; ghostRing.visible=false; scene.add(ghostRing);
+var ghostRing=new THREE.Group(); ghostRing.visible=false; scene.add(ghostRing);
+var ghostPlotMat=new THREE.MeshBasicMaterial({color:0x63c74d,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide});
+var ghostEdgeMat=new THREE.MeshBasicMaterial({color:0x63c74d,transparent:true,opacity:0.95,depthWrite:false});
+(function buildGhostPlot(){
+  /* grand terrain réservé : la case du bâtiment + le jardin tout autour */
+  var shape=new THREE.Shape(), hw=1.85, r=0.55;
+  shape.moveTo(-hw+r,-hw);
+  shape.lineTo(hw-r,-hw); shape.quadraticCurveTo(hw,-hw,hw,-hw+r);
+  shape.lineTo(hw,hw-r); shape.quadraticCurveTo(hw,hw,hw-r,hw);
+  shape.lineTo(-hw+r,hw); shape.quadraticCurveTo(-hw,hw,-hw,hw-r);
+  shape.lineTo(-hw,-hw+r); shape.quadraticCurveTo(-hw,-hw,-hw+r,-hw);
+  var plot=new THREE.Mesh(new THREE.ShapeGeometry(shape,8),ghostPlotMat);
+  plot.rotation.x=-Math.PI/2; plot.position.y=0.02; plot.renderOrder=4;
+  ghostRing.add(plot);
+  var edgePts=[];
+  for(var k=0;k<=48;k++){
+    var a=k/48*Math.PI*2;
+    var ex=Math.max(-hw,Math.min(hw,Math.cos(a)*hw*1.42));
+    var ez=Math.max(-hw,Math.min(hw,Math.sin(a)*hw*1.42));
+    edgePts.push(new THREE.Vector3(ex,0.06,ez));
+  }
+  var edge=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts,true),72,0.055,7,true),ghostEdgeMat);
+  edge.renderOrder=5;
+  ghostRing.add(edge);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.02,0.07,7,24),ghostEdgeMat);
+  ring.rotation.x=Math.PI/2; ring.position.y=0.1; ring.renderOrder=5;
+  ghostRing.add(ring);
+  /* petits piquets aux coins du jardin réservé */
+  [[-1.85,-1.85],[1.85,-1.85],[-1.85,1.85],[1.85,1.85]].forEach(function(c){
+    var post=new THREE.Mesh(cylGeo(0.06,0.08,0.5,8),ghostEdgeMat);
+    post.position.set(c[0],0.25,c[1]); post.renderOrder=5;
+    ghostRing.add(post);
+    var tip=new THREE.Mesh(sphereGeo(0.11),ghostEdgeMat);
+    tip.position.set(c[0],0.54,c[1]); tip.renderOrder=5;
+    ghostRing.add(tip);
+  });
+})();
 function clearGhost(){
   if(ghost){ scene.remove(ghost); ghost=null; }
   ghostTile=-1; ghostType=null; ghostRing.visible=false;
@@ -2620,7 +2858,7 @@ function showGhost(i){
   if(i<0){ clearGhost(); return; }
   var valid=selected==="bulldozer"?(!!state.grid[i]||hasNaturalDecor(i)):
     MACHINE_TOOLS[selected]?(machineCheck(selected,i).ok&&state.budget>=TOOL_BY_ID[selected].cost):
-    (!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&!(isWaterTile(i)&&selected!=="road"));
+    (!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&!(isWaterTile(i)&&selected!=="road")&&!spacingBlock(i,selected));
   if(ghostTile===i&&ghostType===selected&&ghostValid===valid) return;
   clearGhost();
   ghostTile=i; ghostType=selected; ghostValid=valid;
@@ -2643,8 +2881,12 @@ function showGhost(i){
   ghost.position.set(p.x,gy,p.z);
   ghost.userData.baseY=gy;
   scene.add(ghost);
-  ghostRing.position.set(p.x,gy+0.08,p.z);
-  ghostRing.material.color.set(valid?0x63c74d:0xff5d6c);
+  ghostRing.position.set(p.x,gy+0.04,p.z);
+  var plotScale=SPACED_TOOLS[selected]?1:0.52;
+  ghostRing.scale.set(plotScale,1,plotScale);
+  ghostPlotMat.color.set(valid?0x63c74d:0xff5d6c);
+  ghostPlotMat.opacity=valid?0.3:0.38;
+  ghostEdgeMat.color.set(valid?0x3fae4a:0xe83a4a);
   ghostRing.visible=true;
 }
 window.__cityGhost=function(){ var t=ghostTile; clearGhost(); if(t>=0) showGhost(t); };
@@ -2843,13 +3085,15 @@ function homeTiles(){
   return out;
 }
 function syncAgents(){
-  var maxPeople=powerful?44:isPhone?26:34;
+  var maxPeople=powerful?44:isPhone?18:34;
   var maxCars=powerful?11:isPhone?5:7;
   var wantPeople=Math.min(maxPeople,Math.round(state.pop));
   var roads=roadList();
   var wantCars=roads.length>=3?Math.min(maxCars,1+Math.floor(state.pop/38)):0;
   var homes=homeTiles();
-  while(people.length<wantPeople){
+  var createdNow=0;
+  while(people.length<wantPeople&&createdNow<6){
+    createdNow++;
     var p=makePerson(people.length*7+3+Math.floor(Math.random()*40),Math.random()<0.34);
     if(homes.length){
       /* l'habitant sort de sa maison, devant la porte */
@@ -2865,7 +3109,9 @@ function syncAgents(){
     people.push(p);
   }
   while(people.length>wantPeople){ scene.remove(people.pop().obj); }
-  while(cars.length<wantCars){
+  var carsNow=0;
+  while(cars.length<wantCars&&carsNow<2){
+    carsNow++;
     var c=makeCar(cars.length*11+5);
     c.tile=roads[Math.floor(Math.random()*roads.length)];
     c.obj.position.copy(agentPos(c.tile,false));
@@ -3201,9 +3447,9 @@ function refreshWeatherChipThrottled(time){
 }
 
 /* ================= caméra ================= */
-var cam={yaw:0.66,phi:0.92,dist:isPhone?47:36,target:new THREE.Vector3(0,0.4,0),
-  tYaw:0.66,tPhi:0.92,tDist:isPhone?47:36,tTarget:new THREE.Vector3(0,0.4,0)};
-var CAM_HOME={yaw:0.66,phi:0.92,dist:isPhone?47:36};
+var cam={yaw:0.66,phi:0.95,dist:isPhone?68:51,target:new THREE.Vector3(0,0.4,0),
+  tYaw:0.66,tPhi:0.95,tDist:isPhone?68:51,tTarget:new THREE.Vector3(0,0.4,0)};
+var CAM_HOME={yaw:0.66,phi:0.95,dist:isPhone?68:51};
 function updateCamera(dt){
   var k=reducedMotion?1:1-Math.exp(-7*dt);
   cam.yaw+=(cam.tYaw-cam.yaw)*k;
@@ -3220,22 +3466,23 @@ function updateCamera(dt){
 }
 function clampCam(){
   cam.tPhi=clamp(cam.tPhi,0.42,1.28);
-  cam.tDist=clamp(cam.tDist,13,88);
-  cam.tTarget.x=clamp(cam.tTarget.x,-16,16);
-  cam.tTarget.z=clamp(cam.tTarget.z,-12,12);
+  cam.tDist=clamp(cam.tDist,13,118);
+  cam.tTarget.x=clamp(cam.tTarget.x,-21,21);
+  cam.tTarget.z=clamp(cam.tTarget.z,-15,15);
   cam.tTarget.y=clamp(cam.tTarget.y,0,3);
 }
 var cameraMode=false;
 var camViewBtn=document.getElementById("camView");
 camViewBtn.addEventListener("click",function(){
+  tutoFlags.camera++;
   cameraMode=!cameraMode;
   camViewBtn.classList.toggle("on",cameraMode);
   camViewBtn.setAttribute("aria-pressed",cameraMode);
   toast(cameraMode?"Mode caméra : glisse pour tourner, pince pour zoomer":"Mode construction : touche le sol pour poser");
   clearGhost(); sfx.select(); vibrate(15);
 });
-document.getElementById("camIn").addEventListener("click",function(){ cam.tDist*=0.8; clampCam(); sfx.select(); });
-document.getElementById("camOut").addEventListener("click",function(){ cam.tDist*=1.25; clampCam(); sfx.select(); });
+document.getElementById("camIn").addEventListener("click",function(){ tutoFlags.camera++; cam.tDist*=0.8; clampCam(); sfx.select(); });
+document.getElementById("camOut").addEventListener("click",function(){ tutoFlags.camera++; cam.tDist*=1.25; clampCam(); sfx.select(); });
 document.getElementById("camReset").addEventListener("click",function(){
   cam.tYaw=CAM_HOME.yaw; cam.tPhi=CAM_HOME.phi; cam.tDist=CAM_HOME.dist;
   cam.tTarget.set(0,0.4,0); clampCam(); sfx.select(); vibrate(15);
@@ -3277,7 +3524,8 @@ function tryPlace(i,isDrag){
       terrainDecor[i]=null;
       if(decor&&!reducedMotion) buildAnims.push({obj:decor,t:0,dur:0.34,mode:"out"});
       else if(decor) world.remove(decor);
-      burst(i,"#7a9e5c",powerful?20:12);
+      tutoFlags.demolished++;
+    burst(i,"#7a9e5c",powerful?20:12);
       if(!isDrag){ sfx.demolish(); vibrate(40); spawnVisualBulldozer(i); }
       afterChange(null);
       if(!isDrag) toast(wasForest?"Arbres supprimés : terrain dégagé, tu peux construire ici.":"Terrain défriché : tu peux construire ici.");
@@ -3296,6 +3544,7 @@ function tryPlace(i,isDrag){
     else if(old) world.remove(old);
     refreshRoadsAround(i);
     buildTerrainDecor(i);
+    tutoFlags.demolished++;
     burst(i,"#c9d4e8",powerful?22:12);
     if(!isDrag){ sfx.demolish(); vibrate(45); }
     afterChange("statBudget");
@@ -3308,6 +3557,11 @@ function tryPlace(i,isDrag){
   }
   if(isWaterTile(i)&&selected!=="road"){
     if(!isDrag){ sfx.error(); vibrate(25); toast(isLakeTile(i)?"C'est un lac ! Comble-le avec le Remblai (Machines) pour construire dessus, ou pose une route pour un pont.":"C'est la rivière ! Pose une route dessus pour un pont, ou un Remblai pour créer une plage."); }
+    return false;
+  }
+  var blocker=spacingBlock(i,selected);
+  if(blocker){
+    if(!isDrag){ sfx.error(); vibrate([35,40,35]); toast(spacingMessage(selected,blocker),4200); }
     return false;
   }
   var t=TOOL_BY_ID[selected];
@@ -3330,6 +3584,7 @@ function tryPlace(i,isDrag){
     state.pop+=newcomers;
   }
   setTileObject(i,true);
+  tutoFlags.placed[selected]=(tutoFlags.placed[selected]||0)+1;
   refreshRoadsAround(i);
   burst(i,t.color);
   if(selected==="road"||selected==="tree"){ sfx.road(); vibrate(14); }
@@ -3521,6 +3776,7 @@ function enqueueMachine(i){
   if(machineQueue.length>=8){ toast("Les machines ont déjà plein de chantiers en attente ! Laisse-les finir."); sfx.error(); return false; }
   if(!machineJob&&machineQueue.length===0) snapshot();
   machineQueue.push({tool:tool,tile:i});
+  tutoFlags.machine++;
   vibrate(20);
   if(machineJob) toast(t.name+" réservée : elle viendra après le chantier en cours ("+machineQueue.length+" en attente).",2600);
   startNextMachine();
@@ -3758,7 +4014,7 @@ function tileFromEvent(e){
   }
   return first;
 }
-var pointers=new Map(), gesture=null;
+var pointers=new Map(), gesture=null, pendingConfirmTile=-1, pendingConfirmTool=null;
 var canvas=renderer.domElement;
 canvas.style.touchAction="none";
 canvas.addEventListener("contextmenu",function(e){e.preventDefault();});
@@ -3812,6 +4068,7 @@ canvas.addEventListener("pointermove",function(e){
     }else{
       cam.tYaw=gesture.yaw-ddx*0.0075;
       cam.tPhi=gesture.phi-ddy*0.005;
+      tutoFlags.camera++;
     }
     clampCam();
     clearGhost();
@@ -3835,8 +4092,19 @@ function endPointer(e){
   }
   if(gesture&&gesture.kind==="maybe"&&!gesture.moved&&!cameraMode&&gesture.button===0){
     var tile=tileFromEvent(e);
-    if(tile>=0){ showGhost(tile); var placed=tryPlace(tile,false);
-      if(placed&&e.pointerType!=="mouse") setTimeout(clearGhost,420); }
+    if(tile>=0){
+      showGhost(tile);
+      if(e.pointerType!=="mouse"&&SPACED_TOOLS[selected]&&ghostValid&&
+         !(pendingConfirmTile===tile&&pendingConfirmTool===selected)){
+        pendingConfirmTile=tile; pendingConfirmTool=selected;
+        sfx.select(); vibrate(15);
+        toast("Aperçu en vert : c'est le terrain + le jardin de "+TOOL_BY_ID[selected].name.toLowerCase()+". Retouche au même endroit pour construire, ou touche ailleurs pour déplacer l'aperçu.",3400);
+      }else{
+        pendingConfirmTile=-1; pendingConfirmTool=null;
+        var placed=tryPlace(tile,false);
+        if(placed&&e.pointerType!=="mouse") setTimeout(clearGhost,420);
+      }
+    }
   }
   if(pointers.size===0) gesture=null;
 }
@@ -3867,9 +4135,9 @@ var SKY_KEYS=[
   {h:0,   top:"#0e1626",bottom:"#24334a",sun:0.12,hemi:0.32,night:1},
   {h:5,   top:"#14203a",bottom:"#33455e",sun:0.14,hemi:0.36,night:1},
   {h:6.5, top:"#7fa8c4",bottom:"#e8c9a0",sun:0.95,hemi:0.6,night:0.42},
-  {h:8.5, top:"#6fa8cf",bottom:"#e6ece2",sun:2.6, hemi:0.88,night:0},
-  {h:13,  top:"#5f9fc9",bottom:"#e9efe4",sun:2.85,hemi:0.95,night:0},
-  {h:17.5,top:"#7ba7c2",bottom:"#ecd9b4",sun:2.05,hemi:0.82,night:0.05},
+  {h:8.5, top:"#5ea9d6",bottom:"#f2e8ce",sun:2.75,hemi:0.9,night:0},
+  {h:13,  top:"#4f9fd2",bottom:"#eef0dc",sun:3.0,hemi:0.97,night:0},
+  {h:17.5,top:"#7ba7c2",bottom:"#f4d9a8",sun:2.2,hemi:0.84,night:0.05},
   {h:19.2,top:"#4a5a80",bottom:"#d99a72",sun:0.75,hemi:0.55,night:0.55},
   {h:20.6,top:"#111c30",bottom:"#2a3c54",sun:0.14,hemi:0.34,night:1},
   {h:24,  top:"#0e1626",bottom:"#24334a",sun:0.12,hemi:0.32,night:1}
@@ -3896,8 +4164,8 @@ function updateEnvironment(){
   if(state.weather==="canicule") skyUniforms.bottom.value.lerp(new THREE.Color(0xf2ddae),0.45);
   if(lightningT>0){ skyUniforms.top.value.lerp(new THREE.Color(0xdfe8ff),0.75); skyUniforms.bottom.value.lerp(new THREE.Color(0xffffff),0.6); }
   scene.fog.color.copy(skyUniforms.bottom.value);
-  scene.fog.near=85-weatherBlend.fog*52-weatherBlend.rain*18;
-  scene.fog.far=190-weatherBlend.fog*105-weatherBlend.rain*35;
+  scene.fog.near=100-weatherBlend.fog*62-weatherBlend.rain*22;
+  scene.fog.far=225-weatherBlend.fog*125-weatherBlend.rain*42;
   hemi.intensity=s.hemi*(0.55+weatherBlend.sun*0.45);
   hemi.color.copy(s.top).lerp(new THREE.Color(0xffffff),0.55);
   hemi.groundColor.set(nightFactor>0.5?"#24382c":weatherBlend.snow>0.5?"#dfe6e6":"#7a8a66");
@@ -3910,7 +4178,7 @@ function updateEnvironment(){
   moonBall.visible=Math.sin(moonAng)>-0.22;
   if(sunElev>0.02){
     sun.position.copy(sunBall.position).normalize().multiplyScalar(62);
-    sun.color.set(sunElev<0.32?"#f0a868":state.weather==="canicule"?"#ffe0ae":"#fff0d8");
+    sun.color.set(sunElev<0.32?"#f2a45e":state.weather==="canicule"?"#ffe0ae":"#ffdfae");
     sun.intensity=s.sun*weatherBlend.sun+(lightningT>0?1.6:0);
   }else{
     sun.position.copy(moonBall.position).normalize().multiplyScalar(62);
@@ -3924,7 +4192,8 @@ function updateEnvironment(){
   starMat.opacity=nightFactor*0.95;
   clouds.forEach(function(c,ci){
     var stormy=clamp(weatherBlend.cloud-0.35,0,1);
-    c.userData.mat.color.set("#f4f6f6").lerp(new THREE.Color(0x4d5866),stormy*0.85).lerp(new THREE.Color(0x2c3a52),nightFactor*0.8);
+    var golden=(state.clock>16.6&&state.clock<19.6)||(state.clock>5.8&&state.clock<8.4)?0.5:0;
+    c.userData.mat.color.set("#ffffff").lerp(new THREE.Color(0xf6c9a0),golden*(1-stormy)).lerp(new THREE.Color(0x4d5866),stormy*0.85).lerp(new THREE.Color(0x2c3a52),nightFactor*0.8);
     c.userData.mat.opacity=clamp(0.35+weatherBlend.cloud*0.6-nightFactor*0.2,0.12,0.97);
     c.visible=ci<Math.ceil(clouds.length*clamp(0.25+weatherBlend.cloud*0.75,0,1));
   });
@@ -4606,6 +4875,19 @@ function animate(now){
         c.position.y=c.userData.y+Math.sin(elapsed*0.32+c.userData.phase)*0.55;
       });
     }
+    if(!reducedMotion){
+      var birdsOut=nightFactor<0.55&&weatherBlend.rain<0.55;
+      birds.forEach(function(b){
+        b.obj.visible=birdsOut;
+        if(!birdsOut) return;
+        var ba=elapsed*b.speed+b.phase;
+        b.obj.position.set(Math.cos(ba)*b.rad,b.h+Math.sin(elapsed*0.7+b.phase)*1.1,Math.sin(ba)*b.rad*0.78);
+        b.obj.rotation.y=-ba;
+        b.obj.rotation.z=0.16;
+        var flap=Math.sin(elapsed*b.flap+b.phase*3)*0.62;
+        b.wings.forEach(function(w){ w.pivot.rotation.z=w.side*flap; });
+      });
+    }
     updateAgents(dt,elapsed);
     updateMachines(dt,elapsed);
     /* particules */
@@ -4630,8 +4912,10 @@ function animate(now){
       if(pp>=1){ scene.remove(pt.obj); particles.splice(pi,1); }
     }
     if(ghostRing.visible&&!reducedMotion){
-      var gs=1+Math.sin(elapsed*5.5)*0.055;
-      ghostRing.scale.set(gs,gs,1);
+      var gbase=SPACED_TOOLS[selected]?1:0.52;
+      var gs=gbase*(1+Math.sin(elapsed*5.5)*0.022);
+      ghostRing.scale.set(gs,1,gs);
+      ghostPlotMat.opacity=(ghostValid?0.3:0.38)+Math.sin(elapsed*5.5)*0.07;
       if(ghost) ghost.position.y=(ghost.userData.baseY||0.1)+Math.sin(elapsed*3.4)*0.045;
     }
     /* interface + sauvegarde périodiques */
@@ -4652,7 +4936,7 @@ function animate(now){
       }
     }
     frameCount++;
-    if(frameCount%8===0||buildAnims.length) renderer.shadowMap.needsUpdate=true;
+    if(frameCount%14===0||buildAnims.length) renderer.shadowMap.needsUpdate=true;
     renderer.render(scene,camera);
   }catch(err){
     var b=document.getElementById("errBox");
@@ -4734,34 +5018,58 @@ document.getElementById("btnSurprise").addEventListener("click",function(){
   cancelMachines();
   snapshot();
   var plan=new Array(N).fill(null);
-  function put(x,y,v){ if(x>=0&&x<COLS&&y>=0&&y<ROWS&&!(isWaterTile(y*COLS+x)&&v!=="road")) plan[y*COLS+x]=v; }
+  function put(x,y,v){
+    if(x<0||x>=COLS||y<0||y>=ROWS) return;
+    var idx=y*COLS+x;
+    if(plan[idx]) return;
+    if(isWaterTile(idx)&&v!=="road") return;
+    if(SPACED_TOOLS[v]&&spacingBlock(idx,v,plan)) return; /* jamais deux bâtiments collés */
+    plan[idx]=v;
+  }
   var ry,rx;
-  for(rx=1;rx<COLS-1;rx++){ put(rx,3,"road"); put(rx,8,"road"); }
-  for(ry=1;ry<ROWS-1;ry++){ put(4,ry,"road"); put(11,ry,"road"); }
+  for(rx=1;rx<COLS-1;rx++){ put(rx,4,"road"); put(rx,10,"road"); }
+  for(ry=1;ry<ROWS-1;ry++){ put(5,ry,"road"); put(11,ry,"road"); }
   var blocks=[
-    [1,1,"house"],[2,1,"tree"],[3,1,"house"],[5,1,"shop"],[6,1,"house"],[7,1,"park"],[9,1,"house"],[10,1,"tree"],[13,1,"wind"],[14,1,"tree"],[15,2,"house"],
-    [2,2,"house"],[3,2,"park"],[5,2,"house"],[6,2,"building"],[8,2,"school"],[9,2,"house"],[12,2,"police"],[13,2,"house"],[14,2,"tree"],
-    [1,4,"house"],[2,4,"tree"],[3,4,"house"],[5,4,"building"],[6,4,"park"],[7,4,"house"],[9,4,"shop"],[12,4,"house"],[13,4,"water"],[14,4,"house"],
-    [1,5,"shop"],[2,5,"house"],[5,5,"house"],[6,5,"tree"],[7,5,"building"],[8,5,"house"],[10,5,"park"],[13,5,"fire"],[14,5,"house"],
-    [1,6,"house"],[3,6,"house"],[5,6,"park"],[6,6,"house"],[8,6,"stadium"],[9,6,"tree"],[12,6,"house"],[14,6,"shop"],
-    [1,7,"tree"],[2,7,"house"],[3,7,"park"],[5,7,"shop"],[6,7,"building"],[7,7,"house"],[10,7,"tree"],[12,7,"hospital"],[15,7,"house"],
-    [1,9,"house"],[2,9,"tree"],[3,9,"building"],[5,9,"house"],[6,9,"shop"],[7,9,"park"],[9,9,"house"],[10,9,"building"],[15,9,"house"],[15,1,"wind"],
-    [2,10,"house"],[3,10,"tree"],[5,10,"park"],[6,10,"house"],[7,10,"tree"],[9,10,"house"],[10,10,"tree"],[15,10,"water"]
+    [1,2,"house"],[3,2,"house"],[7,2,"shop"],[9,2,"house"],[13,2,"school"],[19,2,"wind"],
+    [2,3,"tree"],[8,3,"tree"],[14,3,"tree"],[20,3,"tree"],
+    [1,6,"house"],[3,6,"building"],[7,6,"house"],[9,6,"park"],[13,6,"house"],[17,6,"police"],[20,6,"house"],
+    [2,7,"tree"],[8,7,"tree"],[15,7,"tree"],
+    [1,8,"shop"],[3,8,"house"],[7,8,"building"],[9,8,"house"],[14,8,"stadium"],[16,8,"house"],[19,8,"fire"],
+    [1,12,"house"],[3,12,"park"],[7,12,"house"],[9,12,"building"],[13,12,"house"],[16,12,"hospital"],
+    [2,13,"tree"],[8,13,"tree"],[14,13,"tree"],[20,13,"tree"],
+    [1,14,"building"],[3,14,"house"],[7,14,"shop"],[9,14,"house"],[13,14,"water"],[16,14,"house"],[19,14,"wind"],
+    [6,12,"tree"],[6,8,"tree"],[6,6,"tree"],[6,2,"tree"],[15,12,"park"],[18,6,"tree"],[4,12,"tree"],[4,6,"tree"]
   ];
   blocks.forEach(function(b){ put(b[0],b[1],b[2]); });
   state.grid=plan.slice(); state.cleared={};
   state.heights=new Array(N).fill(0); state.lakes={}; state.filled={}; state.sand={};
   refreshAllTerrain();
   if(state.budget<900) state.budget=900;
-  state.pop=Math.max(state.pop,150); /* ville déjà vivante : habitants partout dès l'ouverture */
+  state.pop=125; /* ville déjà vivante et espacée : habitants partout dès l'ouverture */
   lastHomeTile=-1;
-  rebuildAllTiles(true); renderMissions();
-  refreshUI(); pulseStat("statPop"); save(true); syncAgents(); checkMissions(); clearGhost();
-  plan.forEach(function(v,i){ if(v&&i%9===0) setTimeout(function(){burst(i,TOOL_BY_ID[v].color,10);},i*(powerful?12:6)); });
-  sfx.mission(); vibrate([40,60,80]);
-  confetti(powerful?100:50);
-  addJournal("Une ville surprise est sortie de terre, avec ponts, police, pompiers et hôpital.");
-  toast("Voici ta ville surprise, déjà pleine d'habitants ! Tourne autour et transforme-la.",3400);
+  renderMissions();
+  refreshUI(); pulseStat("statPop"); save(true); clearGhost();
+  toast("La ville surprise se construit, quartier par quartier...",2600);
+  var order=[];
+  plan.forEach(function(v,i){ if(v==="road") order.push(i); });
+  plan.forEach(function(v,i){ if(v&&v!=="road") order.push(i); });
+  plan.forEach(function(v,i){ if(!v) order.push(i); });
+  var cursor=0, chunk=powerful?26:isPhone?10:16;
+  var surpriseBtn=document.getElementById("btnSurprise");
+  surpriseBtn.disabled=true; surpriseBtn.style.opacity="0.55";
+  (function buildChunk(){
+    var end=Math.min(order.length,cursor+chunk);
+    for(var k=cursor;k<end;k++) setTileObject(order[k],true,0);
+    cursor=end;
+    if(cursor<order.length){ setTimeout(buildChunk,24); return; }
+    surpriseBtn.disabled=false; surpriseBtn.style.opacity="";
+    syncAgents(); checkMissions(); refreshUI(); save(true);
+    plan.forEach(function(v,i){ if(v&&i%9===0) setTimeout(function(){burst(i,TOOL_BY_ID[v].color,10);},i*(powerful?12:6)); });
+    sfx.mission(); vibrate([40,60,80]);
+    confetti(powerful?100:50);
+    addJournal("Une ville surprise espacée est sortie de terre : jardins partout, ponts, police, pompiers et hôpital.");
+    toast("Voici ta ville surprise, espacée avec des jardins partout et déjà pleine d'habitants ! Tourne autour et transforme-la.",3400);
+  })();
 });
 document.getElementById("btnEvent").addEventListener("click",function(){
   setDrawer(false);
@@ -4855,7 +5163,156 @@ document.getElementById("btnPhotoDl").addEventListener("click",function(){
 window.addEventListener("beforeunload",function(){ save(false); });
 document.addEventListener("visibilitychange",function(){ if(document.hidden) save(false); });
 
+
+/* ================= tutoriel guidé pas à pas ================= */
+var tutoStep=-1, tutoBase=null, tutoTimer=null, tutoAdvanceTimer=null;
+function tutoCounts(){ return counts(); }
+var TUTO_STEPS=[
+  {title:"Tu es le maire !", target:"#stage", pos:"bottom",
+   text:"Bienvenue, maire ! Tu pars d'un terrain naturel immense : une rivière, un lac, des collines. C'est toi qui construis tout : des routes, puis des bâtiments bien espacés, chacun avec son jardin. Les habitants viendront vivre ici si tu leur donnes du travail, une école, de l'eau, de l'électricité et du bonheur. Tu gagneras de l'argent, ta ville grandira, et tu devras réagir aux événements pour devenir une grande ville.",
+   action:"Lis bien, puis touche Suivant. Tu feras chaque action pour de vrai, étape par étape."},
+  {title:"Tourne autour de ta ville", target:".hud-cam", pos:"bottom",
+   text:"Glisse ton doigt (ou ta souris) sur le terrain pour tourner autour, pince avec deux doigts pour zoomer. Les boutons en haut à droite servent aussi à zoomer et à recentrer la vue. Le bouton rond en haut active le mode caméra : tu tournes sans construire.",
+   action:"À toi : tourne la vue ou zoome un coup.",
+   base:function(){ return tutoFlags.camera; },
+   check:function(b){ return tutoFlags.camera>b; }},
+  {title:"Pose ta première route", target:'.tool[data-tool="road"]', pos:"top", tool:"road",
+   text:"Les routes relient tout : les voitures y roulent et les habitants s'y promènent. Une route posée sur la rivière devient un pont ! L'outil Route est déjà sélectionné en bas. Glisse ton doigt sur le sol pour tracer ta rue.",
+   action:"À toi : pose quelques bouts de route sur le terrain.",
+   base:function(){ return tutoCounts().road; },
+   check:function(b){ return tutoCounts().road>b; }},
+  {title:"Une maison, avec son jardin", target:'.tool[data-tool="house"]', pos:"top", tool:"house",
+   text:"Voici la règle d'or : chaque bâtiment garde son jardin autour, impossible de coller deux bâtiments. Quand tu vises une case, l'aperçu vert montre le terrain réservé ; en rouge, c'est trop près d'un autre bâtiment. Sur téléphone, touche une fois pour voir l'aperçu, puis retouche au même endroit pour construire.",
+   action:"À toi : pose une maison près de ta route, bien espacée.",
+   base:function(){ return tutoCounts().house; },
+   check:function(b){ return tutoCounts().house>b; }},
+  {title:"Un magasin pour travailler", target:'.tool[data-tool="shop"]', pos:"top", tool:"shop",
+   text:"Les habitants ont besoin de travail et de commerces. Un magasin crée des emplois et rapporte de l'argent chaque jour. Plus tard, ajoute une école, un parc et un stade pour le bonheur, et la police, les pompiers et l'hôpital pour protéger tout le monde.",
+   action:"À toi : pose un magasin, en laissant son jardin libre autour.",
+   base:function(){ return tutoCounts().shop; },
+   check:function(b){ return tutoCounts().shop>b; }},
+  {title:"Électricité et eau", target:'.tool[data-tool="wind"]', pos:"top", tool:"wind",
+   text:"Sans électricité ni eau, les habitants sont malheureux et partent. L'éolienne donne du courant, le château d'eau donne de l'eau : les deux sont dans l'onglet Services. Surveille les jauges dans le Menu pour savoir s'il en manque.",
+   action:"À toi : pose une éolienne (ou un château d'eau juste après).",
+   base:function(){ var c=tutoCounts(); return c.wind+c.water; },
+   check:function(b){ var c=tutoCounts(); return c.wind+c.water>b; }},
+  {title:"Les habitants arrivent !", target:"#statPop", pos:"bottom",
+   text:"Regarde le compteur d'habitants en haut : dès qu'une maison est posée, une famille s'y installe et se promène dans tes rues. Les enfants vont à l'école, les grands au travail et aux courses. Garde-les heureux : parc, école, arbres, travail, eau et électricité.",
+   action:"Regarde tes habitants se promener, puis touche Suivant."},
+  {title:"Les machines modifient le terrain", target:'.tool[data-tool="excavator"]', pos:"top", tool:"excavator",
+   text:"Dans l'onglet Machines, tu paies de vraies machines de chantier : la pelleteuse creuse, le camion apporte de la terre pour faire une colline, la niveleuse aplanit, la drague crée ou agrandit un lac, et le remblai comble l'eau pour créer une plage. La machine vient travailler devant tes yeux !",
+   action:"À toi si tu veux : touche une case libre pour lancer un chantier. Sinon, Suivant.",
+   base:function(){ return tutoFlags.machine; },
+   check:function(b){ return tutoFlags.machine>b; }},
+  {title:"Détruire et défricher", target:'.tool[data-tool="bulldozer"]', pos:"top", tool:"bulldozer",
+   text:"L'outil Détruire supprime un bâtiment (tu récupères la moitié de son prix) et aussi les arbres et rochers du terrain naturel, pour faire de la place. Il reste toujours visible en bas, dans tous les onglets.",
+   action:"À toi si tu veux : détruis un arbre du terrain. Sinon, Suivant, garde ta ville !",
+   base:function(){ return tutoFlags.demolished; },
+   check:function(b){ return tutoFlags.demolished>b; }},
+  {title:"Tes chiffres de maire", target:".pills", pos:"bottom",
+   text:"En haut, tu suis tout : ton argent et ce que la ville gagne chaque jour, le nombre d'habitants, leur bonheur, plus l'heure et le jour. Les boutons à côté de l'heure mettent le temps en pause ou l'accélèrent. Dans le Menu, tu trouveras les besoins, les missions qui rapportent de l'argent et le journal de ta ville.",
+   action:"Repère l'argent, les habitants et le bonheur, puis Suivant."},
+  {title:"Attention, les événements !", target:"#btnMenu", pos:"bottom",
+   text:"La vie d'une ville n'est pas tranquille : pluie, inondation, voleurs, incendie, fête, marché... Quand un événement arrive, une carte s'affiche avec des choix et un compte à rebours : réagis vite, maire ! Dans le Menu, le bouton « Déclencher un événement surprise » te permet même d'en provoquer un.",
+   action:"Retiens : événement = je choisis vite. Puis Suivant."},
+  {title:"Ta ville est sauvegardée", target:".name-box", pos:"bottom",
+   text:"Tout est sauvegardé automatiquement sur cet appareil : ta ville, ton argent, tes habitants. Tu peux renommer ta ville en haut à gauche, prendre une photo dans le Menu, et recommencer une nouvelle ville si tu veux. Le tutoriel ne reviendra pas tout seul, mais tu pourras le revoir depuis le Menu.",
+   action:"À toi de jouer, maire : construis, espace, rends tes habitants heureux !"}
+];
+function tutoClearHighlight(){
+  document.querySelectorAll(".tuto-highlight").forEach(function(el){ el.classList.remove("tuto-highlight"); });
+}
+function tutoShowStep(idx){
+  tutoStep=idx;
+  var step=TUTO_STEPS[idx];
+  var card=document.getElementById("tutoCard");
+  document.getElementById("tutoBadge").textContent=idx+1;
+  document.getElementById("tutoStep").textContent="Tutoriel · étape "+(idx+1)+" sur "+TUTO_STEPS.length;
+  document.getElementById("tutoTitle").textContent=step.title;
+  document.getElementById("tutoText").textContent=step.text;
+  document.getElementById("tutoActionText").textContent=step.action;
+  document.getElementById("tutoAction").classList.remove("done");
+  document.getElementById("btnTutoNext").textContent=idx===TUTO_STEPS.length-1?"C'est parti !":"Suivant";
+  document.getElementById("tutoDots").innerHTML=TUTO_STEPS.map(function(_,k){
+    return '<span class="'+(k<idx?"done":k===idx?"on":"")+'"></span>';
+  }).join("");
+  card.classList.toggle("at-top",step.pos==="top");
+  card.classList.add("show");
+  card.setAttribute("aria-hidden","false");
+  if(step.tool) selectTool(step.tool,false);
+  tutoClearHighlight();
+  if(step.target){
+    var el=document.querySelector(step.target);
+    if(el) el.classList.add("tuto-highlight");
+  }
+  tutoBase=step.base?step.base():null;
+  clearInterval(tutoTimer); clearTimeout(tutoAdvanceTimer);
+  if(step.check){
+    tutoTimer=setInterval(function(){
+      if(tutoStep!==idx){ clearInterval(tutoTimer); return; }
+      var ok=false;
+      try{ ok=step.check(tutoBase); }catch(e){}
+      if(ok){
+        clearInterval(tutoTimer);
+        document.getElementById("tutoAction").classList.add("done");
+        document.getElementById("tutoActionText").textContent="Bravo, maire, c'est fait !";
+        sfx.coin(); vibrate(30);
+        tutoAdvanceTimer=setTimeout(function(){ if(tutoStep===idx) tutoNext(); },1100);
+      }
+    },450);
+  }
+  sfx.select();
+}
+function tutoEnd(finished){
+  clearInterval(tutoTimer); clearTimeout(tutoAdvanceTimer);
+  tutoStep=-1;
+  tutoClearHighlight();
+  var card=document.getElementById("tutoCard");
+  card.classList.remove("show");
+  card.setAttribute("aria-hidden","true");
+  state.tutorialDone=true;
+  save(true);
+  if(finished){
+    confetti(powerful?110:60);
+    sfx.mission(); vibrate([40,60,40,60,90]);
+    toast("Tutoriel terminé ! Ta ville est entre tes mains, maire. Revois-le quand tu veux depuis le Menu.",4200);
+    addJournal("Tutoriel du maire terminé : routes, maisons espacées, services, machines et événements, tout est compris.");
+  }else{
+    toast("Tutoriel passé. Tu pourras le revoir quand tu veux depuis le Menu.",3400);
+  }
+}
+function tutoNext(){
+  if(tutoStep<0) return;
+  if(tutoStep>=TUTO_STEPS.length-1){ tutoEnd(true); return; }
+  tutoShowStep(tutoStep+1);
+}
+function startTutorial(){
+  if(tutoStep>=0) return;
+  setDrawer(false);
+  tutoShowStep(0);
+}
+document.getElementById("btnTutoNext").addEventListener("click",function(){ vibrate(15); tutoNext(); });
+document.getElementById("btnTutoSkip").addEventListener("click",function(){ if(tutoStep>=0) tutoEnd(false); });
+document.getElementById("btnTutorial").addEventListener("click",function(){ sfx.select(); startTutorial(); });
+
 /* ================= démarrage ================= */
+(function relocateWaterBuildings(){
+  for(var i=0;i<N;i++){
+    var v=state.grid[i];
+    if(!v||v==="road"||!isWaterTile(i)) continue;
+    state.grid[i]=null;
+    var placed=false;
+    for(var rad=1;rad<Math.max(COLS,ROWS)&&!placed;rad++){
+      for(var dy=-rad;dy<=rad&&!placed;dy++)for(var dx=-rad;dx<=rad&&!placed;dx++){
+        var nx=(i%COLS)+dx, ny=Math.floor(i/COLS)+dy;
+        if(nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
+        var j=ny*COLS+nx;
+        if(!state.grid[j]&&!isWaterTile(j)&&!spacingBlock(j,v)){ state.grid[j]=v; placed=true; }
+      }
+    }
+    if(!placed) state.budget+=TOOL_BY_ID[v].cost;
+  }
+})();
 /* départ sur terrain naturel vide : c'est le joueur qui pose tout */
 sim=computeSim();
 if(state.pop>sim.capacity&&sim.capacity>0) state.pop=sim.capacity;
@@ -4874,10 +5331,12 @@ syncAgents();
 lastDayReport={pop:state.pop};
 if(hadSave&&sim.c.total>0){
   addJournal("Bon retour à "+state.name+" : la ville a continué de vivre.");
-  setTimeout(function(){ toast("Bon retour à "+state.name+" ! Pose des maisons, les habitants arrivent tout de suite.",3400); },600);
+  if(state.tutorialDone) setTimeout(function(){ toast("Bon retour à "+state.name+" ! Pose des maisons, les habitants arrivent tout de suite.",3400); },600);
 }else{
-  addJournal("Bienvenue, maire ! Grand terrain dégagé : rivière, lac et collines. À toi de bâtir la ville.");
-  setTimeout(function(){ toast("Bienvenue, maire ! Pose une route, puis des maisons : les habitants arrivent tout de suite. Et dans Machines, paie une pelleteuse, un camion ou une drague pour creuser, faire des collines et des lacs.",5600); },600);
+  addJournal("Bienvenue, maire ! Immense terrain dégagé, rivière, lac et collines. Chaque bâtiment garde son jardin : rien n'est collé.");
+}
+if(!state.tutorialDone){
+  setTimeout(startTutorial,750);
 }
 requestAnimationFrame(animate);
 })();
