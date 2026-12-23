@@ -113,6 +113,16 @@
   }
   .stage canvas{display:block;width:100%;height:100%}
   .hud{position:absolute;z-index:6;display:flex;gap:7px;align-items:center}
+  .hud-stats{position:absolute;z-index:7;top:10px;left:10px;right:66px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+  .hud-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border:2.5px solid var(--ink);border-radius:12px;box-shadow:2.5px 2.5px 0 var(--ink);padding:4px 9px 4px 6px;color:var(--ink);min-height:40px}
+  .hud-chip .hc-ico{flex:0 0 auto;width:26px;height:26px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center}
+  .hud-chip .hc-ico svg{width:17px;height:17px}
+  .hud-chip .hc-lab{font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;opacity:.62;line-height:1.05;white-space:nowrap}
+  .hud-chip .hc-val{font-family:"Baloo 2",sans-serif;font-size:16px;font-weight:800;line-height:1.05;white-space:nowrap}
+  .hud-chip .hc-sub{font-size:10px;font-weight:800;opacity:.68;line-height:1.1;white-space:nowrap}
+  .hud-chip.bad{background:#ffe1de}
+  .hud-chip.bad .hc-val{color:#b3261e}
+  .hud-chip.time-chip{pointer-events:auto;padding-right:6px}
   .hud-time{top:10px;left:10px;background:rgba(255,255,255,.92);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:5px 10px 5px 7px;font-weight:900;color:var(--ink)}
   .hud-time svg{width:26px;height:26px}
   .hud-time .clock{font-family:"Baloo 2",sans-serif;font-size:19px;line-height:1}
@@ -138,7 +148,7 @@
     overflow:hidden;text-overflow:ellipsis;
   }
   .alert-band{
-    position:absolute;top:64px;left:50%;transform:translate(-50%,-8px);z-index:6;
+    position:absolute;top:122px;left:50%;transform:translate(-50%,-8px);z-index:6;
     background:#fff3d6;color:#7a4b00;border:3px solid var(--ink);border-radius:13px;box-shadow:3px 3px 0 var(--ink);
     font-weight:900;font-size:13px;padding:6px 13px;opacity:0;pointer-events:none;transition:all .35s;max-width:92%;text-align:center;
   }
@@ -246,6 +256,18 @@
     .stat .sub{font-size:11.5px}
     .wrap{padding:12px 11px 30px}
     .hud-hint{font-size:11.5px;bottom:8px}
+    .hud-stats{top:8px;left:8px;right:8px;gap:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .hud-chip{min-height:36px;padding:3px 7px 3px 5px;border-radius:11px;gap:5px;min-width:0}
+    .hud-chip.time-chip{grid-column:span 2}
+    .hud-cam{top:178px}
+    .hud-chip .hc-ico{width:23px;height:23px;border-radius:7px}
+    .hud-chip .hc-ico svg{width:15px;height:15px}
+    .hud-chip .hc-val{font-size:14px}
+    .hud-chip .hc-lab{font-size:8.5px}
+    .hud-chip .hc-sub{display:none}
+    .hud-chip.time-chip .hc-sub{display:block}
+    .speed-btns button{width:32px;height:32px}
+    .alert-band{top:180px;left:calc(50% - 30px);max-width:calc(100% - 88px)}
   }
   @media (max-width:430px){
     .stat{padding:8px 10px;gap:8px}
@@ -320,14 +342,23 @@
         <span class="saved" id="savedTag"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="#1d9e4b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sauvegardé</span>
       </div>
       <div class="stage" id="stage">
-        <div class="hud hud-time" aria-label="Heure et vitesse du temps">
-          <svg viewBox="0 0 24 24" id="clockIcon"><circle cx="12" cy="12" r="4.6" fill="#ffd23c" stroke="#26304d" stroke-width="1.8"/><g stroke="#ffb703" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g></svg>
-          <div><div class="clock" id="clockTxt">08:00</div><div class="day" id="dayTxt">Jour 1</div></div>
-          <div class="speed-btns" role="group" aria-label="Vitesse de la simulation">
-            <button type="button" id="spdPause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.6" fill="#26304d"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6" fill="#26304d"/></svg></button>
-            <button type="button" id="spdPlay" class="on" aria-label="Vitesse normale"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z" fill="#26304d" stroke="#26304d" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
-            <button type="button" id="spdFast" aria-label="Vitesse rapide"><svg viewBox="0 0 24 24"><path d="M4 4.5v15l9-7.5Z" fill="#26304d"/><path d="M12 4.5v15l9-7.5Z" fill="#26304d"/></svg></button>
+        <div class="hud-stats" aria-label="Toutes les statistiques de la ville, en direct">
+          <div class="hud-chip" id="hudBudgetChip"><span class="hc-ico" style="background:var(--yellow)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd23c" stroke="#26304d" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="900" fill="#26304d" font-family="Baloo 2,sans-serif">€</text></svg></span><span><span class="hc-lab">Argent</span><br><span class="hc-val" id="hudBudget">2 500 €</span> <span class="hc-sub" id="hudBudgetSub"></span></span></div>
+          <div class="hud-chip"><span class="hc-ico" style="background:#bfe8ff"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6" fill="#ffcf9e" stroke="#26304d" stroke-width="1.8"/><path d="M3 20c0-3.6 2.7-5.5 6-5.5s6 1.9 6 5.5" fill="#45aaf2" stroke="#26304d" stroke-width="1.8"/><circle cx="17" cy="9" r="2.8" fill="#ffcf9e" stroke="#26304d" stroke-width="1.8"/><path d="M15.5 14.8c2.9.2 5 1.9 5 5.2h-4" fill="#ff8fbe" stroke="#26304d" stroke-width="1.8"/></svg></span><span><span class="hc-lab">Habitants</span><br><span class="hc-val" id="hudPop">0</span> <span class="hc-sub" id="hudPopSub"></span></span></div>
+          <div class="hud-chip" id="hudHappyChip"><span class="hc-ico" style="background:#ffd6e8"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffe066" stroke="#26304d" stroke-width="2"/><circle cx="8.6" cy="10" r="1.5" fill="#26304d"/><circle cx="15.4" cy="10" r="1.5" fill="#26304d"/><path d="M7.5 14.5Q12 18.5 16.5 14.5" fill="none" stroke="#26304d" stroke-width="2.2" stroke-linecap="round"/></svg></span><span><span class="hc-lab">Bonheur</span><br><span class="hc-val" id="hudHappy">55 %</span></span></div>
+          <div class="hud-chip" id="hudJobsChip"><span class="hc-ico" style="background:#ffe0c2"><svg viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="12" rx="3" fill="#ffb59d" stroke="#26304d" stroke-width="1.7"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3.5 13h17" fill="none" stroke="#26304d" stroke-width="1.9"/></svg></span><span><span class="hc-lab">Emplois</span><br><span class="hc-val" id="hudJobs">0</span> <span class="hc-sub">postes</span></span></div>
+          <div class="hud-chip" id="hudPowerChip"><span class="hc-ico" style="background:#fff0b3"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z" fill="#ffc93c" stroke="#26304d" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span><span class="hc-lab">Électricité</span><br><span class="hc-val" id="hudPower">0/10</span></span></div>
+          <div class="hud-chip" id="hudWaterChip"><span class="hc-ico" style="background:#c9ecff"><svg viewBox="0 0 24 24"><path d="M12 3q6 7.5 6 12a6 6 0 1 1-12 0q0-4.5 6-12Z" fill="#7fd8f7" stroke="#26304d" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span><span class="hc-lab">Eau</span><br><span class="hc-val" id="hudWater">0/10</span></span></div>
+          <div class="hud-chip time-chip" aria-label="Jour, heure et vitesse du temps">
+            <svg viewBox="0 0 24 24" id="clockIcon" style="width:26px;height:26px;flex:0 0 auto"><circle cx="12" cy="12" r="4.6" fill="#ffd23c" stroke="#26304d" stroke-width="1.8"/><g stroke="#ffb703" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g></svg>
+            <span><span class="hc-val" id="clockTxt">08:00</span><br><span class="hc-sub" id="dayTxt">Jour 1</span></span>
+            <div class="speed-btns" role="group" aria-label="Vitesse de la simulation">
+              <button type="button" id="spdPause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.6" fill="#26304d"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6" fill="#26304d"/></svg></button>
+              <button type="button" id="spdPlay" class="on" aria-label="Vitesse normale"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5Z" fill="#26304d" stroke="#26304d" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+              <button type="button" id="spdFast" aria-label="Vitesse rapide"><svg viewBox="0 0 24 24"><path d="M4 4.5v15l9-7.5Z" fill="#26304d"/><path d="M12 4.5v15l9-7.5Z" fill="#26304d"/></svg></button>
+            </div>
           </div>
+          <div class="hud-chip"><span class="hc-ico" style="background:#ddd2ff"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8Z" fill="#ffc93c" stroke="#26304d" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><span class="hc-lab">Niveau</span><br><span class="hc-val" id="hudLevel">1</span> <span class="hc-sub" id="hudLevelSub">Village</span></span></div>
         </div>
         <div class="hud hud-cam" aria-label="Caméra">
           <button type="button" id="camView" aria-label="Mode caméra : glisser pour tourner sans construire" aria-pressed="false" title="Mode caméra">
@@ -427,7 +458,7 @@ window.addEventListener("error",function(e){
   var b=document.getElementById("errBox");
   if(b){ b.style.display="block"; b.textContent="Oups, la 3D a eu un souci : "+(e.message||"erreur inconnue")+". Recharge la page pour réessayer."; }
 });
-var COLS=10, ROWS=8, N=COLS*ROWS, TILE=2, SAVE_KEY="cree-ta-ville-v1";
+var COLS=16, ROWS=12, N=COLS*ROWS, TILE=2, SAVE_KEY="cree-ta-ville-v1";
 var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var isPhone = Math.min(window.innerWidth,window.innerHeight)<760 || ((window.matchMedia&&window.matchMedia("(pointer: coarse)").matches) && window.innerWidth<1024);
 var cores=navigator.hardwareConcurrency||4, mem=navigator.deviceMemory||4;
@@ -488,8 +519,17 @@ function load(){
     var raw=localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
     var s=JSON.parse(raw);
-    if(!s||!Array.isArray(s.grid)||s.grid.length!==N) return false;
-    state.grid=s.grid.map(function(v){ return (v&&TOOL_BY_ID[v]&&v!=="bulldozer")?v:null; });
+    if(!s||!Array.isArray(s.grid)) return false;
+    if(s.grid.length===80&&N!==80){
+      /* ancienne île 10x8 : on replace la ville au centre du grand terrain */
+      var migrated=new Array(N).fill(null), ox=Math.floor((COLS-10)/2), oy=Math.floor((ROWS-8)/2);
+      s.grid.forEach(function(v,idx){
+        if(v&&TOOL_BY_ID[v]&&v!=="bulldozer") migrated[(Math.floor(idx/10)+oy)*COLS+(idx%10)+ox]=v;
+      });
+      state.grid=migrated;
+    }else if(s.grid.length===N){
+      state.grid=s.grid.map(function(v){ return (v&&TOOL_BY_ID[v]&&v!=="bulldozer")?v:null; });
+    }else return false;
     if(typeof s.budget==="number") state.budget=s.budget;
     if(typeof s.name==="string"&&s.name) state.name=s.name.slice(0,22);
     state.sound=s.sound!==false; state.vib=s.vib!==false;
@@ -759,6 +799,22 @@ function refreshUI(){
   document.getElementById("happyFill").style.width=state.happy+"%";
   document.getElementById("valLevel").textContent=sim.levelName;
   document.getElementById("valLevelSub").textContent=sim.c.total+" élément"+(sim.c.total>1?"s":"")+" • Jour "+state.day;
+  /* HUD permanent par-dessus la 3D : toutes les stats, en direct */
+  document.getElementById("hudBudget").textContent=fmt(state.budget)+" €";
+  document.getElementById("hudBudgetSub").textContent=(bal>=0?"+":"−")+fmt(Math.abs(bal))+"/jour";
+  document.getElementById("hudBudgetChip").classList.toggle("bad",state.budget<0);
+  document.getElementById("hudPop").textContent=fmt(state.pop);
+  document.getElementById("hudPopSub").textContent=sim.capacity?"/ "+sim.capacity+" places":"";
+  document.getElementById("hudHappy").textContent=Math.round(state.happy)+" %";
+  document.getElementById("hudHappyChip").classList.toggle("bad",state.happy<35&&state.pop>=10);
+  document.getElementById("hudJobs").textContent=sim.jobs;
+  document.getElementById("hudJobsChip").classList.toggle("bad",state.pop>=16&&sim.jobCov<0.45);
+  document.getElementById("hudPower").textContent=sim.powerUse+"/"+sim.powerSupply;
+  document.getElementById("hudPowerChip").classList.toggle("bad",sim.powerCov<1);
+  document.getElementById("hudWater").textContent=sim.waterUse+"/"+sim.waterSupply;
+  document.getElementById("hudWaterChip").classList.toggle("bad",sim.waterCov<1);
+  document.getElementById("hudLevel").textContent=sim.level;
+  document.getElementById("hudLevelSub").textContent=sim.levelName;
   document.getElementById("levelBadge").textContent=sim.level;
   document.getElementById("levelText").textContent="Niveau "+sim.level+" — "+sim.levelName;
   document.getElementById("levelFill").style.width=sim.pct+"%";
@@ -851,11 +907,11 @@ renderer.shadowMap.needsUpdate=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
-var basePixelRatio=Math.min(window.devicePixelRatio||1,powerful?1.75:isPhone?1.6:1.5);
+var basePixelRatio=Math.min(window.devicePixelRatio||1,powerful?1.75:isPhone?1.5:1.5);
 renderer.setPixelRatio(basePixelRatio);
 stage.insertBefore(renderer.domElement,stage.firstChild);
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xd9f4ff,55,120);
+scene.fog=new THREE.Fog(0xd9f4ff,80,170);
 var camera=new THREE.PerspectiveCamera(42,1,0.1,260);
 
 /* ciel dégradé doux */
@@ -892,9 +948,9 @@ var hemi=new THREE.HemisphereLight(0xcfeaff,0x9be382,0.95); scene.add(hemi);
 var sun=new THREE.DirectionalLight(0xfff1cf,2.5);
 sun.castShadow=true;
 sun.shadow.mapSize.set(powerful?2048:isPhone?1024:1536,powerful?2048:isPhone?1024:1536);
-sun.shadow.camera.left=-17; sun.shadow.camera.right=17;
-sun.shadow.camera.top=15; sun.shadow.camera.bottom=-15;
-sun.shadow.camera.near=4; sun.shadow.camera.far=90;
+sun.shadow.camera.left=-27; sun.shadow.camera.right=27;
+sun.shadow.camera.top=21; sun.shadow.camera.bottom=-21;
+sun.shadow.camera.near=4; sun.shadow.camera.far=150;
 sun.shadow.bias=-0.0006; sun.shadow.radius=4;
 scene.add(sun); scene.add(sun.target);
 var fill=new THREE.DirectionalLight(0xbfe3ff,0.45); fill.position.set(-18,14,-20); scene.add(fill);
@@ -1258,10 +1314,12 @@ var world=new THREE.Group(); scene.add(world);
   if(flowers.instanceColor) flowers.instanceColor.needsUpdate=true;
   world.add(flowers);
   /* bordure d'arbres décoratifs hors grille */
-  for(var t=0;t<10;t++){
-    var side=t%4, along=-8+ (t*1.83)%16;
-    var px=side===0?along:side===1?along:side===2?-11.1:11.1;
-    var pz=side===0?-8.9:side===1?8.9:along*0.78;
+  for(var t=0;t<16;t++){
+    var side=t%4;
+    var alongX=-COLS*TILE/2+1.5+((t*3.7)%(COLS*TILE-3));
+    var alongZ=-ROWS*TILE/2+1.5+((t*2.9)%(ROWS*TILE-3));
+    var px=side===0?alongX:side===1?alongX:side===2?-COLS*TILE/2-1.1:COLS*TILE/2+1.1;
+    var pz=side===0?-ROWS*TILE/2-1.1:side===1?ROWS*TILE/2+1.1:alongZ;
     makeTree(world,px,pz,0.8+hash(t+40)*0.5,t+300,-1,true);
   }
 })();
@@ -1276,7 +1334,7 @@ var clouds=[];
       var s=addMesh(g,sphereGeo(0.9+hash(i+p*7)*0.9),cm,(p-(puffs-1)/2)*1.15,hash(i+p)*0.35,(hash(i+p*3)-0.5)*0.8,false);
       s.scale.y=0.58; s.receiveShadow=false;
     }
-    var ang=hash(i+11)*Math.PI*2, rad=32+hash(i+13)*28;
+    var ang=hash(i+11)*Math.PI*2, rad=46+hash(i+13)*34;
     g.position.set(Math.cos(ang)*rad,-9+hash(i+17)*16,Math.sin(ang)*rad);
     g.scale.setScalar(0.85+hash(i+19)*0.95);
     g.userData={ang:ang,rad:rad,speed:0.004+hash(i+23)*0.008,y:g.position.y,phase:hash(i)*6.28,mat:cm};
@@ -1285,7 +1343,7 @@ var clouds=[];
 })();
 var islets=[];
 (function makeIslets(){
-  var spots=[[-19,-4.5,-11,1],[20,-6,-8,0.8],[-17,-7.5,10,0.7],[18,-3.8,12,0.9],[0,-9,-21,1.1]];
+  var spots=[[-28,-4.5,-15,1],[29,-6,-11,0.8],[-26,-7.5,14,0.7],[27,-3.8,16,0.9],[0,-9,-30,1.1]];
   spots.forEach(function(sp,idx){
     var g=new THREE.Group(); g.position.set(sp[0],sp[1],sp[2]); g.scale.setScalar(sp[3]);
     addMesh(g,cylGeo(2.5,2.7,0.8,24),mat("#8fe07a",0.95),0,0,0,false);
@@ -1322,7 +1380,7 @@ function setTileObject(i,animate,delay){
   }
 }
 function rebuildAllTiles(animateStagger){
-  for(var i=0;i<N;i++) setTileObject(i,animateStagger,animateStagger?i*(powerful?0.035:0.018):0);
+  for(var i=0;i<N;i++) setTileObject(i,animateStagger,animateStagger?i*(powerful?0.012:0.006):0);
 }
 function refreshRoadsAround(i){
   [i,i-1,i+1,i-COLS,i+COLS].forEach(function(j){
@@ -1539,9 +1597,9 @@ function updateAgents(dt,time){
 }
 
 /* ================= caméra ================= */
-var cam={yaw:0.72,phi:0.92,dist:isPhone?37:27,target:new THREE.Vector3(0,0.4,0),
-  tYaw:0.72,tPhi:0.92,tDist:isPhone?37:27,tTarget:new THREE.Vector3(0,0.4,0)};
-var CAM_HOME={yaw:0.72,phi:0.92,dist:isPhone?37:27};
+var cam={yaw:0.72,phi:0.92,dist:isPhone?58:42,target:new THREE.Vector3(0,0.4,0),
+  tYaw:0.72,tPhi:0.92,tDist:isPhone?58:42,tTarget:new THREE.Vector3(0,0.4,0)};
+var CAM_HOME={yaw:0.72,phi:0.92,dist:isPhone?58:42};
 function updateCamera(dt){
   var k=reducedMotion?1:1-Math.exp(-7*dt);
   cam.yaw+=(cam.tYaw-cam.yaw)*k;
@@ -1558,9 +1616,9 @@ function updateCamera(dt){
 }
 function clampCam(){
   cam.tPhi=clamp(cam.tPhi,0.42,1.28);
-  cam.tDist=clamp(cam.tDist,13,58);
-  cam.tTarget.x=clamp(cam.tTarget.x,-11,11);
-  cam.tTarget.z=clamp(cam.tTarget.z,-9,9);
+  cam.tDist=clamp(cam.tDist,13,88);
+  cam.tTarget.x=clamp(cam.tTarget.x,-16,16);
+  cam.tTarget.z=clamp(cam.tTarget.z,-12,12);
   cam.tTarget.y=clamp(cam.tTarget.y,0,3);
 }
 var cameraMode=false;
@@ -1800,11 +1858,11 @@ function updateEnvironment(){
   moonBall.position.set(Math.cos(moonAng)*72,Math.max(-12,Math.sin(moonAng)*46+5),-30);
   moonBall.visible=Math.sin(moonAng)>-0.22;
   if(sunElev>0.02){
-    sun.position.copy(sunBall.position).normalize().multiplyScalar(46);
+    sun.position.copy(sunBall.position).normalize().multiplyScalar(62);
     sun.color.set(sunElev<0.32?"#ffb37a":"#fff1cf");
     sun.intensity=s.sun;
   }else{
-    sun.position.copy(moonBall.position).normalize().multiplyScalar(46);
+    sun.position.copy(moonBall.position).normalize().multiplyScalar(62);
     sun.color.set("#a9c2ff");
     sun.intensity=0.5;
   }
@@ -1975,7 +2033,7 @@ function animate(now){
       }
     }
     frameCount++;
-    if(powerful||frameCount%3===0||buildAnims.length) renderer.shadowMap.needsUpdate=true;
+    if(frameCount%3===0||buildAnims.length) renderer.shadowMap.needsUpdate=true;
     renderer.render(scene,camera);
   }catch(err){
     var b=document.getElementById("errBox");
@@ -2034,22 +2092,28 @@ document.getElementById("btnUndo").addEventListener("click",function(){
 });
 document.getElementById("btnSurprise").addEventListener("click",function(){
   snapshot();
-  var plan=[
-    null,"tree","house","road","house","tree","shop",null,"house","wind",
-    "house","road","road","road","road","road","road","road","park","house",
-    "tree","road","building","house","road","school","house","road","tree","shop",
-    "park","road","house","tree","road","house","building","road","house","water",
-    "house","road","road","road","road","road","road","road","stadium","tree",
-    "tree","house","road","shop","tree","road","house","tree","house",null,
-    "house","tree","road","house","park","road","building","house","tree","house",
-    null,"tree","house","road","tree","house","shop","tree","house",null
+  var plan=new Array(N).fill(null);
+  function put(x,y,v){ if(x>=0&&x<COLS&&y>=0&&y<ROWS) plan[y*COLS+x]=v; }
+  var ry,rx;
+  for(rx=1;rx<COLS-1;rx++){ put(rx,3,"road"); put(rx,8,"road"); }
+  for(ry=1;ry<ROWS-1;ry++){ put(4,ry,"road"); put(11,ry,"road"); }
+  var blocks=[
+    [1,1,"house"],[2,1,"tree"],[3,1,"house"],[5,1,"shop"],[6,1,"house"],[7,1,"park"],[8,1,"house"],[9,1,"building"],[10,1,"tree"],[12,1,"house"],[13,1,"wind"],[14,1,"tree"],
+    [1,2,"tree"],[2,2,"house"],[3,2,"shop"],[5,2,"house"],[6,2,"building"],[7,2,"house"],[8,2,"school"],[9,2,"house"],[10,2,"park"],[12,2,"building"],[13,2,"house"],[14,2,"house"],
+    [1,4,"house"],[2,4,"park"],[3,4,"house"],[5,4,"building"],[6,4,"house"],[7,4,"shop"],[8,4,"house"],[9,4,"tree"],[10,4,"house"],[12,4,"house"],[13,4,"water"],[14,4,"tree"],
+    [1,5,"shop"],[2,5,"house"],[3,5,"tree"],[5,5,"house"],[6,5,"park"],[7,5,"building"],[8,5,"house"],[9,5,"house"],[10,5,"shop"],[12,5,"tree"],[13,5,"house"],[14,5,"building"],
+    [1,6,"house"],[2,6,"building"],[3,6,"house"],[5,6,"tree"],[6,6,"house"],[7,6,"house"],[8,6,"stadium"],[9,6,"park"],[10,6,"house"],[12,6,"house"],[13,6,"shop"],[14,6,"house"],
+    [1,7,"tree"],[2,7,"house"],[3,7,"park"],[5,7,"shop"],[6,7,"building"],[7,7,"house"],[8,7,"house"],[9,7,"school"],[10,7,"tree"],[12,7,"building"],[13,7,"house"],[14,7,"tree"],
+    [1,9,"house"],[2,9,"tree"],[3,9,"building"],[5,9,"house"],[6,9,"shop"],[7,9,"park"],[8,9,"house"],[9,9,"building"],[10,9,"house"],[12,9,"house"],[13,9,"tree"],[14,9,"wind"],
+    [1,10,"tree"],[2,10,"house"],[3,10,"house"],[5,10,"park"],[6,10,"house"],[7,10,"tree"],[8,10,"shop"],[9,10,"house"],[10,10,"building"],[12,10,"tree"],[13,10,"house"],[14,10,"water"]
   ];
+  blocks.forEach(function(b){ put(b[0],b[1],b[2]); });
   state.grid=plan.slice();
   if(state.budget<700) state.budget=700;
   if(state.pop<25) state.pop=25;
   rebuildAllTiles(true); renderMissions();
   refreshUI(); pulseStat("statPop"); save(true); syncAgents(); checkMissions(); clearGhost();
-  plan.forEach(function(v,i){ if(v&&i%9===0) setTimeout(function(){burst(i,TOOL_BY_ID[v].color,10);},i*(powerful?35:18)); });
+  plan.forEach(function(v,i){ if(v&&i%9===0) setTimeout(function(){burst(i,TOOL_BY_ID[v].color,10);},i*(powerful?12:6)); });
   sfx.mission(); vibrate([40,60,80]);
   confetti(powerful?100:50);
   addJournal("Une ville surprise est sortie de terre, avec éolienne et château d'eau.");
