@@ -179,6 +179,15 @@
   }
   .tool-cat.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(31,44,34,.18)}
   body.night .tool-cat.on{background:rgba(255,255,255,.22);color:#fff}
+  .brush-ctl{display:none;align-items:center;gap:6px}
+  .brush-ctl.show{display:flex}
+  .brush-ctl .brush-lab{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);white-space:nowrap}
+  .brush-btns{display:flex;gap:4px;background:rgba(122,111,176,.14);border-radius:99px;padding:4px}
+  body.night .brush-btns{background:rgba(255,255,255,.1)}
+  .brush-btn{border:none;background:transparent;border-radius:99px;padding:6px 11px;font-weight:900;font-size:12.5px;color:var(--muted);white-space:nowrap;transition:all .18s;display:inline-flex;align-items:center;gap:5px}
+  .brush-btn .bdot{border-radius:50%;background:currentColor;flex:0 0 auto}
+  .brush-btn.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(31,44,34,.18)}
+  body.night .brush-btn.on{background:rgba(255,255,255,.22);color:#fff}
   .sel-info{font-weight:900;font-size:14.5px;display:flex;align-items:center;gap:8px;min-width:0;flex:1;justify-content:flex-end;text-align:right}
   .sel-info .dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;box-shadow:inset 0 -2px 4px rgba(0,0,0,.2)}
   .sel-info span:last-child{line-height:1.15}
@@ -314,6 +323,8 @@
     .tool-cat{padding:6px 8px;font-size:12px}
     .sel-info{order:3;flex-basis:100%;justify-content:flex-start;text-align:left;font-size:13px}
     .dock-top .act{order:2;margin-left:auto;min-height:36px;padding:4px 11px;font-size:12.5px}
+    .brush-ctl{order:4;flex-basis:100%}
+    .brush-btn{padding:6px 9px;font-size:12px}
     .dock-top .act + .act{margin-left:0}
     .tools{gap:6px;grid-auto-columns:1fr}
     .tool{min-height:66px;font-size:10.5px;border-radius:15px;padding:5px 1px 5px}
@@ -468,6 +479,10 @@
   <section class="bottombar" aria-label="Construire">
     <div class="dock-top">
       <div class="tool-cats" id="toolCats" role="tablist" aria-label="Catégories de construction"></div>
+      <div class="brush-ctl" id="brushCtl" role="group" aria-label="Taille de la zone travaillée par la machine en un seul coup">
+        <span class="brush-lab">Zone</span>
+        <div class="brush-btns" id="brushBtns"></div>
+      </div>
       <div class="sel-info"><span class="dot" id="selDot" style="background:var(--coral)"></span><span id="selInfo">Maison — touche le sol pour la poser</span></div>
       <button class="act" id="btnUndo" type="button">
         <svg viewBox="0 0 24 24"><path d="M8.5 5.5 4 10l4.5 4.5" fill="none" stroke="#574b6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 10H14a6 6 0 0 1 0 12h-3" fill="none" stroke="#574b6e" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -631,17 +646,24 @@ var TOOLS=[
   {id:"police",   name:"Police",      cost:400, color:"#7a9be0", desc:"Sécurité, voleurs arrêtés"},
   {id:"fire",     name:"Pompiers",    cost:400, color:"#ff7d6b", desc:"Incendies et inondations"},
   {id:"hospital", name:"Hôpital",     cost:550, color:"#8fd694", desc:"Ambulances, bonheur +"},
-  {id:"road",     name:"Route",       cost:20,  color:"#9a8fb8", desc:"Voitures · pont sur la rivière"},
+  {id:"road",     name:"Route",       cost:20,  color:"#9a8fb8", desc:"Voitures · pont seulement sur l'eau, entre deux berges"},
   {id:"tree",     name:"Arbre",       cost:10,  color:"#57b87a", desc:"Bonheur +, air pur"},
-  {id:"excavator",name:"Pelleteuse",  cost:60,  color:"#ffc24d", desc:"Creuse et baisse le terrain"},
-  {id:"dumptruck",name:"Camion",      cost:80,  color:"#ffb26b", desc:"Apporte de la terre : colline"},
-  {id:"grader",   name:"Niveleuse",   cost:50,  color:"#8fd694", desc:"Aplanit le terrain"},
-  {id:"dredger",  name:"Drague",      cost:150, color:"#45cfc9", desc:"Crée ou agrandit un lac"},
-  {id:"fill",     name:"Remblai",     cost:120, color:"#ffd9a8", desc:"Comble l'eau : crée une plage"},
+  {id:"excavator",name:"Pelleteuse",  cost:60,  color:"#ffc24d", desc:"Creuse une grande zone d'un coup"},
+  {id:"dumptruck",name:"Camion",      cost:80,  color:"#ffb26b", desc:"Grande colline d'un coup"},
+  {id:"grader",   name:"Niveleuse",   cost:50,  color:"#8fd694", desc:"Aplanit une grande zone d'un coup"},
+  {id:"dredger",  name:"Drague",      cost:150, color:"#45cfc9", desc:"Un beau lac lisse, d'un seul coup"},
+  {id:"fill",     name:"Remblai",     cost:120, color:"#ffd9a8", desc:"Comble une grande zone en plage"},
   {id:"bulldozer",name:"Détruire",    cost:0,   color:"#ff5d6c", desc:"Arbres et bâtiments · remb. 50 %"}
 ];
 var TOOL_BY_ID={}; TOOLS.forEach(function(t){TOOL_BY_ID[t.id]=t;});
 var MACHINE_TOOLS={excavator:true,dumptruck:true,grader:true,dredger:true,fill:true};
+/* pinceau des machines : chaque coup travaille toute la zone d'un coup, même prix */
+var BRUSH_SIZES=[
+  {id:"petit", name:"Petit",  r:1.45, dot:7},
+  {id:"grand", name:"Grand",  r:2.05, dot:11},
+  {id:"enorme",name:"Énorme", r:2.85, dot:15}
+];
+function brushRadius(){ return BRUSH_SIZES[clamp(state.brush||0,0,BRUSH_SIZES.length-1)].r; }
 var CAPACITY={house:4,building:18};
 var JOBS={shop:8,school:10,stadium:14,wind:2,water:2,police:12,fire:12,hospital:16};
 var POWER_USE={house:1,building:4,shop:2,school:3,stadium:6,water:1,police:3,fire:3,hospital:5};
@@ -662,7 +684,7 @@ var state={
   pop:0, happy:55, day:1, clock:8.2, speed:1,
   weather:"clair", weatherHours:5, temp:18,
   floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{}, tutorialDone:false,
-  heights:new Array(N).fill(0), lakes:{}, filled:{}, sand:{}
+  heights:new Array(N).fill(0), lakes:{}, filled:{}, sand:{}, brush:1
 };
 var selected="house", undoStack=[], journal=[];
 var tutoFlags={placed:{},demolished:0,machine:0,camera:0};
@@ -734,6 +756,7 @@ function load(){
     if(typeof s.eventsWon==="number") state.eventsWon=s.eventsWon;
     if(typeof s.eventsLost==="number") state.eventsLost=s.eventsLost;
     state.tutorialDone=s.tutorialDone===true;
+    if(typeof s.brush==="number") state.brush=clamp(Math.round(s.brush),0,2);
     state.heights=new Array(N).fill(0);
     if(Array.isArray(s.heights)) s.heights.forEach(function(v,idx){
       var ni=remapIdx(idx);
@@ -1079,11 +1102,32 @@ function selectTool(id,feedback){
   document.getElementById("selDot").style.background=t.color;
   document.getElementById("selInfo").textContent=
     id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer (rembourse 50 %)":
-    MACHINE_TOOLS[id]?t.name+" · "+fmt(t.cost)+" € par chantier · "+t.desc:
+    MACHINE_TOOLS[id]?t.name+" · "+fmt(t.cost)+" € par chantier · "+t.desc+" · zone "+BRUSH_SIZES[state.brush].name.toLowerCase()+", même prix":
     t.name+" · "+fmt(t.cost)+" € · "+t.desc+(SPACED_TOOLS[id]?" · jardin autour, jamais collé à un autre bâtiment":"");
+  document.getElementById("brushCtl").classList.toggle("show",!!MACHINE_TOOLS[id]);
   if(window.__cityGhost) window.__cityGhost();
   if(feedback){ sfx.select(); vibrate(12); }
 }
+/* taille de la zone des machines : Petit, Grand ou Énorme, même prix */
+var brushBtnsEl=document.getElementById("brushBtns");
+function renderBrushBtns(){
+  brushBtnsEl.innerHTML="";
+  BRUSH_SIZES.forEach(function(bs,idx){
+    var b=document.createElement("button");
+    b.type="button"; b.className="brush-btn"+(state.brush===idx?" on":"");
+    b.setAttribute("aria-pressed",state.brush===idx?"true":"false");
+    b.setAttribute("aria-label","Zone "+bs.name.toLowerCase()+" pour les machines");
+    b.innerHTML='<span class="bdot" style="width:'+bs.dot+'px;height:'+bs.dot+'px"></span>'+bs.name;
+    b.addEventListener("click",function(){
+      state.brush=idx; renderBrushBtns(); save(false);
+      selectTool(selected,false);
+      sfx.select(); vibrate(12);
+      toast("Zone "+bs.name.toLowerCase()+" : la machine travaillera toute cette zone en un seul coup, même prix.",2600);
+    });
+    brushBtnsEl.appendChild(b);
+  });
+}
+renderBrushBtns();
 
 var NEED_DEFS=[
   {id:"power",name:"Électricité",color:"#d9a441",icon:'<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z" fill="#d9a441" stroke="#574b6e" stroke-width="1.7" stroke-linejoin="round"/></svg>'},
@@ -1483,6 +1527,55 @@ function neighborsOf(i){
     up:y>0&&state.grid[i-COLS]==="road", down:y<ROWS-1&&state.grid[i+COLS]==="road",
     left:x>0&&state.grid[i-1]==="road", right:x<COLS-1&&state.grid[i+1]==="road"
   };
+}
+/* ===== ponts : seulement au-dessus de l'eau existante, entre deux berges =====
+   Un pont part d'une berge (terre ou route) ou prolonge un pont déjà posé,
+   et l'autre berge doit être atteignable en face. Jamais de pont sur la terre,
+   jamais de pont perdu au milieu de l'eau. */
+function bridgeSolid(j){ /* case où un pont peut s'appuyer */
+  return j>=0&&j<N&&(!isWaterTile(j)||state.grid[j]==="road");
+}
+function bridgeAxis(i){
+  var x=i%COLS, y=Math.floor(i/COLS);
+  var axes=[
+    {vertical:false,dirs:[[1,0],[-1,0]]},
+    {vertical:true, dirs:[[0,1],[0,-1]]}
+  ];
+  var best=null;
+  axes.forEach(function(ax){
+    var score=0, solid=0, banks=0;
+    ax.dirs.forEach(function(d){
+      var nx=x+d[0], ny=y+d[1];
+      if(nx<0||nx>=COLS||ny<0||ny>=ROWS){ banks++; return; }
+      var j=ny*COLS+nx;
+      if(state.grid[j]==="road"){ score+=4; solid++; banks++; return; }
+      if(!isWaterTile(j)){ score+=3; solid++; banks++; return; }
+      /* on regarde par-dessus l'eau : y a-t-il une berge en face ? */
+      for(var s=2;s<=8;s++){
+        var mx=x+d[0]*s, my=y+d[1]*s;
+        if(mx<0||mx>=COLS||my<0||my>=ROWS){ banks++; score+=1; break; }
+        var k=my*COLS+mx;
+        if(state.grid[k]==="road"||!isWaterTile(k)){ banks++; score+=2; break; }
+      }
+    });
+    /* les routes perpendiculaires ne doivent pas détourner le pont */
+    var perp=ax.vertical?[[1,0],[-1,0]]:[[0,1],[0,-1]];
+    perp.forEach(function(d){
+      var nx=x+d[0], ny=y+d[1];
+      if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS&&state.grid[ny*COLS+nx]==="road"&&!isWaterTile(ny*COLS+nx)) score-=1;
+    });
+    if(!best||score>best.score) best={vertical:ax.vertical,score:score,solid:solid,banks:banks};
+  });
+  return best;
+}
+function bridgeCheck(i){
+  if(!isWaterTile(i)) return {ok:false,msg:"Pas d'eau ici : une route sur la terre reste une route, un pont ne se pose que sur l'eau."};
+  var ax=bridgeAxis(i);
+  if(ax.solid===0)
+    return {ok:false,msg:"Un pont doit partir d'une berge ! Pose d'abord ta route jusqu'au bord de l'eau, puis traverse case par case.",axis:ax};
+  if(ax.banks<2)
+    return {ok:false,msg:"Pas de berge en face : ce pont ne mènerait nulle part. Choisis un endroit où l'eau se traverse jusqu'à l'autre rive.",axis:ax};
+  return {ok:true,axis:ax};
 }
 var dynamicParts=[]; /* {tile,kind,obj,phase} turbines, drapeaux, arbres */
 /* ===== formes douces : aucun cube, tout est arrondi ===== */
@@ -2048,8 +2141,9 @@ function buildRoad(i){
   var g=new THREE.Group(), n=neighborsOf(i);
   var any=n.up||n.down||n.left||n.right;
   if(isWaterTile(i)){
-    /* pont en arc : tablier courbé, garde-corps tubulaires, piles en pierre */
-    var vertical=(n.up||n.down)&&!(n.left||n.right);
+    /* pont en arc : tablier courbé, garde-corps tubulaires, piles en pierre.
+       Orientation automatique entre les deux berges. */
+    var vertical=bridgeAxis(i).vertical;
     var bridge=new THREE.Group();
     if(vertical) bridge.rotation.y=Math.PI/2;
     var deckShape=new THREE.Shape();
@@ -2256,6 +2350,16 @@ function userDeltaAt(x,z){
   return d*(1-smoothstep(0,4.6,out));
 }
 var _gcSand=null,_gcDirt=null,_gcRock=null,_gcBed=null,_gcTmp=null;
+/* masque doux (bilinéaire) d'un ensemble de cases : aucune couleur en damier */
+function maskAt(x,z,set){
+  var gx=clamp(x/TILE+(COLS-1)/2,0,COLS-1), gz=clamp(z/TILE+(ROWS-1)/2,0,ROWS-1);
+  var x0=Math.floor(gx), z0=Math.floor(gz);
+  var x1=Math.min(COLS-1,x0+1), z1=Math.min(ROWS-1,z0+1);
+  var fx=gx-x0, fz=gz-z0;
+  fx=fx*fx*(3-2*fx); fz=fz*fz*(3-2*fz);
+  function m(xx,zz){ return set[zz*COLS+xx]?1:0; }
+  return lerp(lerp(m(x0,z0),m(x1,z0),fx),lerp(m(x0,z1),m(x1,z1),fx),fz);
+}
 function refreshGround(){
   if(!groundGeoRef) return;
   if(!_gcSand){ _gcSand=new THREE.Color("#ffe3b3"); _gcDirt=new THREE.Color("#c99a72");
@@ -2263,54 +2367,166 @@ function refreshGround(){
   var pos=groundGeoRef.attributes.position, col=groundGeoRef.attributes.color;
   for(var k=0;k<groundNearIdx.length;k++){
     var vi=groundNearIdx[k], vx=pos.getX(vi), vz=pos.getZ(vi);
-    pos.setY(vi,groundBaseY[vi]+userDeltaAt(vx,vz));
+    var dlt=userDeltaAt(vx,vz);
+    pos.setY(vi,groundBaseY[vi]+dlt);
     _gcTmp.setRGB(groundBaseCol[vi*3],groundBaseCol[vi*3+1],groundBaseCol[vi*3+2]);
-    var gx=Math.round(vx/TILE+(COLS-1)/2), gz=Math.round(vz/TILE+(ROWS-1)/2);
-    if(gx>=0&&gx<COLS&&gz>=0&&gz<ROWS){
-      var ti=gz*COLS+gx, lvl=tileLevel(ti);
-      if(isLakeTile(ti)) _gcTmp.lerp(_gcBed,0.8);
-      else if(isSandTile(ti)) _gcTmp.lerp(_gcSand,0.88);
-      else if(lvl<=-1) _gcTmp.lerp(_gcDirt,clamp(-lvl*0.55,0,0.9));
-      else if(lvl>=2) _gcTmp.lerp(_gcRock,clamp((lvl-1)*0.34,0,0.7));
-    }
+    if(dlt<=-0.22) _gcTmp.lerp(_gcDirt,clamp(-dlt*0.85,0,0.85));
+    else if(dlt>=0.75) _gcTmp.lerp(_gcRock,clamp((dlt-0.75)*0.55,0,0.65));
+    var lakeF=maskAt(vx,vz,state.lakes);
+    if(lakeF>0.02&&lakeF<0.6) _gcTmp.lerp(_gcSand,(0.6-lakeF)*1.15); /* berge sableuse douce */
+    if(lakeF>0.03) _gcTmp.lerp(_gcBed,lakeF*0.85);
+    var sandF=Math.max(maskAt(vx,vz,state.sand),maskAt(vx,vz,state.filled));
+    if(sandF>0.03) _gcTmp.lerp(_gcSand,sandF*0.88);
     col.setXYZ(vi,_gcTmp.r,_gcTmp.g,_gcTmp.b);
   }
   pos.needsUpdate=true; col.needsUpdate=true;
   groundGeoRef.computeVertexNormals();
   if(typeof renderer!=="undefined") renderer.shadowMap.needsUpdate=true;
 }
-function refreshTerrainPatch(i,scaleIn){
-  if(terrainPatches[i]){ world.remove(terrainPatches[i]); terrainPatches[i]=null; }
-  var p=tilePos(i), g=new THREE.Group();
-  g.position.set(p.x,0,p.z);
-  if(isLakeTile(i)){
-    var rim=blobPatch(g,1.14,1.08,"#ffe3b3",0,0,i+601,-0.16);
-    rim.castShadow=false;
-    var wat=blobPatch(g,1.05,1.0,new THREE.MeshStandardMaterial({
-      color:0x45cfc9,roughness:0.18,metalness:0,transparent:true,opacity:0.94,emissive:0x1a8a94,emissiveIntensity:0.18}),0,0,i+607,-0.1);
-    wat.receiveShadow=true;
-    if(hash(i+613)>0.45){
-      for(var r=0;r<3;r++){
-        var reed=addMesh(g,cylGeo(0.016,0.028,0.5,6),mat("#7cc47f",0.95),
-          -0.82+hash(i+r*7)*0.3,0.08,0.72+hash(i+r*11)*0.2,false);
-        reed.rotation.z=(hash(i+r)-0.5)*0.3;
-      }
-    }
-  }else if(state.filled[i]){
-    var mound=ball(g,1.12,0,-0.06,0,"#ffe3b3",0.17);
-    mound.scale.x=1.08; mound.castShadow=false;
-    var flat=blobPatch(g,1.16,1.06,"#ffebc2",0,0,i+617,0.1);
-    flat.castShadow=false;
-  }else return;
-  if(scaleIn&&!reducedMotion){
-    g.scale.set(0.15,1,0.15);
-    buildAnims.push({obj:g,t:0,dur:0.7,mode:"patch"});
+/* ===== eau et sable fusionnés : une seule forme lisse, jamais de petits ronds =====
+   Le champ de distance doux (smooth-min) soude toutes les cases d'eau proches
+   en un seul lac continu aux berges fondues. Même principe pour les plages. */
+var mergedUniforms={uTime:{value:0},uNight:{value:0},uExpand:{value:0}};
+var lakeGrowT=1, mergedMeshes=null, shoreDecor=null;
+function mergedMaterial(mode,colA,colB,colNight){
+  return new THREE.ShaderMaterial({
+    uniforms:{uTime:mergedUniforms.uTime,uNight:mergedUniforms.uNight,uExpand:mergedUniforms.uExpand,
+      uMode:{value:mode},uColA:{value:new THREE.Color(colA)},uColB:{value:new THREE.Color(colB)},
+      uColNight:{value:new THREE.Color(colNight)}},
+    vertexShader:[
+      "attribute float aField; attribute float aDepth;",
+      "varying float vField; varying float vDepth; varying vec2 vWp;",
+      "void main(){ vField=aField; vDepth=aDepth;",
+      " vec4 wp=modelMatrix*vec4(position,1.0); vWp=wp.xz;",
+      " gl_Position=projectionMatrix*viewMatrix*wp; }"
+    ].join("\n"),
+    fragmentShader:[
+      "uniform float uTime; uniform float uNight; uniform float uExpand; uniform float uMode;",
+      "uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uColNight;",
+      "varying float vField; varying float vDepth; varying vec2 vWp;",
+      "void main(){",
+      " float d=vField-uExpand; float alpha; vec3 col;",
+      " if(uMode<0.5){ /* eau du lac */",
+      "   alpha=(1.0-smoothstep(-0.14,0.14,d))*0.95;",
+      "   col=mix(uColA,uColB,clamp(vDepth,0.0,1.0));",
+      "   float sp=sin(vWp.x*1.35+vWp.y*2.3+uTime*1.25)*sin(vWp.x*2.6-vWp.y*1.15-uTime*0.8);",
+      "   col+=vec3(1.0,0.98,0.95)*smoothstep(0.86,0.99,sp)*0.34*(1.0-uNight*0.6);",
+      " }else if(uMode<1.5){ /* berge sableuse fondue autour du lac */",
+      "   alpha=smoothstep(-0.04,0.18,d)*(1.0-smoothstep(0.36,0.72,d))*0.92;",
+      "   col=mix(uColA,uColB,clamp(d*1.6,0.0,1.0));",
+      " }else{ /* plage / remblai fusionné */",
+      "   alpha=(1.0-smoothstep(-0.2,0.2,d))*0.97;",
+      "   float grain=sin(vWp.x*3.1)*sin(vWp.y*2.7)*0.5+0.5;",
+      "   col=mix(uColA,uColB,grain*0.55);",
+      " }",
+      " col=mix(col,uColNight,uNight*0.72);",
+      " if(alpha<0.004) discard;",
+      " gl_FragColor=vec4(col,alpha); }"
+    ].join("\n"),
+    transparent:true,depthWrite:false,side:THREE.DoubleSide
+  });
+}
+function buildMergedMeshes(){
+  var segX=powerful?228:isPhone?150:182, segZ=Math.round(segX*34/46);
+  function planeGeo(){
+    var g=new THREE.PlaneGeometry(46,34,segX,segZ);
+    g.rotateX(-Math.PI/2);
+    var n=g.attributes.position.count;
+    g.setAttribute("aField",new THREE.BufferAttribute(new Float32Array(n).fill(3),1));
+    g.setAttribute("aDepth",new THREE.BufferAttribute(new Float32Array(n),1));
+    return g;
   }
-  world.add(g); terrainPatches[i]=g;
+  var lakeGeo=planeGeo(), sandGeo=planeGeo();
+  var bank=new THREE.Mesh(lakeGeo,mergedMaterial(1,"#ffebc2","#ffe3b3","#8a7a9c"));
+  bank.position.y=-0.035; bank.renderOrder=1; bank.visible=false;
+  var water=new THREE.Mesh(lakeGeo,mergedMaterial(0,"#7fe8dc","#1fa8b8","#2a5a8c"));
+  water.position.y=-0.08; water.renderOrder=2; water.visible=false;
+  var sand=new THREE.Mesh(sandGeo,mergedMaterial(2,"#ffebc2","#ffdda6","#8a7a9c"));
+  sand.position.y=0.085; sand.renderOrder=1; sand.visible=false;
+  world.add(bank); world.add(water); world.add(sand);
+  /* compiler les shaders tout de suite : pas de surprise au premier lac */
+  try{
+    bank.visible=true; water.visible=true; sand.visible=true;
+    if(typeof renderer!=="undefined"&&typeof camera!=="undefined") renderer.compile(scene,camera);
+  }catch(e){}
+  shoreDecor=new THREE.Group(); world.add(shoreDecor);
+  mergedMeshes={lakeGeo:lakeGeo,sandGeo:sandGeo,bank:bank,water:water,sand:sand};
+}
+function sminDist(a,b,k){
+  var h=clamp(0.5+0.5*(b-a)/k,0,1);
+  return lerp(b,a,h)-k*h*(1-h);
+}
+function fillField(geo,set,radius,withDepth){
+  var pos=geo.attributes.position, fld=geo.attributes.aField, dep=geo.attributes.aDepth;
+  for(var vi=0;vi<pos.count;vi++){
+    var vx=pos.getX(vi), vz=pos.getZ(vi);
+    var cx=Math.round(vx/TILE+(COLS-1)/2), cz=Math.round(vz/TILE+(ROWS-1)/2);
+    var d=3;
+    for(var dz=-2;dz<=2;dz++)for(var dx=-2;dx<=2;dx++){
+      var tx=cx+dx, tz=cz+dz;
+      if(tx<0||tx>=COLS||tz<0||tz>=ROWS) continue;
+      if(!set[tz*COLS+tx]) continue;
+      var px=(tx-(COLS-1)/2)*TILE, pz=(tz-(ROWS-1)/2)*TILE;
+      d=sminDist(d,Math.hypot(vx-px,vz-pz)-radius,0.85);
+    }
+    fld.setX(vi,d);
+    dep.setX(vi,withDepth&&d<1.2?clamp(-userDeltaAt(vx,vz)*1.05,0,1):0);
+  }
+  fld.needsUpdate=true; dep.needsUpdate=true;
+}
+function refreshMergedSurfaces(animate){
+  if(!mergedMeshes) buildMergedMeshes();
+  var hasLake=Object.keys(state.lakes).length>0;
+  var sandSet={}, hasSand=false;
+  Object.keys(state.sand).forEach(function(k){ sandSet[k]=true; hasSand=true; });
+  Object.keys(state.filled).forEach(function(k){ sandSet[k]=true; hasSand=true; });
+  fillField(mergedMeshes.lakeGeo,state.lakes,1.24,true);
+  fillField(mergedMeshes.sandGeo,sandSet,1.18,false);
+  mergedMeshes.water.visible=hasLake;
+  mergedMeshes.bank.visible=hasLake;
+  mergedMeshes.sand.visible=hasSand;
+  /* roseaux sur les berges + reflets sur l'eau, posés sur la forme fusionnée */
+  while(shoreDecor.children.length) shoreDecor.remove(shoreDecor.children[0]);
+  if(hasLake){
+    for(var i=0;i<N;i++){
+      if(!state.lakes[i]) continue;
+      var p=tilePos(i);
+      if(hash(i+613)>0.5){
+        var spark=ball(shoreDecor,0.07+hash(i+405)*0.06,p.x+(hash(i+9)-0.5)*1.2,-0.03,p.z+(hash(i+13)-0.5)*1.2,"#ffffff",0.2);
+        spark.material=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5});
+        spark.scale.x=2.1; spark.castShadow=false;
+      }
+      adjacentTiles(i).forEach(function(j){
+        if(isWaterTile(j)||state.grid[j]) return;
+        if(hash(i*3+j)>0.45) return;
+        var q=tilePos(j), ex=(p.x+q.x)/2, ez=(p.z+q.z)/2;
+        for(var r=0;r<3;r++){
+          var reed=addMesh(shoreDecor,cylGeo(0.016,0.028,0.5+hash(i+r*7)*0.25,6),mat("#7cc47f",0.95),
+            ex+(hash(i+r*11+j)-0.5)*0.7,0.1,ez+(hash(i+r*13+j)-0.5)*0.7,false);
+          reed.rotation.z=(hash(i+r+j)-0.5)*0.3; reed.castShadow=false;
+        }
+      });
+    }
+  }
+  if(animate&&!reducedMotion){ lakeGrowT=0; mergedUniforms.uExpand.value=-0.38; }
+  else { lakeGrowT=1; mergedUniforms.uExpand.value=0; }
+}
+function updateMergedUniforms(dt,time){
+  mergedUniforms.uTime.value=reducedMotion?0:time;
+  mergedUniforms.uNight.value=(typeof nightFactor!=="undefined")?nightFactor:0;
+  if(lakeGrowT<1){
+    lakeGrowT=Math.min(1,lakeGrowT+dt/0.85);
+    var e=1-Math.pow(1-lakeGrowT,3);
+    mergedUniforms.uExpand.value=-0.38*(1-e);
+  }
+}
+function refreshTerrainPatch(i){
+  /* les anciennes pastilles par case ont disparu : tout est fusionné */
+  if(terrainPatches[i]){ world.remove(terrainPatches[i]); terrainPatches[i]=null; }
 }
 function refreshAllTerrain(){
   refreshGround();
-  for(var i=0;i<N;i++) refreshTerrainPatch(i,false);
+  refreshMergedSurfaces(false);
 }
 var riverFoam=[], floodOverlays=[], snowCover=null, dikeGroup=null, waterTex=null;
 var RIVER_POINTS=[
@@ -2838,7 +3054,7 @@ function dustPuff(x,y,z,color,count,spread,up){
   }
 }
 /* aperçu fantôme */
-var ghost=null, ghostTile=-1, ghostType=null, ghostValid=false;
+var ghost=null, ghostTile=-1, ghostType=null, ghostValid=false, ghostBrush=-1;
 var ghostRing=new THREE.Group(); ghostRing.visible=false; scene.add(ghostRing);
 var ghostPlotMat=new THREE.MeshBasicMaterial({color:0x5fe08a,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide});
 var ghostEdgeMat=new THREE.MeshBasicMaterial({color:0x5fe08a,transparent:true,opacity:0.95,depthWrite:false});
@@ -2876,18 +3092,36 @@ var ghostEdgeMat=new THREE.MeshBasicMaterial({color:0x5fe08a,transparent:true,op
     ghostRing.add(tip);
   });
 })();
+/* aperçu de la zone des machines : un grand disque, on voit tout le coup d'avance */
+var brushPreview=new THREE.Group(); brushPreview.visible=false; scene.add(brushPreview);
+var brushFillMat=new THREE.MeshBasicMaterial({color:0x45cfc9,transparent:true,opacity:0.26,depthWrite:false,side:THREE.DoubleSide});
+var brushEdgeMat=new THREE.MeshBasicMaterial({color:0x2fbf71,transparent:true,opacity:0.95,depthWrite:false});
+(function buildBrushPreview(){
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(1,48),brushFillMat);
+  disc.rotation.x=-Math.PI/2; disc.position.y=0.02; disc.renderOrder=4;
+  brushPreview.add(disc);
+  var edge=new THREE.Mesh(new THREE.TorusGeometry(1,0.022,7,64),brushEdgeMat);
+  edge.rotation.x=Math.PI/2; edge.position.y=0.05; edge.renderOrder=5;
+  brushPreview.add(edge);
+  var center=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.03,7,24),brushEdgeMat);
+  center.rotation.x=Math.PI/2; center.position.y=0.06; center.renderOrder=5;
+  brushPreview.add(center);
+})();
 function clearGhost(){
   if(ghost){ scene.remove(ghost); ghost=null; }
-  ghostTile=-1; ghostType=null; ghostRing.visible=false;
+  ghostTile=-1; ghostType=null; ghostRing.visible=false; brushPreview.visible=false;
 }
 function showGhost(i){
   if(i<0){ clearGhost(); return; }
   var valid=selected==="bulldozer"?(!!state.grid[i]||hasNaturalDecor(i)):
-    MACHINE_TOOLS[selected]?(machineCheck(selected,i).ok&&state.budget>=TOOL_BY_ID[selected].cost):
-    (!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&!(isWaterTile(i)&&selected!=="road")&&!spacingBlock(i,selected));
-  if(ghostTile===i&&ghostType===selected&&ghostValid===valid) return;
+    MACHINE_TOOLS[selected]?(machineCheck(selected,i,brushRadius()).ok&&state.budget>=TOOL_BY_ID[selected].cost):
+    (!state.grid[i]&&state.budget>=TOOL_BY_ID[selected].cost&&
+     !(isWaterTile(i)&&selected!=="road")&&
+     !(selected==="road"&&isWaterTile(i)&&!bridgeCheck(i).ok)&&
+     !spacingBlock(i,selected));
+  if(ghostTile===i&&ghostType===selected&&ghostValid===valid&&ghostBrush===state.brush) return;
   clearGhost();
-  ghostTile=i; ghostType=selected; ghostValid=valid;
+  ghostTile=i; ghostType=selected; ghostValid=valid; ghostBrush=state.brush;
   var dynBefore=dynamicParts.length;
   ghost=buildObject(selected,i);
   dynamicParts.length=dynBefore;
@@ -2913,7 +3147,16 @@ function showGhost(i){
   ghostPlotMat.color.set(valid?0x5fe08a:0xff7d9c);
   ghostPlotMat.opacity=valid?0.3:0.38;
   ghostEdgeMat.color.set(valid?0x2fbf71:0xff5d7a);
-  ghostRing.visible=true;
+  ghostRing.visible=!MACHINE_TOOLS[selected];
+  if(MACHINE_TOOLS[selected]){
+    var br=brushRadius()*TILE;
+    brushPreview.position.set(p.x,gy+0.1,p.z);
+    brushPreview.scale.set(br,1,br);
+    brushFillMat.color.set(valid?TOOL_BY_ID[selected].color:0xff7d9c);
+    brushFillMat.opacity=valid?0.26:0.34;
+    brushEdgeMat.color.set(valid?0x2fbf71:0xff5d7a);
+    brushPreview.visible=true;
+  }
 }
 window.__cityGhost=function(){ var t=ghostTile; clearGhost(); if(t>=0) showGhost(t); };
 
@@ -3465,6 +3708,7 @@ function updateWeatherVisual(dt,time){
     }
   }
   if(waterTex&&!reducedMotion) waterTex.offset.y-=dt*(0.05+weatherBlend.rain*0.2);
+  updateMergedUniforms(dt,time);
   setRainSound(state.sound?weatherBlend.rain:0);
   refreshWeatherChipThrottled(time);
 }
@@ -3526,6 +3770,7 @@ function afterChange(pulseId){
   refreshUI(); pulseStat(pulseId); save(true); syncAgents(); checkMissions();
   var t=ghostTile; clearGhost(); if(t>=0) showGhost(t);
 }
+var lastBridgeToast=0;
 function tryPlace(i,isDrag){
   if(i<0) return false;
   if(MACHINE_TOOLS[selected]) return isDrag?false:enqueueMachine(i);
@@ -3586,6 +3831,15 @@ function tryPlace(i,isDrag){
     if(!isDrag){ sfx.error(); vibrate(25); toast(isLakeTile(i)?"C'est un lac ! Comble-le avec le Remblai (Machines) pour construire dessus, ou pose une route pour un pont.":"C'est la rivière ! Pose une route dessus pour un pont, ou un Remblai pour créer une plage."); }
     return false;
   }
+  if(selected==="road"&&isWaterTile(i)){
+    var bc=bridgeCheck(i);
+    if(!bc.ok){
+      sfx.error(); vibrate(25);
+      var nowB=performance.now();
+      if(!isDrag||nowB-lastBridgeToast>2600){ lastBridgeToast=nowB; toast(bc.msg,3800); }
+      return false;
+    }
+  }
   var blocker=spacingBlock(i,selected);
   if(blocker){
     if(!isDrag){ sfx.error(); vibrate([35,40,35]); toast(spacingMessage(selected,blocker),4200); }
@@ -3626,7 +3880,7 @@ function tryPlace(i,isDrag){
     sfx.popIn();
     toast(newcomers+" habitant"+(newcomers>1?"s arrivent":" arrive")+" ! Regarde-les sortir de la maison et se promener.",3000);
   }
-  if(selected==="road"&&isWaterTile(i)) toast("Pont construit ! Les voitures et les habitants peuvent traverser l'eau.");
+  if(selected==="road"&&isWaterTile(i)) toast("Pont construit entre les deux berges ! Les voitures et les habitants peuvent traverser l'eau.");
   if(selected==="police") toast("Commissariat ouvert : la police patrouille et arrête les voleurs plus vite.");
   if(selected==="fire") toast("Caserne prête : les pompiers interviennent sur les incendies et les inondations.");
   if(selected==="hospital") toast("Hôpital ouvert : les ambulances veillent sur les habitants.");
@@ -3742,56 +3996,146 @@ function buildMachineModel(tool){
   g.traverse(function(o){ if(o.isMesh) o.castShadow=true; });
   return g;
 }
-function machineCheck(tool,i){
+/* zone du pinceau : toutes les cases travaillées en un seul coup */
+function brushTiles(i,r){
+  var x=i%COLS, y=Math.floor(i/COLS), out=[], R=Math.ceil(r);
+  for(var dy=-R;dy<=R;dy++)for(var dx=-R;dx<=R;dx++){
+    var nx=x+dx, ny=y+dy;
+    if(nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
+    var d=Math.hypot(dx,dy);
+    if(d<=r) out.push({j:ny*COLS+nx,d:d,dx:dx,dy:dy});
+  }
+  out.sort(function(a,b){return a.d-b.d;});
+  return out;
+}
+function machineCheck(tool,i,r){
+  r=(r==null)?brushRadius():r;
   var lvl=tileLevel(i), occ=state.grid[i], water=isWaterTile(i);
   function no(msg){ return {ok:false,msg:msg}; }
   function occMsg(verb){ return "La machine est bloquée par : "+TOOL_BY_ID[occ].name.toLowerCase()+". Détruis-le d'abord pour "+verb+" ici."; }
+  var zone=brushTiles(i,r);
+  var affected=[], toLevels={}, lakeTiles=[], sandTiles=[], clearSandTiles=[];
+  function add(j,to){ if(affected.indexOf(j)<0) affected.push(j); if(to!=null) toLevels[j]=to; }
+
   if(tool==="excavator"){
     if(water) return no(isLakeTile(i)?"C'est déjà un lac ! Drague pour l'agrandir, Remblai pour le combler.":"La pelleteuse ne creuse pas dans la rivière. Essaie le Remblai pour une plage.");
     if(occ) return no(occMsg("creuser"));
-    if(lvl<=HMIN) return no("Déjà très profond ici : la pelleteuse ne peut pas creuser plus bas.");
-    var to=lvl-1, adjWater=adjacentTiles(i).some(function(j){return isWaterTile(j);});
-    return {ok:true,to:to,makeLake:to<=-1&&adjWater,clearSand:to<0&&isSandTile(i),
-      result:to<=-1&&adjWater?"L'eau a rempli le trou : nouveau lac !":to<0?"Terrain creusé : beau trou, prêt pour un lac avec la Drague.":"Terrain baissé par la pelleteuse."};
+    zone.forEach(function(t){
+      var j=t.j;
+      if(isWaterTile(j)||state.grid[j]) return; /* on contourne eau et bâtiments */
+      var to=Math.max(HMIN,tileLevel(j)-(t.d<0.5?2:1));
+      if(to>=tileLevel(j)) return;
+      add(j,to);
+      if(to<=-1&&adjacentTiles(j).some(function(k){return isWaterTile(k);})) lakeTiles.push(j);
+      else if(to<0&&isSandTile(j)) clearSandTiles.push(j);
+    });
+    if(!affected.length) return no("Déjà très profond dans toute la zone : la pelleteuse ne peut pas creuser plus bas.");
+    return {ok:true,affected:affected,toLevels:toLevels,lakeTiles:lakeTiles,clearSandTiles:clearSandTiles,
+      result:lakeTiles.length?"Grand trou creusé d'un coup, et l'eau l'a rempli : nouveau lac !":"Grande zone creusée d'un coup par la pelleteuse !"};
   }
   if(tool==="dumptruck"){
     if(water) return no("Le camion ne déverse pas dans l'eau : utilise le Remblai pour combler en plage.");
-    if(lvl>=HMAX) return no("Colline déjà au maximum ici : le camion ne peut pas monter plus haut.");
-    return {ok:true,to:lvl+1,result:occ?"Terre apportée : "+TOOL_BY_ID[occ].name+" perché plus haut sur sa colline !":lvl+1>=2?"Belle colline créée par le camion de terre !":"Terrain relevé par le camion de terre."};
+    zone.forEach(function(t){
+      var j=t.j;
+      if(isWaterTile(j)) return;
+      var to=Math.min(HMAX,tileLevel(j)+(t.d<0.5?2:1));
+      if(to<=tileLevel(j)) return;
+      add(j,to);
+    });
+    if(!affected.length) return no("Colline déjà au maximum dans toute la zone : le camion ne peut pas monter plus haut.");
+    return {ok:true,affected:affected,toLevels:toLevels,
+      result:occ?"Terre apportée sur toute la zone : "+TOOL_BY_ID[occ].name+" perché plus haut sur sa colline !":"Belle grande colline créée d'un seul coup !"};
   }
   if(tool==="grader"){
     if(water) return no("La niveleuse ne va pas dans l'eau : Remblai pour combler, Drague pour agrandir.");
     if(occ) return no(occMsg("aplanir"));
-    if(lvl===0&&!isSandTile(i)) return no("Déjà plat ici : la niveleuse n'a rien à aplanir, tu gardes ton argent.");
-    return {ok:true,to:0,clearSand:isSandTile(i),result:"Terrain aplani par la niveleuse : parfait pour construire."};
+    zone.forEach(function(t){
+      var j=t.j;
+      if(isWaterTile(j)||state.grid[j]) return;
+      if(tileLevel(j)===0&&!isSandTile(j)) return;
+      add(j,0);
+      if(isSandTile(j)) clearSandTiles.push(j);
+    });
+    if(!affected.length) return no("Déjà plat dans toute la zone : la niveleuse n'a rien à aplanir, tu gardes ton argent.");
+    return {ok:true,affected:affected,toLevels:toLevels,clearSandTiles:clearSandTiles,
+      result:"Grande zone aplanie d'un coup : parfaite pour construire."};
   }
   if(tool==="dredger"){
     if(occ) return no(occMsg("creuser un lac"));
-    if(water){
-      var expand=adjacentTiles(i).filter(function(j){
-        return !state.grid[j]&&!isWaterTile(j)&&tileLevel(j)<=1;
-      });
-      if(expand.length){
-        var toLevels={}; expand.forEach(function(j){ toLevels[j]=-1; });
-        return {ok:true,affected:[i].concat(expand),toLevels:toLevels,makeLake:true,expand:expand,
-          result:"Lac agrandi par la drague ! Les habitants vont adorer se promener au bord."};
-      }
-      if(isLakeTile(i)&&lvl>HMIN) return {ok:true,to:lvl-1,result:"Lac approfondi par la drague."};
-      return no("Le lac ne peut pas s'agrandir ici : les cases autour sont occupées ou trop hautes.");
+    if(!water&&lvl>=2) return no("Trop haut pour un lac : baisse d'abord le terrain avec la Pelleteuse ou la Niveleuse.");
+    var cx=i%COLS, cy=Math.floor(i/COLS);
+    function lakeEligible(j){
+      return !state.grid[j]&&tileLevel(j)<=1;
     }
-    if(lvl>=2) return no("Trop haut pour un lac : baisse d'abord le terrain avec la Pelleteuse ou la Niveleuse.");
-    return {ok:true,to:-1,makeLake:true,result:"Lac créé par la drague ! Pose des arbres et un parc autour, bonheur garanti."};
+    /* le lac naît d'un seul tenant : un disque au bord organique, pas des ronds */
+    zone.forEach(function(t){
+      var j=t.j;
+      if(state.grid[j]) return;
+      if(isLakeTile(j)){
+        var deep=Math.max(HMIN,tileLevel(j)-1);
+        if(deep<tileLevel(j)) add(j,deep);
+        return;
+      }
+      if(isRiverTile(j)&&!state.filled[j]) return; /* la rivière fait déjà partie de l'eau */
+      if(!lakeEligible(j)) return;
+      var ang=Math.atan2(t.dy,t.dx);
+      var wobble=0.9+0.2*hash(i*31+Math.round((ang+Math.PI)*2.2)*7);
+      if(t.d>r*wobble&&t.d>0.5) return;
+      lakeTiles.push(j);
+      add(j,t.d<=1?-2:-1);
+    });
+    /* fusion : un lac proche est rejoint, les deux n'en font plus qu'un */
+    var merged=false;
+    for(var yy=0;yy<ROWS;yy++)for(var xx=0;xx<COLS;xx++){
+      var wj=yy*COLS+xx;
+      if(!isWaterTile(wj)||lakeTiles.indexOf(wj)>=0) continue;
+      var distC=Math.hypot(xx-cx,yy-cy);
+      if(distC<=r||distC>r+2.3) continue;
+      var steps=Math.ceil(distC);
+      for(var st=1;st<steps;st++){
+        var gx=Math.round(cx+(xx-cx)*st/steps), gy=Math.round(cy+(yy-cy)*st/steps);
+        var gj=gy*COLS+gx;
+        if(isWaterTile(gj)||lakeTiles.indexOf(gj)>=0) continue;
+        if(!lakeEligible(gj)) continue;
+        lakeTiles.push(gj); add(gj,-1); merged=true;
+      }
+    }
+    if(!lakeTiles.length&&!affected.length)
+      return no("Le lac ne peut pas s'agrandir ici : la zone est occupée ou trop haute. Dégage les bâtiments ou baisse le terrain.");
+    /* berges douces : le sable borde le nouveau lac */
+    var shore={};
+    lakeTiles.forEach(function(j){
+      adjacentTiles(j).forEach(function(k){
+        if(isWaterTile(k)||lakeTiles.indexOf(k)>=0||state.grid[k]) return;
+        if(tileLevel(k)<=0&&!isSandTile(k)) shore[k]=true;
+      });
+    });
+    sandTiles=Object.keys(shore).map(function(k){return parseInt(k,10);});
+    var wasWater=water;
+    return {ok:true,affected:affected,toLevels:toLevels,lakeTiles:lakeTiles,sandTiles:sandTiles,
+      result:merged?"Les lacs se sont rejoints : un seul grand lac lisse, d'un coup !":
+        wasWater?"Lac agrandi d'un coup, toujours en une seule belle forme !":
+        "Beau grand lac créé d'un seul coup ! Pose des arbres et un parc autour, bonheur garanti."};
   }
   if(tool==="fill"){
     if(!water) return no("Le remblai sert à combler l'eau : touche un lac ou la rivière pour créer une plage.");
     if(occ) return no("Détruis d'abord le pont pour combler l'eau ici avec le remblai.");
-    return {ok:true,to:0,makeSand:true,wasRiver:isRiverTile(i)&&!state.filled[i],
-      result:"Plage créée par le remblai ! Tu peux construire dessus ou laisser les parasols."};
+    var riverTiles=[];
+    zone.forEach(function(t){
+      var j=t.j;
+      if(!isWaterTile(j)||state.grid[j]) return; /* on ne comble jamais sous un pont */
+      add(j,0);
+      sandTiles.push(j);
+      if(isRiverTile(j)&&!state.filled[j]) riverTiles.push(j);
+    });
+    if(!affected.length) return no("Rien à combler dans la zone.");
+    return {ok:true,affected:affected,toLevels:toLevels,sandTiles:sandTiles,fillTiles:affected.slice(),riverTiles:riverTiles,
+      result:"Grande plage créée d'un coup par le remblai ! Tu peux construire dessus ou laisser les parasols."};
   }
   return no("Machine inconnue.");
 }
 function enqueueMachine(i){
-  var tool=selected, t=TOOL_BY_ID[tool], chk=machineCheck(tool,i);
+  var tool=selected, t=TOOL_BY_ID[tool], chk=machineCheck(tool,i,brushRadius());
   if(!chk.ok){ sfx.error(); vibrate(25); toast(chk.msg,3600); return false; }
   if(state.budget<t.cost){
     sfx.error(); vibrate([30,40,30]);
@@ -3802,7 +4146,7 @@ function enqueueMachine(i){
   }
   if(machineQueue.length>=8){ toast("Les machines ont déjà plein de chantiers en attente ! Laisse-les finir."); sfx.error(); return false; }
   if(!machineJob&&machineQueue.length===0) snapshot();
-  machineQueue.push({tool:tool,tile:i});
+  machineQueue.push({tool:tool,tile:i,brush:state.brush});
   tutoFlags.machine++;
   vibrate(20);
   if(machineJob) toast(t.name+" réservée : elle viendra après le chantier en cours ("+machineQueue.length+" en attente).",2600);
@@ -3817,7 +4161,8 @@ function startNextMachine(){
   if(machineJob) return;
   while(machineQueue.length){
     var next=machineQueue.shift(), tool=next.tool, i=next.tile, t=TOOL_BY_ID[tool];
-    var chk=machineCheck(tool,i);
+    var jobBrush=BRUSH_SIZES[clamp(next.brush==null?1:next.brush,0,2)].r;
+    var chk=machineCheck(tool,i,jobBrush);
     if(!chk.ok){ toast(chk.msg,3200); continue; }
     if(state.budget<t.cost){ toast("Plus assez d'argent pour la "+t.name.toLowerCase()+", chantier annulé.",3200); continue; }
     state.budget-=t.cost;
@@ -3825,7 +4170,7 @@ function startNextMachine(){
     var fromLevels={}, toLevels={};
     affected.forEach(function(j){
       fromLevels[j]=tileLevel(j);
-      toLevels[j]=(chk.toLevels&&chk.toLevels[j]!=null)?chk.toLevels[j]:((j===i&&chk.to!=null)?chk.to:tileLevel(j));
+      toLevels[j]=(chk.toLevels&&chk.toLevels[j]!=null)?chk.toLevels[j]:tileLevel(j);
     });
     var tp=tilePos(i), x=i%COLS, y=Math.floor(i/COLS);
     var dirs=[[0,1],[1,0],[-1,0],[0,-1]], bestDir=dirs[0], bestScore=-1e9;
@@ -3841,7 +4186,7 @@ function startNextMachine(){
       if(score>bestScore){ bestScore=score; bestDir=d; }
     });
     var onWater=tool==="dredger"&&isWaterTile(i);
-    var standDist=tool==="grader"||onWater?0:(tool==="dumptruck"||tool==="fill")?1.2:1.75;
+    var standDist=tool==="grader"||onWater?0:jobBrush*TILE*0.62+1.1;
     var stand={x:tp.x+bestDir[0]*standDist,z:tp.z+bestDir[1]*standDist};
     var start;
     if(tool==="grader") start={x:tp.x-14,z:tp.z};
@@ -3857,13 +4202,13 @@ function startNextMachine(){
     machineJob={tool:tool,tile:i,chk:chk,affected:affected,fromLevels:fromLevels,toLevels:toLevels,
       model:model,parts:model.userData.parts,phase:"arrive",t:0,
       arriveDur:reducedMotion?0.35:clamp(Math.hypot(stand.x-start.x,stand.z-start.z)/8.5,0.85,1.7),
-      workDur:reducedMotion?0.5:(powerful?1.8:1.55),leaveDur:reducedMotion?0.3:1.0,
+      workDur:reducedMotion?0.5:(powerful?2.0:1.75)+jobBrush*0.22,leaveDur:reducedMotion?0.3:1.0,brush:jobBrush,
       start:start,stand:stand,target:tp,dir:bestDir,yaw:yaw,onWater:onWater,
       dustT:0,sfxT:0,flagsApplied:false};
     refreshUI(); pulseStat("statBudget"); save(false);
     sfx.engine();
     if(tool==="dumptruck"||tool==="fill") setTimeout(function(){sfx.reverse();},350);
-    toast(t.name+" en route : chantier à "+fmt(t.cost)+" €.",1900);
+    toast(t.name+" en route : grande zone travaillée d'un coup, chantier à "+fmt(t.cost)+" €.",1900);
     var gt=ghostTile; clearGhost(); if(gt>=0) showGhost(gt);
     return;
   }
@@ -3871,21 +4216,21 @@ function startNextMachine(){
 function applyMachineFlags(job){
   if(job.flagsApplied) return;
   job.flagsApplied=true;
-  var chk=job.chk, i=job.tile;
-  if(chk.makeLake){
-    var targets=chk.expand||[i];
-    targets.forEach(function(j){
-      state.lakes[j]=true; delete state.sand[j]; state.cleared[j]=true;
-      refreshTerrainPatch(j,true);
-    });
-  }
-  if(chk.makeSand){
-    delete state.lakes[i];
-    if(chk.wasRiver) state.filled[i]=true;
-    state.sand[i]=true; state.cleared[i]=false;
-    refreshTerrainPatch(i,true);
-  }
-  if(chk.clearSand){ delete state.sand[i]; }
+  var chk=job.chk;
+  (chk.clearSandTiles||[]).forEach(function(j){ delete state.sand[j]; });
+  (chk.lakeTiles||[]).forEach(function(j){
+    state.lakes[j]=true; delete state.sand[j]; delete state.filled[j]; state.cleared[j]=true;
+  });
+  (chk.fillTiles||[]).forEach(function(j){
+    delete state.lakes[j];
+    if(chk.riverTiles&&chk.riverTiles.indexOf(j)>=0) state.filled[j]=true;
+    state.cleared[j]=false;
+  });
+  (chk.sandTiles||[]).forEach(function(j){
+    if(!state.lakes[j]) state.sand[j]=true;
+  });
+  /* l'eau et le sable réapparaissent en une seule forme lisse */
+  refreshMergedSurfaces(true);
 }
 function finishMachineJob(job){
   job.affected.forEach(function(j){ state.heights[j]=job.toLevels[j]; });
@@ -3895,15 +4240,21 @@ function finishMachineJob(job){
   job.affected.forEach(function(j){
     if(state.grid[j]&&state.grid[j]!=="road") setTileObject(j,false);
     buildTerrainDecor(j); updateTileY(j);
-    adjacentTiles(j).forEach(function(k){ if(!seen[k]){ seen[k]=true; updateTileY(k); } });
+    adjacentTiles(j).forEach(function(k){
+      if(seen[k]) return; seen[k]=true;
+      updateTileY(k); buildTerrainDecor(k);
+      /* un pont voisin se réoriente entre ses berges après le chantier */
+      if(state.grid[k]==="road") setTileObject(k,false);
+    });
   });
+  refreshMergedSurfaces(false);
   scene.remove(job.model);
   machineJob=null;
   burst(job.tile,TOOL_BY_ID[job.tool].color,powerful?22:13);
   sfx.place(); vibrate([35,50,35]);
   refreshUI(); save(true); syncAgents(); checkMissions();
   toast(job.chk.result,3400);
-  if(job.chk.makeLake||job.chk.makeSand||job.toLevels[job.tile]>=2)
+  if((job.chk.lakeTiles&&job.chk.lakeTiles.length)||(job.chk.fillTiles&&job.chk.fillTiles.length)||job.toLevels[job.tile]>=2)
     addJournal(job.chk.result);
   var gt=ghostTile; clearGhost(); if(gt>=0) showGhost(gt);
   startNextMachine();
@@ -3969,9 +4320,12 @@ function updateMachines(dt,time){
       job.dustT=0.14;
       var dc=job.tool==="dredger"?"#7fb2d9":job.tool==="fill"?"#e3cf9f":job.tool==="grader"?"#c9bd9a":"#a8845c";
       dustPuff(job.target.x,sy+0.35,job.target.z,dc,powerful?7:4,1.5,job.tool==="dredger"?1.5:0.95);
-      if(job.chk.expand) job.chk.expand.forEach(function(j){
-        var ep=tilePos(j); dustPuff(ep.x,0.3,ep.z,"#7fb2d9",3,1.2,1.3);
-      });
+      /* la poussière couvre toute la zone : on voit le grand coup */
+      for(var dz2=0;dz2<Math.min(6,job.affected.length);dz2++){
+        var aj=job.affected[Math.floor(Math.random()*job.affected.length)];
+        var ep=tilePos(aj);
+        dustPuff(ep.x,0.35,ep.z,dc,3,1.3,job.tool==="dredger"?1.35:0.9);
+      }
     }
     job.sfxT-=dt;
     if(job.sfxT<=0){
@@ -3989,7 +4343,7 @@ function updateMachines(dt,time){
       if(parts.heap) parts.heap.scale.setScalar(Math.max(0.25,1-wp*0.75));
     }
     if(job.tool==="grader"){
-      job.model.position.x=job.target.x+Math.sin(wp*Math.PI*3)*0.8;
+      job.model.position.x=job.target.x+Math.sin(wp*Math.PI*3)*(job.brush||1.6)*1.15;
       job.model.position.y=groundYAt(job.model.position.x,job.target.z,false)+Math.abs(Math.sin(time*16))*0.02;
       if(parts.blade) parts.blade.rotation.y=0.5+Math.sin(wp*Math.PI*3)*0.35;
     }else{
@@ -5137,7 +5491,7 @@ document.getElementById("btnRestartYes").addEventListener("click",function(){
   refreshUI(); save(true); syncAgents(); clearGhost();
   addJournal("Nouveau départ : un grand terrain dégagé, une rivière, des collines… à toi de bâtir.");
   sfx.demolish(); vibrate([50,60,50]);
-  toast("Terrain dégagé, maire ! Pose tes routes et tes maisons où tu veux. Une route sur la rivière devient un pont.");
+  toast("Terrain dégagé, maire ! Pose tes routes et tes maisons où tu veux. Un pont se pose seulement sur l'eau, entre deux berges.");
 });
 
 /* photo 3D téléchargeable */
@@ -5207,7 +5561,7 @@ var TUTO_STEPS=[
    base:function(){ return tutoFlags.camera; },
    check:function(b){ return tutoFlags.camera>b; }},
   {title:"Pose ta première route", target:'.tool[data-tool="road"]', pos:"top", tool:"road",
-   text:"Les routes relient tout : les voitures y roulent et les habitants s'y promènent. Une route posée sur la rivière devient un pont ! L'outil Route est déjà sélectionné en bas. Glisse ton doigt sur le sol pour tracer ta rue.",
+   text:"Les routes relient tout : les voitures y roulent et les habitants s'y promènent. Un pont ne se pose que sur l'eau déjà là, entre deux berges : trace ta route jusqu'au bord, puis traverse l'eau case par case, le pont s'oriente tout seul. Sur la terre, ça reste une route. L'outil Route est déjà sélectionné en bas.",
    action:"À toi : pose quelques bouts de route sur le terrain.",
    base:function(){ return tutoCounts().road; },
    check:function(b){ return tutoCounts().road>b; }},
@@ -5230,8 +5584,8 @@ var TUTO_STEPS=[
    text:"Regarde le compteur d'habitants en haut : dès qu'une maison est posée, une famille s'y installe et se promène dans tes rues. Les enfants vont à l'école, les grands au travail et aux courses. Garde-les heureux : parc, école, arbres, travail, eau et électricité.",
    action:"Regarde tes habitants se promener, puis touche Suivant."},
   {title:"Les machines modifient le terrain", target:'.tool[data-tool="excavator"]', pos:"top", tool:"excavator",
-   text:"Dans l'onglet Machines, tu paies de vraies machines de chantier : la pelleteuse creuse, le camion apporte de la terre pour faire une colline, la niveleuse aplanit, la drague crée ou agrandit un lac, et le remblai comble l'eau pour créer une plage. La machine vient travailler devant tes yeux !",
-   action:"À toi si tu veux : touche une case libre pour lancer un chantier. Sinon, Suivant.",
+   text:"Dans l'onglet Machines, tu paies de vraies machines de chantier qui travaillent une grande zone en un seul coup : règle la taille Petit, Grand ou Énorme, même prix, et l'aperçu te montre la zone. La pelleteuse creuse, le camion fait une colline, la niveleuse aplanit, la drague crée un beau lac lisse d'un coup (et fusionne les lacs proches), le remblai comble l'eau en grande plage. La machine vient travailler devant tes yeux !",
+   action:"À toi si tu veux : choisis la taille de zone, puis touche le terrain pour lancer un chantier. Sinon, Suivant.",
    base:function(){ return tutoFlags.machine; },
    check:function(b){ return tutoFlags.machine>b; }},
   {title:"Détruire et défricher", target:'.tool[data-tool="bulldozer"]', pos:"top", tool:"bulldozer",
