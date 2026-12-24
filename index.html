@@ -217,6 +217,38 @@
   .tool-cat[data-cat="noel"]{color:#c2507a}
   .tool-cat[data-cat="noel"].on{background:linear-gradient(135deg,#ffe0ec,#d9f6df);color:#8a3a5c}
   .tool.xmas-toggle{background:linear-gradient(150deg,#ffe0ec,#d9f6df) !important;border-color:rgba(194,80,122,.45)}
+  .tool.adopt-toggle{background:linear-gradient(150deg,#ffe0ec,#fff0c9) !important;border-color:rgba(194,80,122,.5)}
+  .tool.adopt-toggle .price{color:#8a3a5c;font-weight:900}
+  .act.animals{background:linear-gradient(135deg,#ff9ec4,#ffb26b);border-color:transparent;color:#fff}
+  .animal-summary{display:flex;flex-wrap:wrap;gap:6px}
+  .animal-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:#fff;padding:5px 11px 5px 6px;font-weight:900;font-size:12.5px}
+  body.night .animal-chip{background:rgba(255,255,255,.08)}
+  .animal-chip svg{width:24px;height:24px}
+  .modal.wide{max-width:760px}
+  .animal-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .animal-head h2{flex:1;min-width:180px}
+  .animal-wallet{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;background:#fff0c9;border:1px solid rgba(154,100,16,.35);border-radius:99px;padding:6px 14px;color:#7a5a18}
+  .animal-banner{background:rgba(255,158,196,.18);border:1px solid rgba(194,80,122,.4);border-radius:16px;padding:11px 14px;font-weight:900;font-size:14px;line-height:1.4;margin-bottom:14px}
+  .animal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:11px}
+  .animal-card{border:1px solid var(--line);border-radius:22px;padding:12px 12px 11px;text-align:center;box-shadow:0 5px 16px rgba(122,90,150,.13)}
+  .animal-card .a-ico{width:76px;height:76px;margin:0 auto;display:grid;place-items:center}
+  .animal-card .a-ico svg{width:76px;height:76px;overflow:visible}
+  .animal-card h3{margin:2px 0 1px;font-family:"Baloo 2",sans-serif;font-size:20px;line-height:1.05}
+  .animal-card p{margin:0 0 9px;font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.35;min-height:34px}
+  .animal-card .a-price{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;color:#7a5a18;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:8px}
+  .animal-card .a-price svg{width:18px;height:18px}
+  .animal-card .act{width:100%;min-height:46px;border-radius:15px}
+  .animal-card.cant{opacity:.62}
+  .animal-card.cant .a-price{color:#c23a2a}
+  .animal-owned{margin-top:16px}
+  .animal-owned h3{margin:0 0 8px;font-family:"Baloo 2",sans-serif;font-size:20px}
+  @media (max-width:560px){
+    .animal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .animal-card{padding:9px 7px}
+    .animal-card .a-ico,.animal-card .a-ico svg{width:60px;height:60px}
+    .animal-card h3{font-size:17px}
+    .animal-card p{font-size:11.5px;min-height:42px}
+  }
   .tool.xmas-toggle .price{color:#8a3a5c;font-weight:900}
   .act.xmas{background:linear-gradient(135deg,#ff9ec4,#5ec98a);border-color:transparent;color:#fff}
   .tool.machine .price{color:#9a6410;font-weight:900}
@@ -546,6 +578,10 @@
       <svg viewBox="0 0 24 24"><path d="M12 2.5 15 8l6 .8-4.4 4.1 1.1 6L12 16l-5.7 2.9 1.1-6L3 8.8 9 8Z" fill="#ffd166" stroke="#574b6e" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span id="christmasDrawerLbl">Lancer l'événement de Noël</span>
     </button>
+    <button class="act animals" id="btnAnimalsDrawer" type="button" style="grid-column:span 2">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.5" rx="5.2" ry="4.3" fill="#fff" stroke="#574b6e" stroke-width="1.7"/><circle cx="5.6" cy="10.5" r="2.3" fill="#fff" stroke="#574b6e" stroke-width="1.6"/><circle cx="9.4" cy="7.4" r="2.5" fill="#fff" stroke="#574b6e" stroke-width="1.6"/><circle cx="14.6" cy="7.4" r="2.5" fill="#fff" stroke="#574b6e" stroke-width="1.6"/><circle cx="18.4" cy="10.5" r="2.3" fill="#fff" stroke="#574b6e" stroke-width="1.6"/></svg>
+      <span>Animalerie : adopter un animal</span>
+    </button>
     <button class="act" id="btnTutorial" type="button" style="grid-column:span 2">
       <svg viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l7.5-3.9V17" fill="none" stroke="#574b6e" stroke-width="2" stroke-linejoin="round"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5" fill="none" stroke="#574b6e" stroke-width="2" stroke-linecap="round"/></svg>
       <span>Revoir le tutoriel guidé</span>
@@ -555,6 +591,10 @@
       <span>Recommencer une nouvelle ville</span>
     </button>
   </div>
+
+  <h3>Animaux de la ville</h3>
+  <p class="hint" id="animalHint">Pose une animalerie (onglet Ville), puis touche-la pour adopter chiens, chats, lapins, canards, chevaux…</p>
+  <div class="animal-summary" id="animalSummary"></div>
 
   <h3>Simulation en direct</h3>
   <p class="hint">Météo, risques et ambiance : tout bouge, même quand tu ne construis pas.</p>
@@ -605,6 +645,26 @@
   </div>
 </div>
 
+<div class="modal-bg" id="modalAnimals" role="dialog" aria-modal="true" aria-labelledby="animalsTitle">
+  <div class="modal wide">
+    <div class="animal-head">
+      <h2 id="animalsTitle">Animalerie</h2>
+      <span class="animal-wallet" id="animalWallet">3 000 €</span>
+      <button class="act" id="btnAnimalsClose" type="button" aria-label="Fermer l'animalerie">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="#574b6e" stroke-width="2.8" stroke-linecap="round"/></svg>
+        <span>Fermer</span>
+      </button>
+    </div>
+    <p id="animalsIntro">Choisis un animal : un habitant l'adopte, il reçoit un nom rigolo, puis il vit pour de vrai dans ta ville. Bonheur en plus à chaque adoption !</p>
+    <div class="animal-banner" id="animalBanner" hidden></div>
+    <div class="animal-grid" id="animalGrid"></div>
+    <div class="animal-owned">
+      <h3 id="animalOwnedTitle">Tes animaux adoptés</h3>
+      <div class="animal-summary" id="animalOwned"></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="modalPhoto" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
   <div class="modal">
     <h2 id="photoTitle">Photo de ta ville</h2>
@@ -647,6 +707,7 @@ var TOOLS=[
   {id:"house",    name:"Maison",      cost:100, color:"#ff8a75", desc:"+4 habitants"},
   {id:"building", name:"Immeuble",    cost:300, color:"#6fc3ff", desc:"+18 habitants"},
   {id:"shop",     name:"Magasin",     cost:200, color:"#ffb26b", desc:"8 emplois"},
+  {id:"petShop",  name:"Animalerie",  cost:280, color:"#ff9ec4", desc:"Adopte des animaux, bonheur ++"},
   {id:"school",   name:"École",       cost:350, color:"#ffd166", desc:"Bonheur ++"},
   {id:"park",     name:"Parc",        cost:80,  color:"#5ec98a", desc:"Bonheur ++"},
   {id:"stadium",  name:"Stade",       cost:600, color:"#a78bfa", desc:"Bonheur +++"},
@@ -676,10 +737,22 @@ var BRUSH_SIZES=[
 ];
 function brushRadius(){ return BRUSH_SIZES[clamp(state.brush||0,0,BRUSH_SIZES.length-1)].r; }
 var CAPACITY={house:4,building:18};
-var JOBS={shop:8,school:10,stadium:14,wind:2,water:2,police:12,fire:12,hospital:16,xmasMarket:6};
-var POWER_USE={house:1,building:4,shop:2,school:3,stadium:6,water:1,police:3,fire:3,hospital:5,xmasTree:1,xmasMarket:2};
-var WATER_USE={house:1,building:4,shop:2,school:3,stadium:5,park:1,police:2,fire:4,hospital:5,xmasMarket:1};
-var UPKEEP={house:0.4,building:2,shop:2,school:6,park:1.5,stadium:9,wind:3,water:3,road:0.15,tree:0.05,police:7,fire:7,hospital:10,xmasTree:0.5,xmasMarket:3};
+var JOBS={shop:8,petShop:6,school:10,stadium:14,wind:2,water:2,police:12,fire:12,hospital:16,xmasMarket:6};
+var POWER_USE={house:1,building:4,shop:2,petShop:2,school:3,stadium:6,water:1,police:3,fire:3,hospital:5,xmasTree:1,xmasMarket:2};
+var WATER_USE={house:1,building:4,shop:2,petShop:2,school:3,stadium:5,park:1,police:2,fire:4,hospital:5,xmasMarket:1};
+var UPKEEP={house:0.4,building:2,shop:2,petShop:3,school:6,park:1.5,stadium:9,wind:3,water:3,road:0.15,tree:0.05,police:7,fire:7,hospital:10,xmasTree:0.5,xmasMarket:3};
+/* animaux à adopter à l'animalerie : de vrais modèles 3D qui vivent dans la ville */
+var ANIMAL_CATALOG=[
+  {id:"dog",   name:"Chien",    price:80,  color:"#ffb26b", happy:4, desc:"Promené en laisse par un habitant, queue qui remue tout le temps.", names:["Biscotte","Croquette","Pataud","Ketchup","Saucisse","Praline","Boule","Moustache"]},
+  {id:"cat",   name:"Chat",     price:70,  color:"#c3b2ff", happy:4, desc:"Se balade partout, s'assoit pour se lécher la patte et ronronne.", names:["Ronron","Chaussette","Sieste","Pacha","Biscuit","Nougat","Griffon","Miaou"]},
+  {id:"rabbit",name:"Lapin",    price:50,  color:"#ffd6e8", happy:3, desc:"Bondit dans les parcs et les jardins, grandes oreilles qui dansent.", names:["Carotte","Flocon","Pistache","Tartine","Nuage","Bondissant","Praline","Chouquette"]},
+  {id:"duck",  name:"Canard",   price:60,  color:"#ffe066", happy:3, desc:"Nage sur la rivière et le lac en laissant des petits ronds dans l'eau.", names:["Coincoin","Plouf","Bulle","Patauge","Marelle","Canardos","Trempette","Barbotin"]},
+  {id:"parrot",name:"Perroquet",price:90,  color:"#5ec98a", happy:4, desc:"Vole au-dessus des toits en battant des ailes, puis se pose sur un arbre.", names:["Cacahuète","Kiwi","Mango","Bavard","Arc-en-ciel","Perroquetos","Zazou","Pistache"]},
+  {id:"goat",  name:"Chèvre",   price:130, color:"#a8e0c0", happy:4, desc:"Grimpe partout, clochette au cou, adore les parcs et les collines.", names:["Biquette","Cabriole","Fromage","Tartiflette","Grimpeuse","Clochette","Biquetta","Chèvrefeuille"]},
+  {id:"horse", name:"Cheval",   price:250, color:"#ff9e7a", happy:6, desc:"Galoppe près des champs et des parcs, crinière au vent.", names:["Galop","Caramel","Éclair","Tonnerre","Poneyo","Nougatine","Fougère","Comète"]},
+  {id:"cow",   name:"Vache",    price:220, color:"#ffd9e6", happy:6, desc:"Broute tranquillement près des champs, cloche qui tinte doucement.", names:["Marguerite","Meuhmeuh","Vachette","Crème","Fraise","Bourrache","Pâquerette","Rosette"]}
+];
+var ANIMAL_BY_ID={}; ANIMAL_CATALOG.forEach(function(a){ANIMAL_BY_ID[a.id]=a;});
 var HOUSE_COLORS=["#fff1d6","#ffe0e6","#dff6e4","#fff6d9","#ffe8d1","#e6e0ff","#d9f2ff","#ffe9ec"];
 var ROOF_COLORS=["#ff8a75","#f78fb3","#a78bfa","#ffb26b","#5ec8c0","#7fb5e8","#ff9e9e"];
 var BUILDING_COLORS=["#ffe9d6","#d6ecff","#fff0c9","#d9f6df","#ffe0ea","#e6e0ff","#d9f6f2"];
@@ -696,14 +769,15 @@ var state={
   weather:"clair", weatherHours:5, temp:18,
   floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{}, tutorialDone:false,
   heights:new Array(N).fill(0), lakes:{}, filled:{}, sand:{}, brush:1,
-  christmas:false /* événement de Noël optionnel : neige, guirlandes, clochettes, bonus */
+  christmas:false, /* événement de Noël optionnel : neige, guirlandes, clochettes, bonus */
+  pets:[] /* animaux adoptés à l'animalerie : {id,species,name,seed} */
 };
 var selected="house", undoStack=[], journal=[];
 var tutoFlags={placed:{},demolished:0,machine:0,camera:0};
 /* Espacement obligatoire : un bâtiment réserve sa case + son jardin tout autour.
    Aucun autre bâtiment dans les 8 cases voisines (routes, arbres et parcs restent
    autorisés dans la marge : ce sont le chemin, la verdure et le jardin). */
-var SPACED_TOOLS={house:true,building:true,shop:true,school:true,stadium:true,
+var SPACED_TOOLS={house:true,building:true,shop:true,petShop:true,school:true,stadium:true,
   wind:true,water:true,police:true,fire:true,hospital:true,xmasTree:true,xmasMarket:true};
 function spacingBlock(i,type,grid){
   if(!SPACED_TOOLS[type]) return null;
@@ -769,6 +843,13 @@ function load(){
     if(typeof s.eventsLost==="number") state.eventsLost=s.eventsLost;
     state.tutorialDone=s.tutorialDone===true;
     state.christmas=s.christmas===true;
+    state.pets=[];
+    if(Array.isArray(s.pets)) s.pets.forEach(function(pet){
+      if(pet&&ANIMAL_BY_ID[pet.species]&&state.pets.length<40)
+        state.pets.push({id:typeof pet.id==="number"?pet.id:state.pets.length+1,
+          species:pet.species,name:String(pet.name||ANIMAL_BY_ID[pet.species].name).slice(0,22),
+          seed:typeof pet.seed==="number"?pet.seed:state.pets.length*17+5});
+    });
     if(typeof s.brush==="number") state.brush=clamp(Math.round(s.brush),0,2);
     state.heights=new Array(N).fill(0);
     if(Array.isArray(s.heights)) s.heights.forEach(function(v,idx){
@@ -842,6 +923,16 @@ var sfx={
     var notes=[[659,0],[659,.16],[659,.32],[659,.56],[659,.72],[659,.88],[659,1.12],[784,1.28],[523,1.44],[587,1.6],[659,1.76],[698,2.08],[698,2.24],[698,2.4],[698,2.56],[659,2.72],[659,2.88],[659,3.04],[659,3.2],[587,3.36],[587,3.52],[659,3.68],[587,3.92],[784,4.08]];
     notes.forEach(function(n){ beep(n[0],.34,"sine",.085,n[1]); beep(n[0]*2,.2,"sine",.028,n[1]); });
   },
+  pet:function(species){ /* petits cris doux, jamais agressifs */
+    if(species==="dog"){ beep(420,.09,"triangle",.09,0,300); beep(460,.1,"triangle",.09,.16,320); }
+    else if(species==="cat"){ beep(740,.28,"sine",.07,0,520); beep(880,.2,"sine",.045,.1,660); }
+    else if(species==="duck"){ beep(320,.13,"sawtooth",.045,0,210); beep(300,.13,"sawtooth",.04,.2,200); }
+    else if(species==="parrot"){ beep(1250,.09,"sine",.06,0,1650); beep(1450,.1,"sine",.06,.13,1100); beep(1600,.12,"sine",.05,.27,1900); }
+    else if(species==="horse"){ beep(520,.16,"triangle",.07,0,760); beep(700,.22,"triangle",.06,.15,430); }
+    else if(species==="cow"){ beep(210,.42,"sine",.09,0,165); }
+    else if(species==="goat"){ beep(620,.12,"triangle",.06,0,520); beep(660,.12,"triangle",.06,.15,540); }
+    else { beep(980,.1,"sine",.055,0,1320); beep(1180,.12,"sine",.05,.12,1560); }
+  },
   bells:function(){ /* petite pluie de clochettes, de temps en temps */
     var scale=[1047,1175,1319,1568,1760,2093];
     var base=Math.floor(Math.random()*3);
@@ -889,7 +980,7 @@ function addJournal(text){
 
 /* ================= simulation ================= */
 function counts(){
-  var c={house:0,building:0,shop:0,school:0,park:0,stadium:0,wind:0,water:0,road:0,tree:0,police:0,fire:0,hospital:0,xmasTree:0,xmasMarket:0,total:0};
+  var c={house:0,building:0,shop:0,petShop:0,school:0,park:0,stadium:0,wind:0,water:0,road:0,tree:0,police:0,fire:0,hospital:0,xmasTree:0,xmasMarket:0,total:0};
   state.grid.forEach(function(v){ if(v){c[v]++;c.total++;} });
   return c;
 }
@@ -913,6 +1004,7 @@ function computeSim(){
   happy+=clamp(c.park*38/popRef,0,14);
   happy+=clamp(c.school*42/popRef,0,12);
   happy+=clamp(c.shop*26/popRef,0,9);
+  happy+=clamp(c.petShop*30/popRef,0,8)+clamp((state.pets?state.pets.length:0)*0.85,0,11); /* les animaux rendent tout le monde heureux */
   happy+=clamp(c.stadium*30/popRef,0,11);
   happy+=clamp(c.tree*2.2,0,8);
   happy+=(powerCov-1)*26+(waterCov-1)*26;
@@ -945,6 +1037,8 @@ function computeSim(){
   /* attractivité : part des logements qui se remplissent */
   var attract=0.8+happy/100*0.22+(jobCov-0.5)*0.12+(powerCov-1)*0.3+(waterCov-1)*0.3;
   if(c.shop>0) attract+=0.05;
+  if(c.petShop>0) attract+=0.04;
+  if(state.pets&&state.pets.length>=3) attract+=0.03;
   if(c.school>0) attract+=0.04;
   if(c.park>0) attract+=0.04;
   attract=clamp(attract,0.05,1);
@@ -952,7 +1046,8 @@ function computeSim(){
   if(happy<32) targetPop=Math.min(targetPop,state.pop*0.55);
   /* argent par jour */
   var taxes=state.pop*2.1*(0.65+state.happy/100*0.55);
-  var commerce=c.shop*16*(0.4+clamp(state.pop/60,0,1)) + c.stadium*14*clamp(state.pop/70,0,1)
+  var commerce=c.shop*16*(0.4+clamp(state.pop/60,0,1)) + c.petShop*11*(0.4+clamp(state.pop/60,0,1))
+    + (state.pets?state.pets.length:0)*0.7 + c.stadium*14*clamp(state.pop/70,0,1)
     + c.xmasMarket*14*(0.4+clamp(state.pop/60,0,1));
   if(state.christmas) commerce+=c.xmasMarket*12+c.xmasTree*4+c.shop*4; /* les visiteurs dépensent au marché */
   var income=taxes+commerce;
@@ -1004,6 +1099,7 @@ function simStep(dtDays){
 var EVENT_POOL=[
   {test:function(s){return state.christmas&&s.c.xmasMarket>0&&state.pop>=10;}, run:function(){ var g=70+Math.round(state.pop*1.4); state.budget+=g; state.happy=clamp(state.happy+4,0,100); return "Soirée au marché de Noël : chocolat chaud, cadeaux et clochettes, +"+fmt(g)+" €."; }},
   {test:function(s){return state.christmas&&s.c.xmasTree>0&&state.pop>=10;}, run:function(){ state.happy=clamp(state.happy+5,0,100); return "Tout le monde chante autour du sapin géant, la ville est magique."; }},
+  {test:function(s){return s.c.petShop>0&&state.pets.length>=2&&state.pop>=10;}, run:function(){ state.happy=clamp(state.happy+5,0,100); var g=40+state.pets.length*8; state.budget+=g; return "Fête des animaux à l'animalerie : tout le monde caresse les bêtes, +"+fmt(g)+" € de croquettes vendues."; }},
   {test:function(s){return s.c.shop>0&&state.pop>=15;}, run:function(){ var g=60+Math.round(state.pop*1.2); state.budget+=g; return "Jour de marché : les magasins ont bien vendu, +"+fmt(g)+" €."; }},
   {test:function(s){return s.c.stadium>0&&state.pop>=25;}, run:function(){ var g=120+Math.round(state.pop*1.5); state.budget+=g; state.happy=clamp(state.happy+4,0,100); return "Grand match au stade : ambiance de folie, +"+fmt(g)+" € de billets."; }},
   {test:function(s){return s.c.park>0&&state.pop>=12;}, run:function(){ state.happy=clamp(state.happy+5,0,100); return "Pique-nique géant au parc : tout le monde sourit."; }},
@@ -1059,6 +1155,7 @@ function toolIcon(id){
     case "house": return '<svg viewBox="0 0 100 100"><rect x="26" y="50" width="48" height="36" rx="6" fill="#c9a184" '+ink+'/><path d="M16 52 L50 24 L84 52 Z" fill="#b9553a" '+ink+'/><rect x="43" y="64" width="14" height="22" rx="6" fill="#7a5a40" '+ink+'/><rect x="31" y="57" width="9" height="9" rx="2" fill="#b8ccd4"/><rect x="60" y="57" width="9" height="9" rx="2" fill="#b8ccd4"/></svg>';
     case "building": return '<svg viewBox="0 0 100 100"><rect x="29" y="12" width="42" height="76" rx="7" fill="#9db8c4" '+ink+'/><rect x="24" y="7" width="52" height="10" rx="4" fill="#6e7a82" '+ink+'/><g fill="#eaf7ff"><rect x="36" y="24" width="9" height="9" rx="2"/><rect x="55" y="24" width="9" height="9" rx="2"/><rect x="36" y="40" width="9" height="9" rx="2"/><rect x="55" y="40" width="9" height="9" rx="2"/><rect x="36" y="56" width="9" height="9" rx="2"/><rect x="55" y="56" width="9" height="9" rx="2"/></g><rect x="43" y="74" width="14" height="14" rx="3" fill="#333a40" '+ink+'/></svg>';
     case "shop": return '<svg viewBox="0 0 100 100"><rect x="19" y="44" width="62" height="43" rx="6" fill="#e8e0cc" '+ink+'/><rect x="27" y="22" width="46" height="17" rx="6" fill="#c97a35" '+ink+'/><path d="M19 44 h62 l-5 11 H24 Z" fill="#b9553a" '+ink+'/><rect x="27" y="62" width="21" height="18" rx="3" fill="#b8ccd4"/><rect x="56" y="62" width="14" height="25" rx="3" fill="#333a40" '+ink+'/></svg>';
+    case "petShop": return '<svg viewBox="0 0 100 100"><rect x="17" y="44" width="66" height="43" rx="7" fill="#ffe0ec" '+ink+'/><path d="M12 46 L50 22 L88 46Z" fill="#ff8fb3" '+ink+'/><rect x="29" y="13" width="42" height="15" rx="7" fill="#3ec6c9" '+ink+'/><ellipse cx="50" cy="68" rx="11" ry="9" fill="#ff9ec4" '+ink+'/><circle cx="36" cy="57" r="5.5" fill="#ff9ec4" '+ink+'/><circle cx="45" cy="50" r="6" fill="#ff9ec4" '+ink+'/><circle cx="56" cy="50" r="6" fill="#ff9ec4" '+ink+'/><circle cx="65" cy="57" r="5.5" fill="#ff9ec4" '+ink+'/></svg>';
     case "school": return '<svg viewBox="0 0 100 100"><line x1="50" y1="10" x2="50" y2="34" stroke="#574b6e" stroke-width="3" stroke-linecap="round"/><path d="M50 10 L71 15 L50 21 Z" fill="#b9553a" '+ink+'/><rect x="15" y="49" width="70" height="38" rx="6" fill="#e0d0a8" '+ink+'/><path d="M9 51 L50 33 L91 51 Z" fill="#b9553a" '+ink+'/><circle cx="50" cy="59" r="7.5" fill="#fff" '+ink+'/><rect x="42" y="68" width="16" height="19" rx="3" fill="#7a5a40" '+ink+'/></svg>';
     case "park": return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="41" ry="32" fill="#9be382"/><ellipse cx="50" cy="67" rx="16" ry="8" fill="#5d94b5" '+ink+'/><rect x="23" y="45" width="6" height="15" fill="#7a5a40"/><circle cx="26" cy="37" r="14" fill="#52703e" '+ink+'/><rect x="71" y="42" width="6" height="14" fill="#7a5a40"/><circle cx="74" cy="34" r="12" fill="#5c8a4a" '+ink+'/></svg>';
     case "stadium": return '<svg viewBox="0 0 100 100"><path d="M9 45 Q50 24 91 45 L87 83 Q50 95 13 83 Z" fill="#8a8a94" '+ink+'/><ellipse cx="50" cy="45" rx="41" ry="16" fill="#6d4fc2" '+ink+'/><ellipse cx="50" cy="45" rx="30" ry="11" fill="#5c8a4a" '+ink+'/><ellipse cx="50" cy="45" rx="9" ry="3.4" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
@@ -1110,9 +1207,16 @@ function updateChristmasButtons(){
   var db=document.getElementById("btnChristmasDrawer");
   if(db) db.setAttribute("aria-pressed",on?"true":"false");
 }
+var adoptBtn=document.createElement("button");
+adoptBtn.type="button"; adoptBtn.className="tool adopt-toggle";
+adoptBtn.setAttribute("data-tool","adoptAnimals");
+adoptBtn.setAttribute("aria-label","Adopter un animal à l'animalerie : chien, chat, lapin, canard, perroquet, chèvre, cheval ou vache");
+adoptBtn.innerHTML='<span class="t-ico">'+pastelIcon(toolIcon("petShop"))+'</span><span>Adopter</span><span class="price">Animaux</span>';
+adoptBtn.addEventListener("click",function(){ openAnimalMenu(); });
+toolsEl.insertBefore(adoptBtn,toolsEl.querySelector('[data-tool="bulldozer"]'));
 var TOOL_CATS=[
   {id:"habiter",name:"Habiter",tools:["house","building","shop"]},
-  {id:"ville",name:"Ville",tools:["school","park","stadium"]},
+  {id:"ville",name:"Ville",tools:["school","park","stadium","petShop","adoptAnimals"]},
   {id:"noel",name:"Noël",tools:["xmasTree","xmasMarket","christmasToggle"]},
   {id:"services",name:"Services",tools:["police","fire","hospital","wind","water"]},
   {id:"dehors",name:"Dehors",tools:["road","tree","bulldozer"]},
@@ -1131,7 +1235,9 @@ function setCat(id){
   });
   document.querySelectorAll(".tool").forEach(function(el){
     var tid=el.getAttribute("data-tool");
-    el.style.display=(tid==="bulldozer"||tid==="christmasToggle"?(tid==="bulldozer"||id==="noel"):toolCat(tid)===id)?"flex":"none";
+    el.style.display=(tid==="bulldozer"||tid==="christmasToggle"||tid==="adoptAnimals"
+      ?(tid==="bulldozer"||(tid==="christmasToggle"&&id==="noel")||(tid==="adoptAnimals"&&id==="ville"))
+      :toolCat(tid)===id)?"flex":"none";
   });
 }
 var toolCatsEl=document.getElementById("toolCats");
@@ -1156,7 +1262,7 @@ function selectTool(id,feedback){
   document.getElementById("selInfo").textContent=
     id==="bulldozer"?"Détruire — touche un arbre ou un bâtiment pour le supprimer (rembourse 50 %)":
     MACHINE_TOOLS[id]?t.name+" · "+fmt(t.cost)+" € par chantier · "+t.desc+" · zone "+BRUSH_SIZES[state.brush].name.toLowerCase()+", même prix":
-    t.name+" · "+fmt(t.cost)+" € · "+t.desc+(SPACED_TOOLS[id]?" · jardin autour, jamais collé à un autre bâtiment":"");
+    t.name+" · "+fmt(t.cost)+" € · "+t.desc+(id==="petShop"?" · ensuite touche-la pour adopter des animaux":"")+(SPACED_TOOLS[id]?" · jardin autour, jamais collé à un autre bâtiment":"");
   document.getElementById("brushCtl").classList.toggle("show",!!MACHINE_TOOLS[id]);
   if(window.__cityGhost) window.__cityGhost();
   if(feedback){ sfx.select(); vibrate(12); }
@@ -1258,6 +1364,7 @@ function refreshUI(){
     if(t) el.classList.toggle("cant",t.cost>state.budget);
   });
   refreshSimRows();
+  renderAnimalSummary();
   var alert="";
   if(activeEvent) alert="";
   else if(sim.floodRisk>=72) alert="Risque d'inondation élevé : la rivière monte !";
@@ -1290,6 +1397,7 @@ var MISSIONS=[
   {id:"m10",title:"Maire réactif",desc:"Gère bien 3 événements",reward:800,test:function(s){return state.eventsWon>=3;}},
   {id:"m11",title:"Paysagiste",desc:"Avec les Machines : crée un lac ou une colline",reward:400,test:function(s){return s.lakeCount>=1||s.maxLevel>=2;}},
   {id:"m12",title:"Noël en ville",desc:"1 sapin géant + 1 marché de Noël (onglet Noël)",reward:500,test:function(s){return s.c.xmasTree>=1&&s.c.xmasMarket>=1;}},
+  {id:"m13",title:"Amis des animaux",desc:"1 animalerie + 3 animaux adoptés",reward:550,test:function(s){return s.c.petShop>=1&&state.pets.length>=3;}},
   {id:"m6",title:"Grande métropole",desc:"Atteins 160 habitants",reward:1500,test:function(s){return state.pop>=160;}}
 ];
 function renderMissions(){
@@ -2354,6 +2462,341 @@ function buildTreeTile(i){
   }
   return g;
 }
+/* ===== animaux 3D en pâte à modeler pastel : de vrais modèles animés =====
+   Chaque animal est construit face vers +z, pieds au sol (y=0).
+   Les pattes, la tête, la queue, les oreilles et les ailes sont des pivots
+   animés dans la boucle ; le reste est fusionné pour rester fluide. */
+function animalEll(parent,r,x,y,z,color,sx,sy,sz){
+  var m=ball(parent,r,x,y,z,color,sy==null?1:sy);
+  m.scale.x=sx==null?1:sx; m.scale.z=sz==null?1:sz;
+  return m;
+}
+function animalLeg(parent,x,y,z,len,r,color,pawColor){
+  var pivot=new THREE.Group(); pivot.position.set(x,y,z); parent.add(pivot);
+  addMesh(pivot,new THREE.CapsuleGeometry(r,len*0.62,4,10),mat(color,0.92),0,-len/2,0,true);
+  var paw=animalEll(pivot,r*1.25,0,-len+0.02,0.045,pawColor||color,1,0.62,1.45);
+  paw.castShadow=false;
+  pivot.userData.noMerge=true;
+  return pivot;
+}
+function animalEyes(parent,y,z,spread,r){
+  if(isPhone&&r<0.03) return;
+  [-1,1].forEach(function(side){
+    var e=ball(parent,r||0.032,side*spread,y,z,"#4a3f5c");
+    e.castShadow=false;
+    var shine=ball(parent,(r||0.032)*0.38,side*spread+0.012,y+0.014,z+0.024,"#ffffff");
+    shine.castShadow=false;
+  });
+}
+function animalCheeks(parent,y,z,spread,r){
+  if(isPhone) return;
+  [-1,1].forEach(function(side){
+    var c=animalEll(parent,r||0.05,side*spread,y,z,"#ffb3cd",1,0.72,0.45);
+    c.castShadow=false;
+  });
+}
+function makeAnimalModel(species,seed){
+  var root=new THREE.Group();
+  var body=new THREE.Group(); root.add(body);
+  var parts={legs:[],head:null,tail:null,ears:[],wings:[],body:body};
+  function headAt(x,y,z){
+    var h=new THREE.Group(); h.position.set(x,y,z); body.add(h);
+    h.userData.noMerge=true; parts.head=h; return h;
+  }
+  function tailAt(x,y,z){
+    var t=new THREE.Group(); t.position.set(x,y,z); body.add(t);
+    t.userData.noMerge=true; parts.tail=t; return t;
+  }
+  if(species==="dog"){
+    var coat=pick(["#f2c48d","#fff1d6","#c99a72","#8a7fb8","#ffb3cd"],seed);
+    var patch=pick(["#c97a35","#8a5638","#ff8a75","#6a5d8f"],seed+3);
+    animalEll(body,0.27,0,0.43,-0.02,coat,0.92,0.88,1.42);
+    animalEll(body,0.17,0.16,0.5,-0.16,patch,0.55,0.8,1.05);
+    animalEll(body,0.2,0,0.38,0.3,"#fff6e8",0.9,0.85,0.9);
+    var hd=headAt(0,0.62,0.4);
+    ball(hd,0.21,0,0.02,0,coat);
+    animalEll(hd,0.13,0,-0.06,0.18,"#fff6e8",1.05,0.78,1.25);
+    animalEll(hd,0.055,0,-0.015,0.33,"#4a3f5c",1.15,0.8,0.8);
+    animalEll(hd,0.045,0,-0.13,0.27,"#ff9ec4",0.85,0.4,1.25); /* langue contente */
+    animalEyes(hd,0.09,0.175,0.085,0.034);
+    animalCheeks(hd,-0.03,0.16,0.16,0.05);
+    [-1,1].forEach(function(side){
+      var ear=new THREE.Group(); ear.position.set(side*0.16,0.16,-0.02); hd.add(ear);
+      ear.userData.noMerge=true;
+      animalEll(ear,0.11,side*0.045,-0.13,0,patch,0.72,1.55,0.95);
+      parts.ears.push(ear);
+    });
+    var collar=addMesh(body,new THREE.TorusGeometry(0.19,0.04,8,20),mat("#ff5d7a",0.8),0,0.56,0.34,false);
+    collar.rotation.x=1.15;
+    ball(body,0.045,0,0.4,0.47,"#ffd166");
+    var tl=tailAt(0,0.55,-0.38);
+    var tailMesh=addMesh(tl,new THREE.CapsuleGeometry(0.055,0.26,4,10),mat(coat,0.92),0,0.14,-0.1,true);
+    tailMesh.rotation.x=-0.85;
+    ball(tl,0.075,0,0.3,-0.24,"#fff6e8");
+    [[-0.15,0.24],[0.15,0.24],[-0.15,-0.28],[0.15,-0.28]].forEach(function(p){
+      parts.legs.push(animalLeg(body,p[0],0.34,p[1],0.32,0.062,coat,"#fff6e8"));
+    });
+  }else if(species==="cat"){
+    var coat2=pick(["#ffb26b","#c3b2ff","#fff1d6","#8a7fb8","#ffd6e8"],seed);
+    var stripe=pick(["#c97a35","#6a5d8f","#ff8fb3"],seed+4);
+    animalEll(body,0.22,0,0.36,-0.02,coat2,0.9,0.88,1.45);
+    [-0.16,-0.02,0.12].forEach(function(z){
+      var ring=addMesh(body,new THREE.TorusGeometry(0.2,0.028,7,18),mat(stripe,0.9),0,0.37,z,false);
+      ring.scale.y=0.92;
+    });
+    var hd2=headAt(0,0.52,0.34);
+    ball(hd2,0.185,0,0.02,0,coat2);
+    animalEll(hd2,0.1,0,-0.07,0.14,"#fff6e8",1.1,0.75,0.95);
+    animalEll(hd2,0.035,0,-0.025,0.23,"#ff8fb3",1.2,0.75,0.7);
+    animalEyes(hd2,0.07,0.155,0.075,0.032);
+    animalCheeks(hd2,-0.04,0.13,0.14,0.045);
+    [-1,1].forEach(function(side){
+      var ear2=new THREE.Group(); ear2.position.set(side*0.11,0.16,-0.01); hd2.add(ear2);
+      ear2.userData.noMerge=true;
+      var cone=addMesh(ear2,new THREE.ConeGeometry(0.085,0.2,10),mat(coat2,0.92),0,0.08,0,true);
+      cone.rotation.z=-side*0.16;
+      animalEll(ear2,0.045,0,0.05,0.045,"#ffb3cd",0.8,1.25,0.45);
+      parts.ears.push(ear2);
+    });
+    var tl2=tailAt(0,0.44,-0.32);
+    var curve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0,0,0),new THREE.Vector3(0.05,0.18,-0.18),
+      new THREE.Vector3(-0.03,0.42,-0.24),new THREE.Vector3(0.08,0.58,-0.12)]);
+    addMesh(tl2,new THREE.TubeGeometry(curve,12,0.045,8),mat(coat2,0.92),0,0,0,true);
+    ball(tl2,0.065,0.08,0.58,-0.12,stripe);
+    [[-0.12,0.2],[0.12,0.2],[-0.12,-0.24],[0.12,-0.24]].forEach(function(p){
+      parts.legs.push(animalLeg(body,p[0],0.28,p[1],0.27,0.05,coat2,"#fff6e8"));
+    });
+  }else if(species==="rabbit"){
+    var coat3=pick(["#ffffff","#ffd6e8","#e6e0ff","#ffe9c9"],seed);
+    animalEll(body,0.24,0,0.3,-0.03,coat3,0.95,0.95,1.25);
+    animalEll(body,0.17,0,0.24,0.18,"#fff6e8",0.9,0.85,0.9);
+    var hd3=headAt(0,0.48,0.26);
+    ball(hd3,0.175,0,0.02,0,coat3);
+    animalEll(hd3,0.09,0,-0.06,0.13,"#fff6e8",1.1,0.8,0.9);
+    animalEll(hd3,0.032,0,-0.015,0.21,"#ff8fb3",1.2,0.8,0.7);
+    animalEyes(hd3,0.07,0.145,0.075,0.034);
+    animalCheeks(hd3,-0.04,0.12,0.135,0.05);
+    [-1,1].forEach(function(side){
+      var ear3=new THREE.Group(); ear3.position.set(side*0.085,0.16,-0.02); hd3.add(ear3);
+      ear3.userData.noMerge=true;
+      animalEll(ear3,0.075,0,0.24,0,coat3,0.78,2.5,0.55);
+      animalEll(ear3,0.045,0,0.24,0.035,"#ffb3cd",0.65,2.1,0.35);
+      parts.ears.push(ear3);
+    });
+    var tl3=tailAt(0,0.34,-0.3);
+    ball(tl3,0.11,0,0.02,-0.05,"#ffffff");
+    [[-0.12,0.16],[0.12,0.16]].forEach(function(p){
+      parts.legs.push(animalLeg(body,p[0],0.22,p[1],0.2,0.048,coat3,"#ffd6e8"));
+    });
+    [[-0.17,-0.18],[0.17,-0.18]].forEach(function(p){
+      var foot=animalEll(body,0.11,p[0],0.07,p[1]+0.08,coat3,0.72,0.5,1.7);
+      foot.castShadow=false;
+    });
+  }else if(species==="duck"){
+    var coat4=pick(["#fff6e8","#ffe9a8","#ffffff","#dff6e4"],seed);
+    animalEll(body,0.26,0,0.3,-0.02,coat4,0.95,0.85,1.35);
+    animalEll(body,0.19,0,0.24,0.2,"#ffffff",0.9,0.8,0.95);
+    var hd4=headAt(0,0.52,0.32);
+    ball(hd4,0.165,0,0.03,0,coat4);
+    var beak=animalEll(hd4,0.1,0,-0.02,0.2,"#ff9e57",1.15,0.42,1.35);
+    beak.castShadow=false;
+    animalEyes(hd4,0.09,0.135,0.075,0.032);
+    animalCheeks(hd4,-0.02,0.12,0.13,0.045);
+    ball(hd4,0.06,0,0.2,-0.03,"#ffd166",0.8); /* petite houppe */
+    var tl4=tailAt(0,0.42,-0.34);
+    var tailUp=animalEll(tl4,0.13,0,0.08,-0.08,coat4,0.9,0.45,1.35);
+    tailUp.rotation.x=-0.55;
+    [-1,1].forEach(function(side){
+      var wing=new THREE.Group(); wing.position.set(side*0.2,0.4,0.02); body.add(wing);
+      wing.userData.noMerge=true;
+      var wm=animalEll(wing,0.2,side*0.1,-0.03,-0.05,pick(["#ffd9a8","#bfe9ff","#ffb3cd"],seed+side),0.55,0.32,1.45);
+      wm.rotation.z=side*0.18;
+      parts.wings.push({pivot:wing,side:side});
+      parts.legs.push(animalLeg(body,side*0.1,0.18,0.05,0.16,0.04,"#ff9e57","#ff9e57"));
+    });
+  }else if(species==="parrot"){
+    var coat5=pick(["#5ec98a","#3ec6c9","#ff8fb3","#6fc3ff"],seed);
+    var belly=pick(["#ffe066","#ffd6e8","#fff1d6"],seed+5);
+    animalEll(body,0.21,0,0.36,0,coat5,0.9,1.15,1.05);
+    animalEll(body,0.15,0,0.3,0.13,belly,0.85,1.05,0.75);
+    var hd5=headAt(0,0.64,0.08);
+    ball(hd5,0.17,0,0.02,0,coat5);
+    animalEll(hd5,0.11,0,-0.01,0.12,"#fff6e8",1,0.9,0.8);
+    var beak5=addMesh(hd5,new THREE.ConeGeometry(0.075,0.2,10),mat("#ff9e57",0.8),0,-0.03,0.24,true);
+    beak5.rotation.x=2.25;
+    animalEyes(hd5,0.08,0.135,0.08,0.034);
+    animalCheeks(hd5,-0.03,0.12,0.135,0.05);
+    [-0.07,0,0.07].forEach(function(x,k){
+      var crest=animalEll(hd5,0.05,x,0.22,-0.03,pick(["#ffd166","#ff8fb3","#3ec6c9"],seed+k),0.7,1.7,0.7);
+      crest.rotation.z=x*2.2; crest.rotation.x=-0.35;
+    });
+    var tl5=tailAt(0,0.24,-0.16);
+    [-0.07,0,0.07].forEach(function(x,k){
+      var feather=animalEll(tl5,0.07,x,-0.22,-0.14,pick(["#3ec6c9","#5ec98a","#ffd166"],seed+k+2),0.65,2.6,0.5);
+      feather.rotation.x=0.5;
+    });
+    [-1,1].forEach(function(side){
+      var wing2=new THREE.Group(); wing2.position.set(side*0.16,0.48,0.02); body.add(wing2);
+      wing2.userData.noMerge=true;
+      var wm2=animalEll(wing2,0.24,side*0.3,0,-0.04,coat5,1.65,0.28,0.85);
+      wm2.rotation.z=side*-0.12;
+      animalEll(wing2,0.16,side*0.52,-0.02,-0.06,belly,1.5,0.22,0.7);
+      parts.wings.push({pivot:wing2,side:side});
+      parts.legs.push(animalLeg(body,side*0.08,0.16,0.05,0.15,0.035,"#ff9e57","#ff9e57"));
+    });
+  }else if(species==="goat"){
+    var coat6=pick(["#fff1d6","#e6e0ff","#ffd9c2","#ffffff"],seed);
+    animalEll(body,0.27,0,0.55,-0.02,coat6,0.92,0.92,1.4);
+    var hd6=headAt(0,0.82,0.4);
+    animalEll(hd6,0.17,0,0,0.04,coat6,0.88,1.05,1.15);
+    animalEll(hd6,0.1,0,-0.1,0.2,"#ffd6e8",0.95,0.8,1.1);
+    animalEll(hd6,0.04,0,-0.05,0.3,"#ff8fb3",1.2,0.75,0.7);
+    animalEyes(hd6,0.08,0.17,0.085,0.032);
+    animalCheeks(hd6,-0.03,0.15,0.145,0.045);
+    var beard=addMesh(hd6,new THREE.ConeGeometry(0.07,0.24,9),mat("#c9bda6",0.95),0,-0.26,0.14,true);
+    beard.rotation.x=Math.PI;
+    [-1,1].forEach(function(side){
+      var horn=addMesh(hd6,new THREE.TorusGeometry(0.13,0.035,7,14,Math.PI*0.95),mat("#c9bda6",0.9),side*0.1,0.2,-0.04,true);
+      horn.rotation.set(0.4,side*0.5,side*2.2);
+      var ear6=new THREE.Group(); ear6.position.set(side*0.15,0.08,0); hd6.add(ear6);
+      ear6.userData.noMerge=true;
+      animalEll(ear6,0.09,side*0.09,-0.05,0,coat6,1.35,0.55,0.8);
+      parts.ears.push(ear6);
+    });
+    var bell6=ball(body,0.065,0,0.52,0.42,"#ffd166");
+    bell6.castShadow=false;
+    var tl6=tailAt(0,0.68,-0.38);
+    var tail6=addMesh(tl6,new THREE.CapsuleGeometry(0.045,0.18,4,9),mat(coat6,0.92),0,0.1,-0.05,true);
+    tail6.rotation.x=-0.7;
+    [[-0.15,0.24],[0.15,0.24],[-0.15,-0.28],[0.15,-0.28]].forEach(function(p){
+      parts.legs.push(animalLeg(body,p[0],0.42,p[1],0.4,0.055,coat6,"#8a7460"));
+    });
+  }else if(species==="horse"){
+    var coat7=pick(["#c99a72","#f2c48d","#fff1d6","#a78bfa"],seed);
+    var mane=pick(["#7a4a36","#ff8fb3","#574b6e","#ffd166"],seed+6);
+    animalEll(body,0.34,0,0.88,-0.05,coat7,0.92,0.95,1.55);
+    var neck=addMesh(body,new THREE.CapsuleGeometry(0.19,0.52,6,12),mat(coat7,0.92),0,1.18,0.42,true);
+    neck.rotation.x=0.72;
+    for(var m=0;m<5;m++){
+      animalEll(body,0.11,0,1.02+m*0.17,0.3+m*0.1,mane,0.55,1.15,0.8);
+    }
+    roundedWall(body,0.52,0.14,0.62,0.07,0,1.2,-0.08,pick(["#ff8fb3","#3ec6c9","#ffd166"],seed+8));
+    var hd7=headAt(0,1.48,0.72);
+    animalEll(hd7,0.19,0,0,0.05,coat7,0.85,1.0,1.35);
+    animalEll(hd7,0.12,0,-0.1,0.3,"#ffd6e8",0.95,0.8,1.25);
+    [-1,1].forEach(function(side){
+      animalEll(hd7,0.032,side*0.055,-0.08,0.43,"#8a4a5c",1,0.8,0.6);
+      var ear7=new THREE.Group(); ear7.position.set(side*0.1,0.18,-0.05); hd7.add(ear7);
+      ear7.userData.noMerge=true;
+      var cone7=addMesh(ear7,new THREE.ConeGeometry(0.06,0.2,9),mat(coat7,0.92),0,0.08,0,true);
+      cone7.rotation.z=-side*0.18;
+      parts.ears.push(ear7);
+    });
+    animalEyes(hd7,0.08,0.2,0.105,0.036);
+    animalCheeks(hd7,-0.03,0.18,0.16,0.05);
+    animalEll(hd7,0.09,0,0.24,0.02,mane,1.1,0.9,1.1);
+    var tl7=tailAt(0,1.02,-0.52);
+    [-0.06,0.06].forEach(function(x){
+      var strand=animalEll(tl7,0.09,x,-0.34,-0.1,mane,0.75,2.7,0.75);
+      strand.rotation.x=0.28;
+    });
+    [[-0.19,0.34],[0.19,0.34],[-0.19,-0.42],[0.19,-0.42]].forEach(function(p){
+      parts.legs.push(animalLeg(body,p[0],0.72,p[1],0.7,0.07,coat7,"#574b6e"));
+    });
+  }else{ /* vache */
+    var coat8=pick(["#ffffff","#fff6e8","#ffd9e6"],seed);
+    var spot=pick(["#8a5638","#574b6e","#ff9ec4","#c97a35"],seed+7);
+    animalEll(body,0.36,0,0.82,-0.04,coat8,0.98,0.95,1.5);
+    [[0.26,0.92,-0.24],[-0.27,0.78,0.12],[0.25,0.68,0.28],[-0.24,0.98,-0.42]].forEach(function(p){
+      animalEll(body,0.17,p[0],p[1],p[2],spot,0.42,0.85,1.05);
+    });
+    animalEll(body,0.16,0,0.48,-0.3,"#ffb3cd",1.05,0.75,1.0); /* pis rose */
+    var hd8=headAt(0,1.02,0.52);
+    animalEll(hd8,0.22,0,0,0.02,coat8,0.95,1.0,1.1);
+    animalEll(hd8,0.16,0,-0.13,0.22,"#ffb3cd",1.15,0.82,1.0);
+    [-1,1].forEach(function(side){
+      animalEll(hd8,0.04,side*0.07,-0.11,0.36,"#c2507a",1,0.8,0.6);
+      var horn8=addMesh(hd8,new THREE.TorusGeometry(0.11,0.032,7,12,Math.PI*0.8),mat("#f2e8d2",0.9),side*0.17,0.18,-0.02,true);
+      horn8.rotation.set(0,0,side>0?-0.5:Math.PI+0.5);
+      var ear8=new THREE.Group(); ear8.position.set(side*0.2,0.05,0); hd8.add(ear8);
+      ear8.userData.noMerge=true;
+      animalEll(ear8,0.1,side*0.1,-0.03,0,"#ffb3cd",1.4,0.55,0.85);
+      parts.ears.push(ear8);
+    });
+    animalEyes(hd8,0.1,0.19,0.11,0.038);
+    animalCheeks(hd8,-0.02,0.17,0.18,0.055);
+    animalEll(hd8,0.1,0,0.24,0.02,spot,1.2,0.75,1.1);
+    var bell8=ball(body,0.075,0,0.66,0.58,"#ffd166");
+    bell8.castShadow=false;
+    var tl8=tailAt(0,0.98,-0.52);
+    var tail8=addMesh(tl8,new THREE.CapsuleGeometry(0.04,0.5,4,9),mat(coat8,0.92),0,-0.3,-0.06,true);
+    tail8.rotation.x=0.18;
+    ball(tl8,0.09,0,-0.62,-0.12,spot,1.25);
+    [[-0.2,0.32],[0.2,0.32],[-0.2,-0.4],[0.2,-0.4]].forEach(function(p){
+      parts.legs.push(animalLeg(body,p[0],0.66,p[1],0.64,0.075,coat8,"#8a7460"));
+    });
+  }
+  /* fusionne chaque pivot séparément (tête, pattes, queue, oreilles, ailes)
+     puis le corps : peu d'appels de dessin, animations intactes */
+  var pivots=parts.legs.concat(parts.ears);
+  if(parts.head) pivots.push(parts.head);
+  if(parts.tail) pivots.push(parts.tail);
+  parts.wings.forEach(function(w){ pivots.push(w.pivot); });
+  pivots.forEach(function(pivot){ mergeStatic(pivot); });
+  mergeStatic(root);
+  root.children.slice().forEach(function(child){
+    if(child.isMesh) body.add(child); /* le corps fusionné suit les rebonds du groupe body */
+  });
+  if(isPhone) root.traverse(function(o){ o.castShadow=false; }); /* téléphone fluide : pas d'ombres d'animaux */
+  return {obj:root,parts:parts};
+}
+function buildPetShop(i){
+  var g=new THREE.Group();
+  blobPatch(g,0.98,0.94,"#b8ecc8",0,0,i+501,0.03);
+  pathStones(g,0,1.0,0,0.55,i+503);
+  roundedWall(g,1.46,1.04,1.14,0.28,-0.08,0.58,-0.16,"#fff1f4");
+  addMesh(g,cylGeo(0.3,0.34,1.04,20),mat("#ffe0ec",0.88),0.62,0.58,0.24,true);
+  roofMesh(g,1.72,0.5,1.42,-0.08,1.1,-0.16,"#3ec6c9",0.44);
+  signBoard(g,"ANIMALERIE","#c2507a",-0.08,1.38,0.4,1.5,i);
+  awning(g,-0.28,0.94,0.5,1.2,"#ff8fb3");
+  archWindow(g,-0.52,0.18,0.44,0.58,0.66,0);
+  archDoor(g,0.22,0.05,0.44,0.42,0.74,"#8a4a6e");
+  archWindow(g,0.62,0.34,0.56,0.3,0.44,0.45);
+  /* empreinte de patte géante sur la façade */
+  animalEll(g,0.13,-0.82,1.02,0.44,"#ff9ec4",1,0.85,0.35);
+  [[-0.98,1.16],[-0.88,1.26],[-0.72,1.26],[-0.62,1.16]].forEach(function(p){
+    animalEll(g,0.055,p[0],p[1],0.44,"#ff9ec4",1,1.15,0.35);
+  });
+  /* enclos de jeux devant : niche, gamelle, balle, lapin et perroquet sur son perchoir */
+  fenceLine(g,-0.95,0.92,-0.34,0.92,"#f6e8ee");
+  fenceLine(g,0.42,0.92,0.95,0.92,"#f6e8ee");
+  fenceLine(g,-0.95,0.92,-0.95,0.42,"#f6e8ee");
+  fenceLine(g,0.95,0.92,0.95,0.42,"#f6e8ee");
+  roundedWall(g,0.44,0.4,0.42,0.14,0.68,0.24,0.62,"#ffb26b");
+  roofMesh(g,0.56,0.28,0.54,0.68,0.44,0.62,"#ff8a75",0.14);
+  archDoor(g,0.68,0.05,0.84,0.26,0.34,"#7a4a36");
+  var bowl=addMesh(g,cylGeo(0.16,0.11,0.1,16),mat("#3ec6c9",0.8),0.34,0.08,0.78,true);
+  ball(g,0.09,0.34,0.14,0.78,"#c99a72",0.55);
+  ball(g,0.11,-0.3,0.11,0.8,"#ffd166");
+  var miniDog=makeAnimalModel("dog",i+511);
+  miniDog.obj.position.set(0.48,0.03,0.68); miniDog.obj.rotation.y=-0.7; miniDog.obj.scale.setScalar(0.82);
+  g.add(miniDog.obj);
+  var miniRabbit=makeAnimalModel("rabbit",i+517);
+  miniRabbit.obj.position.set(-0.66,0.03,0.66); miniRabbit.obj.rotation.y=0.55; miniRabbit.obj.scale.setScalar(0.9);
+  g.add(miniRabbit.obj);
+  addMesh(g,cylGeo(0.03,0.04,0.78,9),mat("#8a6248",0.9),-0.8,0.42,0.08,false);
+  var perch=addMesh(g,cylGeo(0.028,0.028,0.52,8),mat("#8a6248",0.9),-0.8,0.82,0.08,false);
+  perch.rotation.z=Math.PI/2;
+  var miniParrot=makeAnimalModel("parrot",i+521);
+  miniParrot.obj.position.set(-0.8,0.84,0.08); miniParrot.obj.rotation.y=0.4; miniParrot.obj.scale.setScalar(0.78);
+  g.add(miniParrot.obj);
+  bush(g,-0.84,-0.62,0.9); bush(g,0.86,-0.6,0.85);
+  flowerDots(g,-0.62,0.86,0.24,5,i+523);
+  flowerDots(g,0.72,0.86,0.2,4,i+527);
+  makeLamp(g,0.88,0.86);
+  return g;
+}
 /* ===== Noël pastel : sapin géant, marché aux chalets, guirlandes ===== */
 var XMAS_BULB_COLORS=["#ff8fb3","#ffd166","#7fe0d4","#c3b2ff","#ff9e7a","#a8e063"];
 var XMAS_BULB_MATS=XMAS_BULB_COLORS.map(function(c){
@@ -2544,7 +2987,7 @@ function buildBulldozerGhost(){
   addMesh(g,cylGeo(0.05,0.07,0.4,9),mat("#333a40",0.7),-0.52,1.05,-0.28,false);
   return g;
 }
-var BUILDERS={house:buildHouse,building:buildBuilding,shop:buildShop,school:buildSchool,park:buildPark,
+var BUILDERS={house:buildHouse,building:buildBuilding,shop:buildShop,petShop:buildPetShop,school:buildSchool,park:buildPark,
   stadium:buildStadium,wind:buildWind,water:buildWater,police:buildPolice,fire:buildFire,hospital:buildHospital,road:buildRoad,tree:buildTreeTile,
   xmasTree:buildXmasTree,xmasMarket:buildXmasMarket};
 function buildObject(type,i){
@@ -3194,7 +3637,7 @@ function addGardenMargin(g,v,i){
   flowerDots(g,1.2,-0.84,0.3,5,i+323);
   /* allée de pierres qui traverse le jardin jusqu'au chemin */
   pathStones(g,0,1.52,0,1.02,i+331);
-  if(v==="shop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium"||v==="xmasMarket")
+  if(v==="shop"||v==="petShop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium"||v==="xmasMarket")
     makeLamp(g,1.3,1.3);
   if(v==="house"&&hash(i+337)>0.45) makeLamp(g,-1.3,1.3);
 }
@@ -3247,7 +3690,7 @@ function refreshRoadsAround(i){
 var christmasGroup=new THREE.Group(); scene.add(christmasGroup);
 christmasGroup.visible=false;
 var christmasPointsMats=[];
-var GARLAND_H={house:1.12,building:2.35,shop:1.22,school:1.12,police:1.22,fire:1.16,
+var GARLAND_H={house:1.12,building:2.35,shop:1.22,petShop:1.3,school:1.12,police:1.22,fire:1.16,
   hospital:1.56,stadium:0.92,wind:0.7,water:0.7};
 function refreshChristmasDecor(){
   while(christmasGroup.children.length) christmasGroup.remove(christmasGroup.children[0]);
@@ -3290,7 +3733,7 @@ function refreshChristmasDecor(){
       swag(p.x-0.8,h,p.z+0.95,p.x+0.8,h,p.z+0.95,0.26);
       swag(p.x-0.8,h,p.z+0.95,p.x-0.95,h-0.12,p.z+0.1,0.18);
       swag(p.x+0.8,h,p.z+0.95,p.x+0.95,h-0.12,p.z+0.1,0.18);
-      if(v==="house"||v==="shop"||v==="school"||v==="hospital"){
+      if(v==="house"||v==="shop"||v==="petShop"||v==="school"||v==="hospital"){
         for(var wk=0;wk<8;wk++){
           var wa=wk/8*Math.PI*2;
           bulb(p.x+Math.cos(wa)*0.17,h-0.52+Math.sin(wa)*0.17,p.z+0.98);
@@ -3298,7 +3741,7 @@ function refreshChristmasDecor(){
       }
     }
     /* lampadaire du jardin (même emplacement que dans addGardenMargin) */
-    if(v==="shop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium"||v==="xmasMarket")
+    if(v==="shop"||v==="petShop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium"||v==="xmasMarket")
       lampGarland(p.x+1.3,baseY,p.z+1.3);
     if(v==="house"&&hash(i+337)>0.45) lampGarland(p.x-1.3,baseY,p.z+1.3);
     if(v==="park") lampGarland(p.x+0.86,baseY,p.z+0.86);
@@ -3675,7 +4118,7 @@ function moveAgentTo(agent,to,roadOnly){
     agent.to.x+=dz!==0?side*Math.sign(dz):0; agent.to.z+=dx!==0?-side*Math.sign(dx):0;
   }
   agent.t=0;
-  var speed=roadOnly?(agent.service?5.2:3.4):(agent.child?2.3:1.8);
+  var speed=roadOnly?(agent.service?5.2:3.4):(agent.animalSpeed?agent.animalSpeed:agent.child?2.3:1.8);
   if(state.weather==="pluie"||state.weather==="orage") speed*=roadOnly?0.72:0.9;
   if(state.weather==="neige") speed*=roadOnly?0.6:0.85;
   agent.dur=Math.max(0.18,agent.from.distanceTo(agent.to)/speed);
@@ -3780,6 +4223,7 @@ function pickRoutineGoal(p){
       var work=shops.concat(schools,tilesOf("police"),tilesOf("fire"),tilesOf("hospital"));
       if(work.length){ target=work[Math.floor(Math.random()*work.length)]; kind="travail"; }
     }else if(h>=17&&h<19.5&&shops.length){ target=shops[Math.floor(Math.random()*shops.length)]; kind="courses"; }
+    else if(tilesOf("petShop").length&&Math.random()<0.3){ target=tilesOf("petShop")[0]; kind="animaux"; }
     else if(h>=19.5||h<6.5){ target=p.home; kind="maison"; }
     else if(parks.length&&Math.random()<0.45){ target=parks[Math.floor(Math.random()*parks.length)]; kind="balade"; }
   }
@@ -3887,6 +4331,525 @@ function updateAgents(dt,time){
   });
   if(thiefAgent&&thiefAgent.obj.visible) updateThief(dt,time);
 }
+/* ================= animaux vivants dans la ville =================
+   Adoptés à l'animalerie (sauvegardés) + quelques animaux sauvages :
+   canards sur l'eau, lapins, vache et cheval près du champ.
+   Chiens promenés en laisse, chats qui se baladent, lapins qui bondissent,
+   canards qui nagent, perroquets qui volent, chevaux/vaches qui broutent. */
+var animalAgents=[], ambientAnimals=null, animalSyncSig="";
+var MAX_PETS=powerful?36:isPhone?24:30;
+function petNameLabel(name,color){
+  var cv=document.createElement("canvas"); cv.width=256; cv.height=64;
+  var ctx=cv.getContext("2d");
+  ctx.fillStyle="rgba(255,250,243,.94)";
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(28,8,200,48,24); else ctx.rect(28,8,200,48);
+  ctx.fill();
+  ctx.strokeStyle=color; ctx.lineWidth=5; ctx.stroke();
+  ctx.fillStyle="#4a3f5c"; ctx.font="800 30px 'Baloo 2','Nunito',sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(name,128,34);
+  var tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace;
+  var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+  spr.scale.set(1.75,0.44,1);
+  return spr;
+}
+function waterTilesList(){
+  var out=[];
+  for(var i=0;i<N;i++) if(isWaterTile(i)&&state.grid[i]!=="road") out.push(i);
+  return out;
+}
+function nearestWaterTile(fromTile){
+  var waters=waterTilesList();
+  if(!waters.length) return -1;
+  var fx=fromTile%COLS, fy=Math.floor(fromTile/COLS), best=waters[0], bestD=1e9;
+  waters.forEach(function(w){
+    var d=Math.abs(w%COLS-fx)+Math.abs(Math.floor(w/COLS)-fy);
+    if(d<bestD){ bestD=d; best=w; }
+  });
+  return best;
+}
+function animalSpawnTile(species){
+  var shops=tilesOf("petShop");
+  var anchor=shops.length?shops[Math.floor(Math.random()*shops.length)]:-1;
+  if(species==="duck"){
+    var w=nearestWaterTile(anchor>=0?anchor:Math.floor(N/2));
+    if(w>=0) return w;
+  }
+  if(anchor>=0){
+    var adj=adjacentWalkable(anchor);
+    if(adj>=0) return adj;
+  }
+  var parks=tilesOf("park");
+  if(parks.length) return parks[Math.floor(Math.random()*parks.length)];
+  return randomWalkable();
+}
+function makeAmbientAnimals(){
+  var list=[], seed=9000;
+  function add(species){ list.push({id:-(list.length+1),species:species,name:"",seed:seed+=37,ambient:true}); }
+  var ducks=powerful?6:isPhone?3:5, rabbits=powerful?4:isPhone?2:3;
+  for(var d=0;d<ducks;d++) add("duck");
+  for(var r=0;r<rabbits;r++) add("rabbit");
+  add("cow"); if(!isPhone) add("cow");
+  add("horse");
+  if(!isPhone) add("cat");
+  return list;
+}
+function spawnAnimalAgent(record){
+  var species=record.species;
+  var model=makeAnimalModel(species,record.seed||7);
+  var obj=model.obj;
+  var tile=animalSpawnTile(species);
+  if(record.ambient){
+    if(species==="duck"){
+      var waters=waterTilesList();
+      if(waters.length) tile=waters[Math.floor(hash(record.seed)*waters.length)%waters.length];
+    }else if(species==="cow"||species==="horse"||species==="rabbit"){
+      var fields=[];
+      for(var i=0;i<N;i++) if(terrainType(i)==="field"&&walkable(i)) fields.push(i);
+      if(fields.length) tile=fields[Math.abs(record.id)%fields.length]; /* répartis, pas en tas */
+      else tile=randomWalkable();
+    }
+  }
+  var p=tilePos(tile);
+  var y=species==="duck"?0.02:species==="parrot"?3.4:tileSurfaceY(tile)+0.1;
+  obj.position.set(p.x+(Math.random()-0.5)*0.7,y,p.z+(Math.random()-0.5)*0.7);
+  obj.rotation.y=Math.random()*Math.PI*2;
+  var baseScale=species==="horse"||species==="cow"?0.96:1;
+  obj.scale.setScalar(baseScale);
+  obj.userData.baseScale=baseScale;
+  obj.userData.baseY=y;
+  scene.add(obj);
+  var label=null;
+  if(!record.ambient&&record.name){
+    label=petNameLabel(record.name,ANIMAL_BY_ID[species].color);
+    label.position.y=species==="horse"||species==="cow"?2.15:species==="goat"?1.5:species==="parrot"?1.35:1.05;
+    obj.add(label);
+  }
+  var ripple=null;
+  if(species==="duck"){
+    ripple=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.028,7,26),
+      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55,depthWrite:false}));
+    ripple.rotation.x=Math.PI/2; ripple.position.y=0.05;
+    scene.add(ripple);
+  }
+  var leash=null;
+  if(species==="dog"&&!record.ambient){
+    var lg=new THREE.BufferGeometry();
+    lg.setAttribute("position",new THREE.Float32BufferAttribute([0,0,0,0,0,0],3));
+    leash=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xff5d7a,transparent:true,opacity:0.9}));
+    leash.frustumCulled=false;
+    scene.add(leash);
+  }
+  var speeds={dog:2.15,cat:1.75,rabbit:2.0,duck:1.15,parrot:3.2,goat:1.9,horse:2.5,cow:1.25};
+  return {obj:obj,parts:model.parts,species:species,record:record,ambient:!!record.ambient,
+    tile:tile,prev:-1,from:obj.position.clone(),to:obj.position.clone(),t:1,dur:1,
+    wait:Math.random()*1.4,goal:-1,child:false,animalSpeed:speeds[species]||1.7,
+    phase:hash(record.seed||3)*6.28,idleT:0,idleKind:"",mode:species==="dog"&&!record.ambient?"follow":"wander",
+    modeT:9+Math.random()*9,owner:null,label:label,ripple:ripple,leash:leash,spawnT:0,
+    flyCenter:obj.position.clone(),flyAng:Math.random()*6.28,flyRad:5+Math.random()*6,
+    flyH:3.2+Math.random()*2.2,perchT:0,perchPos:null,graze:0};
+}
+function syncAnimals(){
+  if(!ambientAnimals) ambientAnimals=makeAmbientAnimals();
+  var records=state.pets.concat(ambientAnimals);
+  var sig=records.map(function(r){return r.id+":"+r.species+":"+r.name;}).join("|");
+  if(sig===animalSyncSig) return;
+  animalSyncSig=sig;
+  var keep={};
+  animalAgents.forEach(function(a){ keep[a.record.id+":"+a.species]=a; });
+  var next=[];
+  records.forEach(function(r){
+    var key=r.id+":"+r.species;
+    if(keep[key]){ keep[key].record=r; next.push(keep[key]); delete keep[key]; }
+    else next.push(spawnAnimalAgent(r));
+  });
+  Object.keys(keep).forEach(function(k){
+    var a=keep[k];
+    scene.remove(a.obj);
+    if(a.ripple) scene.remove(a.ripple);
+    if(a.leash) scene.remove(a.leash);
+  });
+  animalAgents=next;
+}
+function animalGoalTile(a){
+  var species=a.species, opts=[];
+  function addTiles(list,adjacent){
+    list.forEach(function(t){
+      var g=adjacent&&state.grid[t]!=="park"?adjacentWalkable(t):t;
+      if(g>=0&&walkable(g)) opts.push(g);
+    });
+  }
+  if(species==="duck") return -1;
+  if(species==="dog"){ addTiles(tilesOf("park"),false); addTiles(tilesOf("petShop"),true); addTiles(homeTiles(),true); }
+  else if(species==="cat"){ addTiles(tilesOf("park"),false); addTiles(tilesOf("tree"),false); addTiles(homeTiles(),true); }
+  else if(species==="rabbit"||species==="goat"){ addTiles(tilesOf("park"),false); addTiles(tilesOf("tree"),false); }
+  else if(species==="horse"||species==="cow"){ addTiles(tilesOf("park"),false); }
+  for(var i=0;i<N;i++){
+    if(!walkable(i)) continue;
+    var tt=terrainType(i);
+    if((species==="horse"||species==="cow"||species==="rabbit"||species==="goat")&&tt==="field") opts.push(i,i);
+    else if(!state.grid[i]&&tt==="meadow"&&species!=="dog"&&species!=="cat") opts.push(i);
+    else if(species==="goat"&&tileLevel(i)>=1&&!state.grid[i]) opts.push(i,i);
+  }
+  if(opts.length&&Math.random()<0.82) return opts[Math.floor(Math.random()*opts.length)];
+  return randomWalkable();
+}
+function duckNextStep(a){
+  /* nage de case d'eau en case d'eau, jamais sur la terre */
+  if(!isWaterTile(a.tile)||state.grid[a.tile]==="road"){
+    var w=nearestWaterTile(a.tile);
+    if(w<0){ a.wait=1.2; return false; }
+    a.tile=w;
+    var wp=tilePos(w);
+    a.obj.position.set(wp.x,0.02,wp.z); a.t=1;
+    return true;
+  }
+  var x=a.tile%COLS, y=Math.floor(a.tile/COLS), opts=[];
+  [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(d){
+    var nx=x+d[0], ny=y+d[1];
+    if(nx<0||nx>=COLS||ny<0||ny>=ROWS) return;
+    var j=ny*COLS+nx;
+    if(isWaterTile(j)&&state.grid[j]!=="road") opts.push(j);
+  });
+  if(!opts.length){ a.wait=1; return false; }
+  var forward=opts.filter(function(o){return o!==a.prev;});
+  var pool=forward.length&&Math.random()<0.85?forward:opts;
+  var to=pool[Math.floor(Math.random()*pool.length)];
+  a.prev=a.tile; a.tile=to;
+  a.from.copy(a.obj.position);
+  var p=tilePos(to);
+  a.to.set(p.x+(Math.random()-0.5)*0.8,0.02,p.z+(Math.random()-0.5)*0.8);
+  a.t=0;
+  a.dur=Math.max(0.5,a.from.distanceTo(a.to)/a.animalSpeed);
+  return true;
+}
+function animateAnimalParts(a,dt,time,moving){
+  var parts=a.parts, sp=a.species;
+  var freq=sp==="horse"?9.5:sp==="rabbit"?10:sp==="dog"?11:sp==="cow"?6:8.5;
+  var swing=moving?Math.sin(time*freq+a.phase)*(sp==="cow"?0.34:0.52):0;
+  parts.legs.forEach(function(leg,k){
+    var off=(k===1||k===2)?Math.PI:0;
+    leg.rotation.x=moving?Math.sin(time*freq+a.phase+off)*(sp==="cow"?0.34:0.52)
+      :leg.rotation.x*Math.max(0,1-dt*7);
+  });
+  if(parts.tail){
+    var wag=sp==="dog"?(moving?0.85:0.55):sp==="cat"?0.32:0.4;
+    parts.tail.rotation.y=Math.sin(time*(sp==="dog"?13:3.4)+a.phase)*wag;
+    parts.tail.rotation.x=sp==="cat"?Math.sin(time*1.7+a.phase)*0.12:0;
+  }
+  parts.ears.forEach(function(ear,k){
+    var flop=moving?Math.sin(time*freq+a.phase+k*0.7)*(sp==="rabbit"?0.34:0.2):Math.sin(time*2.1+a.phase+k)*0.05;
+    ear.rotation.x=flop;
+    ear.rotation.z=(k===0?-1:1)*(sp==="rabbit"?0.14+Math.abs(flop)*0.35:0.05);
+  });
+  if(parts.head){
+    var targetX=0, targetY=Math.sin(time*0.9+a.phase)*0.14;
+    if(a.idleKind==="graze") targetX=0.82+Math.sin(time*2.2+a.phase)*0.09;
+    else if(a.idleKind==="sit") targetX=0.42+Math.sin(time*3.1+a.phase)*0.16;
+    else if(sp==="duck") targetX=moving?Math.sin(time*7+a.phase)*0.14:0.3+Math.sin(time*1.4+a.phase)*0.1;
+    else if(moving) targetX=Math.sin(time*freq+a.phase)*0.05;
+    parts.head.rotation.x+=(targetX-parts.head.rotation.x)*Math.min(1,dt*5);
+    parts.head.rotation.y+=(targetY-parts.head.rotation.y)*Math.min(1,dt*3);
+  }
+  parts.wings.forEach(function(w){
+    var flap=0;
+    if(sp==="parrot") flap=a.perchT>0?0.08:Math.sin(time*13+a.phase)*0.78;
+    else if(sp==="duck") flap=(a.idleKind==="flap")?Math.sin(time*16+a.phase)*0.85:0.1+Math.sin(time*2+a.phase)*0.06;
+    w.pivot.rotation.z=w.side*flap;
+  });
+  if(parts.body){
+    if(sp==="rabbit"&&moving){
+      parts.body.position.y=Math.abs(Math.sin(time*freq+a.phase))*0.2;
+      parts.body.rotation.x=Math.sin(time*freq+a.phase)*0.18;
+    }else if(sp==="duck"){
+      parts.body.position.y=Math.sin(time*2.4+a.phase)*0.035;
+      parts.body.rotation.z=moving?Math.sin(time*7+a.phase)*0.09:Math.sin(time*1.8+a.phase)*0.04;
+      parts.body.rotation.x=0;
+    }else if(a.idleKind==="sit"){
+      parts.body.position.y=-0.08;
+      parts.body.rotation.x=-0.32;
+    }else{
+      parts.body.position.y=moving?Math.abs(Math.sin(time*freq+a.phase))*(sp==="horse"?0.06:0.035):Math.sin(time*2+a.phase)*0.012;
+      parts.body.rotation.x=0;
+      parts.body.rotation.z=0;
+    }
+  }
+}
+function updateAnimals(dt,time){
+  if(reducedMotion){
+    animalAgents.forEach(function(a){ if(a.label) a.label.visible=cam.dist<62; });
+    return;
+  }
+  animalAgents.forEach(function(a){
+    if(a.label) a.label.visible=cam.dist<62;
+    if(a.spawnT>0){ a.spawnT-=dt; animateAnimalParts(a,dt,time,false); return; }
+    var moving=false;
+    if(a.species==="parrot"){
+      if(a.perchT>0){
+        a.perchT-=dt;
+        if(a.perchPos) a.obj.position.lerp(a.perchPos,Math.min(1,dt*2.4));
+        a.obj.rotation.y+=dt*0.35;
+        if(a.perchT<=0){ a.flyCenter.copy(a.obj.position); }
+      }else{
+        moving=true;
+        a.flyAng+=dt*(0.32+Math.sin(time*0.4+a.phase)*0.08);
+        if(Math.random()<dt*0.03){
+          var spots=tilesOf("petShop").concat(tilesOf("tree"),tilesOf("park"),homeTiles());
+          if(spots.length){
+            var st=spots[Math.floor(Math.random()*spots.length)], sp2=tilePos(st);
+            a.flyCenter.set(sp2.x,0,sp2.z);
+            a.flyRad=3.5+Math.random()*6;
+            a.flyH=3+Math.random()*2.4;
+            if(Math.random()<0.42){
+              a.perchPos=new THREE.Vector3(sp2.x+(Math.random()-0.5)*0.8,
+                tileSurfaceY(st)+(state.grid[st]==="tree"?2.15:state.grid[st]==="petShop"?1.95:1.5),sp2.z+(Math.random()-0.5)*0.8);
+              a.perchT=3.5+Math.random()*4;
+            }
+          }
+        }
+        var tx=a.flyCenter.x+Math.cos(a.flyAng)*a.flyRad;
+        var tz=a.flyCenter.z+Math.sin(a.flyAng)*a.flyRad*0.82;
+        var ty=a.flyH+Math.sin(time*1.6+a.phase)*0.45;
+        var prevX=a.obj.position.x, prevZ=a.obj.position.z;
+        a.obj.position.x+=(tx-a.obj.position.x)*Math.min(1,dt*1.7);
+        a.obj.position.z+=(tz-a.obj.position.z)*Math.min(1,dt*1.7);
+        a.obj.position.y+=(ty-a.obj.position.y)*Math.min(1,dt*1.5);
+        var vx=a.obj.position.x-prevX, vz=a.obj.position.z-prevZ;
+        if(Math.abs(vx)+Math.abs(vz)>0.0004) a.obj.rotation.y=Math.atan2(vx,vz);
+        a.obj.rotation.z=0.22;
+      }
+      animateAnimalParts(a,dt,time,moving);
+      return;
+    }
+    if(a.species==="dog"&&!a.ambient){
+      a.modeT-=dt;
+      if(a.modeT<=0){
+        a.mode=a.mode==="follow"?"wander":"follow";
+        a.modeT=a.mode==="follow"?11+Math.random()*9:7+Math.random()*7;
+        a.goal=-1; a.t=1;
+      }
+      if(a.mode==="follow"){
+        if(!a.owner||people.indexOf(a.owner)<0)
+          a.owner=people.length?people[Math.floor(Math.random()*people.length)]:null;
+        if(a.owner){
+          var op=a.owner.obj.position, oy=a.owner.obj.rotation.y;
+          var target=new THREE.Vector3(
+            op.x-Math.sin(oy)*0.95+Math.cos(oy)*0.42,op.y,
+            op.z-Math.cos(oy)*0.95-Math.sin(oy)*0.42);
+          var dist=a.obj.position.distanceTo(target);
+          if(dist>10) a.obj.position.copy(target);
+          else if(dist>0.22){
+            moving=true;
+            var step=Math.min(dist,dt*(dist>3?4.2:2.7));
+            var dir=target.clone().sub(a.obj.position).normalize();
+            a.obj.position.addScaledVector(dir,step);
+            a.obj.rotation.y=Math.atan2(dir.x,dir.z);
+          }
+          a.tile=clamp(Math.round(a.obj.position.z/TILE+(ROWS-1)/2),0,ROWS-1)*COLS
+            +clamp(Math.round(a.obj.position.x/TILE+(COLS-1)/2),0,COLS-1);
+          if(a.leash){
+            var pos=a.leash.geometry.attributes.position;
+            pos.setXYZ(0,op.x,op.y+0.72,op.z);
+            pos.setXYZ(1,a.obj.position.x,a.obj.position.y+0.58,a.obj.position.z);
+            pos.needsUpdate=true;
+            a.leash.visible=true;
+          }
+          animateAnimalParts(a,dt,time,moving);
+          return;
+        }
+      }
+      if(a.leash) a.leash.visible=false;
+    }
+    if(a.idleT>0){
+      a.idleT-=dt;
+      if(a.idleT<=0) a.idleKind="";
+    }else if(a.wait>0){
+      a.wait-=dt;
+    }else if(a.t>=1){
+      if(a.species==="duck"){
+        if(Math.random()<0.24){ a.idleKind=Math.random()<0.4?"flap":""; a.idleT=1.2+Math.random()*2; }
+        else if(!duckNextStep(a)) a.wait=0.8;
+      }else{
+        if(!walkable(a.tile)){
+          var safe=adjacentWalkable(a.tile);
+          a.tile=safe>=0?safe:randomWalkable();
+          a.obj.position.copy(agentPos(a.tile,true));
+        }
+        var idleChance=a.species==="cow"||a.species==="horse"||a.species==="goat"?0.42
+          :a.species==="cat"?0.36:0.18;
+        if(a.goal>=0&&a.tile===a.goal){ a.goal=-1; }
+        if(Math.random()<idleChance){
+          a.idleKind=a.species==="cat"?"sit"
+            :(a.species==="cow"||a.species==="horse"||a.species==="goat")?"graze":"";
+          a.idleT=2.2+Math.random()*3.6;
+        }else{
+          if(a.goal<0||a.tile===a.goal) a.goal=animalGoalTile(a);
+          if(a.goal>=0&&a.tile!==a.goal){
+            if(!stepToward(a,a.goal,false)){ a.goal=-1; if(!nextStep(a,false)) a.wait=0.8; }
+          }else if(!nextStep(a,false)) a.wait=0.8;
+        }
+      }
+    }
+    if(a.t<1){
+      moving=true;
+      a.t=Math.min(1,a.t+dt/Math.max(0.2,a.dur));
+      a.obj.position.lerpVectors(a.from,a.to,a.t);
+      var dx=a.to.x-a.from.x, dz=a.to.z-a.from.z;
+      if(Math.abs(dx)+Math.abs(dz)>0.01){
+        var targetYaw=Math.atan2(dx,dz);
+        var diff=((targetYaw-a.obj.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+        a.obj.rotation.y+=diff*Math.min(1,dt*8);
+      }
+      if(a.species!=="duck")
+        a.obj.position.y=a.from.y+(a.to.y-a.from.y)*a.t;
+      else
+        a.obj.position.y=0.02+Math.sin(time*2.4+a.phase)*0.025;
+    }else if(a.species==="duck"){
+      a.obj.position.y=0.02+Math.sin(time*2.4+a.phase)*0.025;
+    }
+    if(a.ripple){
+      a.ripple.position.x=a.obj.position.x;
+      a.ripple.position.z=a.obj.position.z;
+      var rs=1+((time*0.55+a.phase)%1)*1.5;
+      a.ripple.scale.set(rs,rs,1);
+      a.ripple.material.opacity=0.5*(1-((time*0.55+a.phase)%1));
+    }
+    animateAnimalParts(a,dt,time,moving);
+  });
+}
+
+/* ================= animalerie : menu d'adoption ================= */
+function animalIcon(id){
+  var ink='stroke="#574b6e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  switch(id){
+    case "dog": return '<svg viewBox="0 0 100 100"><ellipse cx="24" cy="42" rx="12" ry="24" fill="#c97a35" '+ink+' transform="rotate(14 24 42)"/><ellipse cx="76" cy="42" rx="12" ry="24" fill="#c97a35" '+ink+' transform="rotate(-14 76 42)"/><circle cx="50" cy="52" r="31" fill="#f2c48d" '+ink+'/><ellipse cx="50" cy="66" rx="17" ry="13" fill="#fff6e8" '+ink+'/><ellipse cx="50" cy="59" rx="7" ry="5" fill="#574b6e"/><circle cx="38" cy="46" r="4" fill="#574b6e"/><circle cx="62" cy="46" r="4" fill="#574b6e"/><path d="M50 64v6M50 70q-6 6-12 2M50 70q6 6 12 2" fill="none" '+ink+'/></svg>';
+    case "cat": return '<svg viewBox="0 0 100 100"><path d="M26 34 22 12l20 12M74 34l4-22-20 12" fill="#c3b2ff" '+ink+'/><circle cx="50" cy="56" r="31" fill="#e6e0ff" '+ink+'/><path d="M38 30v9M50 27v10M62 30v9" '+ink+' fill="none"/><circle cx="38" cy="54" r="4" fill="#574b6e"/><circle cx="62" cy="54" r="4" fill="#574b6e"/><path d="M46 65h8l-4 5Z" fill="#ff8fb3" '+ink+'/><path d="M14 62l16 3M15 74l15-3M86 62l-16 3M85 74l-15-3" '+ink+' fill="none"/></svg>';
+    case "rabbit": return '<svg viewBox="0 0 100 100"><ellipse cx="36" cy="28" rx="10" ry="25" fill="#fff" '+ink+' transform="rotate(-9 36 28)"/><ellipse cx="64" cy="28" rx="10" ry="25" fill="#fff" '+ink+' transform="rotate(9 64 28)"/><ellipse cx="36" cy="30" rx="4.5" ry="16" fill="#ffb3cd" transform="rotate(-9 36 30)"/><ellipse cx="64" cy="30" rx="4.5" ry="16" fill="#ffb3cd" transform="rotate(9 64 30)"/><circle cx="50" cy="68" r="27" fill="#fff" '+ink+'/><circle cx="40" cy="64" r="3.6" fill="#574b6e"/><circle cx="60" cy="64" r="3.6" fill="#574b6e"/><ellipse cx="50" cy="72" rx="5" ry="3.6" fill="#ff8fb3" '+ink+'/><rect x="45" y="78" width="10" height="9" rx="2" fill="#fff" '+ink+'/></svg>';
+    case "duck": return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="34" ry="24" fill="#fff6e8" '+ink+'/><circle cx="66" cy="38" r="20" fill="#ffe9a8" '+ink+'/><ellipse cx="88" cy="44" rx="13" ry="7" fill="#ff9e57" '+ink+'/><circle cx="70" cy="34" r="3.6" fill="#574b6e"/><path d="M30 62q18-14 36-2-14 14-36 2Z" fill="#bfe9ff" '+ink+'/><path d="M18 58 6 46l18 2" fill="#ffe9a8" '+ink+'/><path d="M12 92q10-7 20 0t20 0 20 0 16 0" fill="none" stroke="#45cfc9" stroke-width="5" stroke-linecap="round"/></svg>';
+    case "parrot": return '<svg viewBox="0 0 100 100"><path d="M42 22q-4-14 6-18M54 20q2-15 13-17M64 26q9-11 18-9" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="25" ry="32" fill="#5ec98a" '+ink+'/><ellipse cx="50" cy="70" rx="15" ry="21" fill="#ffe066" '+ink+'/><circle cx="50" cy="36" r="21" fill="#5ec98a" '+ink+'/><ellipse cx="50" cy="40" rx="13" ry="12" fill="#fff6e8" '+ink+'/><path d="M42 40q8-5 16 0-2 11-8 13-6-2-8-13Z" fill="#ff9e57" '+ink+'/><circle cx="41" cy="34" r="3.4" fill="#574b6e"/><circle cx="59" cy="34" r="3.4" fill="#574b6e"/><path d="M28 56q-16 10-12 28 12-2 18-14M72 56q16 10 12 28-12-2-18-14" fill="#3ec6c9" '+ink+'/></svg>';
+    case "goat": return '<svg viewBox="0 0 100 100"><path d="M34 28q-16-16-6-24M66 28q16-16 6-24" fill="none" stroke="#c9bda6" stroke-width="8" stroke-linecap="round"/><ellipse cx="20" cy="48" rx="13" ry="7" fill="#fff1d6" '+ink+' transform="rotate(28 20 48)"/><ellipse cx="80" cy="48" rx="13" ry="7" fill="#fff1d6" '+ink+' transform="rotate(-28 80 48)"/><ellipse cx="50" cy="56" rx="27" ry="34" fill="#fff8f1" '+ink+'/><circle cx="39" cy="50" r="3.8" fill="#574b6e"/><circle cx="61" cy="50" r="3.8" fill="#574b6e"/><ellipse cx="50" cy="70" rx="13" ry="10" fill="#ffd6e8" '+ink+'/><circle cx="45" cy="68" r="2.4" fill="#c2507a"/><circle cx="55" cy="68" r="2.4" fill="#c2507a"/><path d="M42 88h16l-8 10Z" fill="#c9bda6" '+ink+'/></svg>';
+    case "horse": return '<svg viewBox="0 0 100 100"><path d="M30 14q-14 30-6 62l16 2q-8-34 2-58Z" fill="#7a4a36" '+ink+'/><path d="M38 22 34 6l14 8M62 22l4-16-14 8" fill="#c99a72" '+ink+'/><ellipse cx="52" cy="54" rx="26" ry="38" fill="#e8b98a" '+ink+'/><path d="M40 20q12-10 24 0-4 12-12 12t-12-12Z" fill="#7a4a36" '+ink+'/><circle cx="42" cy="48" r="3.8" fill="#574b6e"/><circle cx="64" cy="48" r="3.8" fill="#574b6e"/><ellipse cx="53" cy="80" rx="16" ry="12" fill="#ffd6e8" '+ink+'/><circle cx="47" cy="78" r="2.6" fill="#8a4a5c"/><circle cx="59" cy="78" r="2.6" fill="#8a4a5c"/></svg>';
+    case "cow": return '<svg viewBox="0 0 100 100"><path d="M28 30q-16-4-18-16M72 30q16-4 18-16" fill="none" stroke="#f2e8d2" stroke-width="8" stroke-linecap="round"/><ellipse cx="18" cy="48" rx="14" ry="8" fill="#ffb3cd" '+ink+' transform="rotate(24 18 48)"/><ellipse cx="82" cy="48" rx="14" ry="8" fill="#ffb3cd" '+ink+' transform="rotate(-24 82 48)"/><circle cx="50" cy="56" r="32" fill="#fff" '+ink+'/><ellipse cx="32" cy="42" rx="12" ry="9" fill="#8a5638"/><ellipse cx="68" cy="34" rx="9" ry="7" fill="#ffb3cd"/><circle cx="39" cy="54" r="4" fill="#574b6e"/><circle cx="61" cy="54" r="4" fill="#574b6e"/><ellipse cx="50" cy="74" rx="19" ry="13" fill="#ffb3cd" '+ink+'/><circle cx="43" cy="72" r="3" fill="#c2507a"/><circle cx="57" cy="72" r="3" fill="#c2507a"/></svg>';
+  }
+  return "";
+}
+var animalSummarySig="";
+function renderAnimalSummary(){
+  var shops=counts().petShop;
+  var sig=shops+"|"+state.pets.map(function(p){return p.id+p.name;}).join(",");
+  if(sig===animalSummarySig) return;
+  animalSummarySig=sig;
+  var hint=document.getElementById("animalHint");
+  if(hint) hint.textContent=state.pets.length
+    ? state.pets.length+" animal"+(state.pets.length>1?"aux adoptés":" adopté")+" vivent dans ta ville : bonheur en plus, et ils se promènent pour de vrai."
+    : shops?"Ton animalerie est ouverte ! Touche-la dans la ville, ou le bouton ci-dessus, pour adopter ton premier animal."
+    :"Pose une animalerie (onglet Ville), puis touche-la pour adopter chiens, chats, lapins, canards, chevaux…";
+  var box=document.getElementById("animalSummary");
+  if(box) box.innerHTML=state.pets.length?state.pets.map(function(p){
+    return '<span class="animal-chip">'+animalIcon(p.species)+p.name+' · '+ANIMAL_BY_ID[p.species].name.toLowerCase()+'</span>';
+  }).join(""):'<span class="animal-chip">Aucun animal adopté pour l\'instant</span>';
+}
+function renderAnimalMenu(){
+  var shops=tilesOf("petShop");
+  document.getElementById("animalWallet").textContent=fmt(state.budget)+" €";
+  var banner=document.getElementById("animalBanner");
+  if(!shops.length){
+    banner.hidden=false;
+    banner.innerHTML='Il te faut d\'abord une animalerie dans ta ville (280 €, onglet Ville, bien espacée avec son jardin). '
+      +'<button class="act primary" id="btnPlacePetShop" type="button" style="margin-top:9px">Poser une animalerie</button>';
+    document.getElementById("btnPlacePetShop").addEventListener("click",function(){
+      document.getElementById("modalAnimals").classList.remove("open");
+      selectTool("petShop",true);
+      toast("Touche un terrain libre, loin des autres bâtiments, pour poser ton animalerie.",3800);
+    });
+  }else if(state.pets.length>=MAX_PETS){
+    banner.hidden=false;
+    banner.textContent="Ta ville est déjà pleine d'animaux heureux ("+MAX_PETS+") ! Profite de les regarder se promener.";
+  }else{
+    banner.hidden=true;
+    banner.innerHTML="";
+  }
+  document.getElementById("animalGrid").innerHTML=ANIMAL_CATALOG.map(function(a){
+    var cant=!shops.length||state.budget<a.price||state.pets.length>=MAX_PETS;
+    return '<div class="animal-card'+(cant?" cant":"")+'" style="background:color-mix(in srgb, '+a.color+' 16%, white)">'
+      +'<div class="a-ico">'+animalIcon(a.id)+'</div><h3>'+a.name+'</h3><p>'+a.desc+'</p>'
+      +'<div class="a-price">'+coinSVG()+fmt(a.price)+' € · bonheur +'+a.happy+'</div>'
+      +'<button class="act primary" type="button" data-adopt="'+a.id+'" '+(cant?"disabled":"")
+      +' aria-label="Adopter un '+a.name.toLowerCase()+' pour '+a.price+' euros">Adopter</button></div>';
+  }).join("");
+  document.querySelectorAll("[data-adopt]").forEach(function(btn){
+    btn.addEventListener("click",function(){ buyAnimal(btn.getAttribute("data-adopt")); });
+  });
+  document.getElementById("animalOwnedTitle").textContent=
+    "Tes animaux adoptés ("+state.pets.length+")";
+  document.getElementById("animalOwned").innerHTML=state.pets.length?state.pets.map(function(p){
+    return '<span class="animal-chip">'+animalIcon(p.species)+p.name+' · '+ANIMAL_BY_ID[p.species].name.toLowerCase()+'</span>';
+  }).join(""):'<span class="animal-chip">Aucun pour l\'instant : choisis ton premier compagnon ci-dessus.</span>';
+}
+function openAnimalMenu(){
+  setDrawer(false);
+  renderAnimalMenu();
+  document.getElementById("modalAnimals").classList.add("open");
+  sfx.select(); vibrate(15);
+}
+function buyAnimal(species){
+  var a=ANIMAL_BY_ID[species];
+  var shops=tilesOf("petShop");
+  if(!a||!shops.length) return;
+  if(state.pets.length>=MAX_PETS){ toast("Ta ville est déjà pleine d'animaux heureux !"); sfx.error(); return; }
+  if(state.budget<a.price){
+    toast("Pas assez d'argent pour un "+a.name.toLowerCase()+" ("+fmt(a.price)+" €). Laisse la ville gagner de l'argent ou réussis une mission.",3600);
+    sfx.error(); vibrate([30,40,30]);
+    return;
+  }
+  snapshot();
+  state.budget-=a.price;
+  var used={}; state.pets.forEach(function(p){ used[p.name]=true; });
+  var freeNames=a.names.filter(function(n){ return !used[n]; });
+  var name=freeNames.length?freeNames[Math.floor(Math.random()*freeNames.length)]
+    :a.names[Math.floor(Math.random()*a.names.length)]+" "+(state.pets.length+1);
+  var maxId=0; state.pets.forEach(function(p){ if(p.id>maxId) maxId=p.id; });
+  var record={id:maxId+1,species:species,name:name,seed:Math.floor(Math.random()*100000)+11};
+  state.pets.push(record);
+  state.happy=clamp(state.happy+a.happy,0,100);
+  syncAnimals();
+  var agent=animalAgents.filter(function(x){ return !x.ambient&&x.record.id===record.id&&x.species===record.species; })[0];
+  if(agent&&!reducedMotion){
+    agent.spawnT=0.75;
+    agent.obj.userData.baseY=agent.obj.position.y;
+    agent.obj.scale.setScalar(0.01);
+    buildAnims.push({obj:agent.obj,t:0,dur:0.75,mode:"in"});
+  }
+  gatherPeople(shops[0],Math.min(7,people.length));
+  burst(shops[0],"#ff9ec4",powerful?26:15);
+  if(species==="duck"&&agent) burst(agent.tile,"#7fe0d4",powerful?20:12);
+  confetti(powerful?55:28);
+  sfx.pet(species);
+  setTimeout(function(){ sfx.coin(); },240);
+  vibrate([30,50,60]);
+  var where=species==="duck"?"file nager sur l'eau"
+    :species==="parrot"?"s'envole au-dessus des toits"
+    :species==="dog"?"part en promenade en laisse avec son habitant"
+    :species==="horse"||species==="cow"?"part brouter près des champs et des parcs"
+    :species==="rabbit"?"bondit dans les jardins"
+    :"se balade dans ta ville";
+  toast(name+" le "+a.name.toLowerCase()+" est adopté ! Il "+where+". Bonheur +"+a.happy+" !",4600);
+  addJournal("Adoption à l'animalerie : "+name+" le "+a.name.toLowerCase()+" ("+fmt(a.price)+" €) vit maintenant à "+state.name+".");
+  animalSummarySig="";
+  renderAnimalMenu();
+  refreshUI(); pulseStat("statHappy"); save(true); checkMissions();
+}
+document.getElementById("btnAnimalsClose").addEventListener("click",function(){
+  document.getElementById("modalAnimals").classList.remove("open"); sfx.select();
+});
+document.getElementById("modalAnimals").addEventListener("click",function(e){
+  if(e.target===this) this.classList.remove("open");
+});
+document.getElementById("btnAnimalsDrawer").addEventListener("click",function(){ openAnimalMenu(); });
+window.addEventListener("keydown",function(e){
+  if(e.key==="Escape") document.getElementById("modalAnimals").classList.remove("open");
+});
 var thiefAgent=null;
 function spawnThief(tile){
   if(!thiefAgent){
@@ -4137,14 +5100,14 @@ document.getElementById("camReset").addEventListener("click",function(){
 
 /* ================= construire / détruire ================= */
 function snapshot(){
-  undoStack.push(JSON.stringify({grid:state.grid,budget:state.budget,missionsDone:state.missionsDone,pop:state.pop,cleared:state.cleared,
+  undoStack.push(JSON.stringify({grid:state.grid,budget:state.budget,missionsDone:state.missionsDone,pop:state.pop,cleared:state.cleared,pets:state.pets,
     heights:state.heights.map(function(h){return Math.round(h);}),lakes:state.lakes,filled:state.filled,sand:state.sand}));
   if(undoStack.length>40) undoStack.shift();
 }
 var strokeSnapshotted=false;
 function afterChange(pulseId){
   if(state.christmas) refreshChristmasDecor();
-  refreshUI(); pulseStat(pulseId); save(true); syncAgents(); checkMissions();
+  refreshUI(); pulseStat(pulseId); save(true); syncAgents(); syncAnimals(); checkMissions();
   var t=ghostTile; clearGhost(); if(t>=0) showGhost(t);
 }
 var lastBridgeToast=0;
@@ -4197,10 +5160,12 @@ function tryPlace(i,isDrag){
     burst(i,"#c9d4e8",powerful?22:12);
     if(!isDrag){ sfx.demolish(); vibrate(45); }
     afterChange("statBudget");
-    if(refund>0&&!isDrag) toast(TOOL_BY_ID[current].name+" détruit : +"+fmt(refund)+" € récupérés");
+    if(current==="petShop"&&!isDrag) toast("Animalerie détruite : +"+fmt(refund)+" € récupérés. Tes animaux adoptés restent vivre dans la ville !",3800);
+    else if(refund>0&&!isDrag) toast(TOOL_BY_ID[current].name+" détruit : +"+fmt(refund)+" € récupérés");
     return true;
   }
   if(current){
+    if(current==="petShop"&&!isDrag){ openAnimalMenu(); return true; }
     if(!isDrag){ sfx.error(); vibrate(25); toast("Cette case est déjà occupée par : "+TOOL_BY_ID[current].name.toLowerCase()+". Utilise Détruire pour la libérer."); }
     return false;
   }
@@ -4273,6 +5238,11 @@ function tryPlace(i,isDrag){
         : "Marché de Noël installé ! Touche « Lancer Noël » dans l'onglet Noël pour la neige, les guirlandes partout et les clochettes.",4200);
     }
     sfx.bells();
+  }
+  if(selected==="petShop"){
+    toast("Animalerie ouverte ! Choisis ton premier animal : il vivra pour de vrai dans ta ville.",3800);
+    sfx.pet("dog");
+    setTimeout(openAnimalMenu,700);
   }
   if(selected==="wind") toast("Éolienne en marche : elle alimente 75 points d'électricité.");
   if(selected==="water") toast("Château d'eau prêt : il alimente 75 points d'eau.");
@@ -5664,6 +6634,7 @@ function animate(now){
       });
     }
     updateAgents(dt,elapsed);
+    updateAnimals(dt,elapsed);
     updateMachines(dt,elapsed);
     /* Noël : ampoules et guirlandes scintillent en alternance */
     var xmasGlow=reducedMotion?1:0.85+0.5*Math.sin(elapsed*3.4);
@@ -5794,10 +6765,12 @@ document.getElementById("btnUndo").addEventListener("click",function(){
   state.filled=(prev.filled&&typeof prev.filled==="object")?prev.filled:{};
   state.sand=(prev.sand&&typeof prev.sand==="object")?prev.sand:{};
   if(typeof prev.pop==="number") state.pop=prev.pop;
+  if(Array.isArray(prev.pets)) state.pets=prev.pets;
+  animalSummarySig="";
   refreshAllTerrain();
   rebuildAllTiles(false); renderMissions();
   if(state.christmas) refreshChristmasDecor();
-  refreshUI(); save(true); syncAgents(); clearGhost();
+  refreshUI(); save(true); syncAgents(); syncAnimals(); clearGhost();
   sfx.undo(); vibrate(20);
   toast("Action annulée.");
 });
@@ -5817,7 +6790,7 @@ document.getElementById("btnSurprise").addEventListener("click",function(){
   for(rx=1;rx<COLS-1;rx++){ put(rx,4,"road"); put(rx,10,"road"); }
   for(ry=1;ry<ROWS-1;ry++){ put(5,ry,"road"); put(11,ry,"road"); }
   var blocks=[
-    [1,2,"house"],[3,2,"house"],[7,2,"shop"],[9,2,"house"],[13,2,"school"],[19,2,"wind"],
+    [1,2,"house"],[3,2,"house"],[7,2,"shop"],[9,2,"house"],[13,2,"school"],[15,2,"petShop"],[19,2,"wind"],
     [2,3,"tree"],[8,3,"tree"],[14,3,"tree"],[20,3,"tree"],
     [1,6,"house"],[3,6,"building"],[7,6,"house"],[9,6,"park"],[13,6,"house"],[17,6,"police"],[20,6,"house"],
     [2,7,"tree"],[8,7,"tree"],[15,7,"tree"],
@@ -5833,6 +6806,16 @@ document.getElementById("btnSurprise").addEventListener("click",function(){
   refreshAllTerrain();
   if(state.budget<900) state.budget=900;
   state.pop=125; /* ville déjà vivante et espacée : habitants partout dès l'ouverture */
+  if(state.pets.length<4){
+    var starter=[["dog","Biscotte"],["cat","Ronron"],["rabbit","Carotte"],["duck","Coincoin"],["parrot","Kiwi"]];
+    starter.forEach(function(st,k){
+      if(!state.pets.some(function(pet){return pet.species===st[0];})){
+        var nid=1; state.pets.forEach(function(pet){ if(pet.id>=nid) nid=pet.id+1; });
+        state.pets.push({id:nid,species:st[0],name:st[1],seed:7000+k*131});
+      }
+    });
+    animalSummarySig="";
+  }
   lastHomeTile=-1;
   renderMissions();
   refreshUI(); pulseStat("statPop"); save(true); clearGhost();
@@ -5851,12 +6834,12 @@ document.getElementById("btnSurprise").addEventListener("click",function(){
     if(cursor<order.length){ setTimeout(buildChunk,24); return; }
     surpriseBtn.disabled=false; surpriseBtn.style.opacity="";
     if(state.christmas) refreshChristmasDecor();
-    syncAgents(); checkMissions(); refreshUI(); save(true);
+    syncAgents(); syncAnimals(); checkMissions(); refreshUI(); save(true);
     plan.forEach(function(v,i){ if(v&&i%9===0) setTimeout(function(){burst(i,TOOL_BY_ID[v].color,10);},i*(powerful?12:6)); });
     sfx.mission(); vibrate([40,60,80]);
     confetti(powerful?100:50);
-    addJournal("Une ville surprise espacée est sortie de terre : jardins partout, ponts, police, pompiers et hôpital.");
-    toast("Voici ta ville surprise, espacée avec des jardins partout et déjà pleine d'habitants ! Tourne autour et transforme-la.",3400);
+    addJournal("Une ville surprise espacée est sortie de terre : jardins partout, ponts, police, pompiers, hôpital et une animalerie pleine d'animaux.");
+    toast("Voici ta ville surprise, espacée avec des jardins partout, pleine d'habitants et d'animaux ! Touche l'animalerie pour en adopter d'autres.",4200);
   })();
 });
 document.getElementById("btnEvent").addEventListener("click",function(){
@@ -5889,11 +6872,12 @@ document.getElementById("btnRestartYes").addEventListener("click",function(){
   state.weather="clair"; state.weatherHours=6; state.temp=18;
   state.floodResist=0; state.safety=62; state.eventsWon=0; state.eventsLost=0;
   state.christmas=false; updateChristmasButtons(); refreshChristmasDecor(); scheduleXmasBells();
+  state.pets=[]; animalSummarySig="";
   activeEvent=null; outageActive=false; clearEventVisuals(); refreshDikes(); refreshWeatherChip();
   document.getElementById("eventCard").classList.remove("show");
   dayAcc={income:0,upkeep:0}; lastDayReport={pop:0};
   rebuildAllTiles(false); renderMissions(); applySpeed();
-  refreshUI(); save(true); syncAgents(); clearGhost();
+  refreshUI(); save(true); syncAgents(); syncAnimals(); clearGhost();
   addJournal("Nouveau départ : un grand terrain dégagé, une rivière, des collines… à toi de bâtir.");
   sfx.demolish(); vibrate([50,60,50]);
   toast("Terrain dégagé, maire ! Pose tes routes et tes maisons où tu veux. Un pont se pose seulement sur l'eau, entre deux berges.");
@@ -5926,7 +6910,7 @@ function openPhoto(){
   ctx.fillStyle=night?"#202c58":"#ffffff"; ctx.fillRect(0,top+imgH,W,H-top-imgH);
   ctx.fillStyle=night?"#ffffff":"#574b6e";
   ctx.font="800 36px 'Baloo 2','Nunito',sans-serif";
-  ctx.fillText(fmt(state.pop)+" habitants  •  Bonheur "+Math.round(state.happy)+" %  •  "+sim.levelName,36,H-52);
+  ctx.fillText(fmt(state.pop)+" habitants  •  Bonheur "+Math.round(state.happy)+" %"+(state.pets.length?"  •  "+state.pets.length+" animaux":"")+"  •  "+sim.levelName,36,H-52);
   ctx.font="700 27px 'Nunito',sans-serif";
   ctx.fillStyle=night?"#aeb8a8":"#5a6650";
   ctx.fillText("Créée avec Crée ta ville",36,H-16);
@@ -5958,7 +6942,7 @@ var tutoStep=-1, tutoBase=null, tutoTimer=null, tutoAdvanceTimer=null;
 function tutoCounts(){ return counts(); }
 var TUTO_STEPS=[
   {title:"Tu es le maire !", target:"#stage", pos:"bottom",
-   text:"Bienvenue, maire ! Tu pars d'un terrain naturel immense : une rivière, un lac, des collines. C'est toi qui construis tout : des routes, puis des bâtiments bien espacés, chacun avec son jardin. Les habitants viendront vivre ici si tu leur donnes du travail, une école, de l'eau, de l'électricité et du bonheur. Tu gagneras de l'argent, ta ville grandira, et tu devras réagir aux événements pour devenir une grande ville.",
+   text:"Bienvenue, maire ! Tu pars d'un terrain naturel immense : une rivière, un lac, des collines. C'est toi qui construis tout : des routes, puis des bâtiments bien espacés, chacun avec son jardin. Les habitants viendront vivre ici si tu leur donnes du travail, une école, de l'eau, de l'électricité et du bonheur. Tu pourras même adopter des animaux à l'animalerie : chiens promenés en laisse, chats, lapins, canards sur la rivière, chevaux près des champs… Tu gagneras de l'argent, ta ville grandira, et tu devras réagir aux événements pour devenir une grande ville.",
    action:"Lis bien, puis touche Suivant. Tu feras chaque action pour de vrai, étape par étape."},
   {title:"Tourne autour de ta ville", target:".hud-cam", pos:"bottom",
    text:"Glisse ton doigt (ou ta souris) sur le terrain pour tourner autour, pince avec deux doigts pour zoomer. Les boutons en haut à droite servent aussi à zoomer et à recentrer la vue. Le bouton rond en haut active le mode caméra : tu tournes sans construire.",
@@ -5988,6 +6972,11 @@ var TUTO_STEPS=[
   {title:"Les habitants arrivent !", target:"#statPop", pos:"bottom",
    text:"Regarde le compteur d'habitants en haut : dès qu'une maison est posée, une famille s'y installe et se promène dans tes rues. Les enfants vont à l'école, les grands au travail et aux courses. Garde-les heureux : parc, école, arbres, travail, eau et électricité.",
    action:"Regarde tes habitants se promener, puis touche Suivant."},
+  {title:"Une animalerie et des animaux", target:'.tool[data-tool="petShop"]', pos:"top", tool:"petShop",
+   text:"Dans l'onglet Ville, pose une animalerie bien espacée, puis touche-la : un menu s'ouvre avec les prix. Adopte un chien (promené en laisse par un habitant), un chat, un lapin qui bondit, un canard qui nage sur la rivière, un perroquet qui vole, une chèvre, un cheval ou une vache près des champs. Chaque animal reçoit un nom rigolo, vit pour de vrai dans ta ville et donne du bonheur en plus. Tu peux aussi rouvrir le menu avec le bouton Adopter ou depuis le Menu du maire.",
+   action:"À toi : pose l'animalerie, touche-la et adopte ton premier animal. Sinon, Suivant.",
+   base:function(){ return state.pets.length; },
+   check:function(b){ return state.pets.length>b; }},
   {title:"Les machines modifient le terrain", target:'.tool[data-tool="excavator"]', pos:"top", tool:"excavator",
    text:"Dans l'onglet Machines, tu paies de vraies machines de chantier qui travaillent une grande zone en un seul coup : règle la taille Petit, Grand ou Énorme, même prix, et l'aperçu te montre la zone. La pelleteuse creuse, le camion fait une colline, la niveleuse aplanit, la drague crée un beau lac lisse d'un coup (et fusionne les lacs proches), le remblai comble l'eau en grande plage. La machine vient travailler devant tes yeux !",
    action:"À toi si tu veux : choisis la taille de zone, puis touche le terrain pour lancer un chantier. Sinon, Suivant.",
@@ -6120,6 +7109,8 @@ refreshDikes();
 resizeStage();
 updateCamera(1);
 syncAgents();
+syncAnimals();
+renderAnimalSummary();
 lastDayReport={pop:state.pop};
 if(hadSave&&sim.c.total>0){
   addJournal(state.christmas
@@ -6127,7 +7118,7 @@ if(hadSave&&sim.c.total>0){
     : "Bon retour à "+state.name+" : la ville a continué de vivre.");
   if(state.tutorialDone) setTimeout(function(){ toast("Bon retour à "+state.name+" ! Pose des maisons, les habitants arrivent tout de suite.",3400); },600);
 }else{
-  addJournal("Bienvenue, maire ! Immense terrain dégagé, rivière, lac et collines. Chaque bâtiment garde son jardin : rien n'est collé.");
+  addJournal("Bienvenue, maire ! Immense terrain dégagé, rivière, lac et collines. Des canards nagent déjà, une vache et un cheval broutent près du champ. Chaque bâtiment garde son jardin : rien n'est collé.");
 }
 if(!state.tutorialDone){
   setTimeout(startTutorial,750);
