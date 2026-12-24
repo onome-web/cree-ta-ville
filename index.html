@@ -214,6 +214,11 @@
   .tool[data-tool="bulldozer"] .price{color:#b23a2a}
   .tool[data-tool="bulldozer"].selected{outline-color:#b23a2a}
   .tool.machine{border-color:rgba(154,100,16,.45)}
+  .tool-cat[data-cat="noel"]{color:#c2507a}
+  .tool-cat[data-cat="noel"].on{background:linear-gradient(135deg,#ffe0ec,#d9f6df);color:#8a3a5c}
+  .tool.xmas-toggle{background:linear-gradient(150deg,#ffe0ec,#d9f6df) !important;border-color:rgba(194,80,122,.45)}
+  .tool.xmas-toggle .price{color:#8a3a5c;font-weight:900}
+  .act.xmas{background:linear-gradient(135deg,#ff9ec4,#5ec98a);border-color:transparent;color:#fff}
   .tool.machine .price{color:#9a6410;font-weight:900}
   body.powerful .tool:hover{transform:translateY(-5px) scale(1.04)}
   body.night .tool{border-color:rgba(255,255,255,.22);color:#4a3f5c}
@@ -537,6 +542,10 @@
       <svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z" fill="#d9a441" stroke="#574b6e" stroke-width="1.7" stroke-linejoin="round"/></svg>
       <span>Déclencher un événement surprise</span>
     </button>
+    <button class="act xmas" id="btnChristmasDrawer" type="button" style="grid-column:span 2" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M12 2.5 15 8l6 .8-4.4 4.1 1.1 6L12 16l-5.7 2.9 1.1-6L3 8.8 9 8Z" fill="#ffd166" stroke="#574b6e" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span id="christmasDrawerLbl">Lancer l'événement de Noël</span>
+    </button>
     <button class="act" id="btnTutorial" type="button" style="grid-column:span 2">
       <svg viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l7.5-3.9V17" fill="none" stroke="#574b6e" stroke-width="2" stroke-linejoin="round"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5" fill="none" stroke="#574b6e" stroke-width="2" stroke-linecap="round"/></svg>
       <span>Revoir le tutoriel guidé</span>
@@ -648,6 +657,8 @@ var TOOLS=[
   {id:"hospital", name:"Hôpital",     cost:550, color:"#8fd694", desc:"Ambulances, bonheur +"},
   {id:"road",     name:"Route",       cost:20,  color:"#9a8fb8", desc:"Voitures · pont seulement sur l'eau, entre deux berges"},
   {id:"tree",     name:"Arbre",       cost:10,  color:"#57b87a", desc:"Bonheur +, air pur"},
+  {id:"xmasTree", name:"Sapin géant", cost:250, color:"#3fae7c", desc:"Noël : bonheur +++, guirlandes lumineuses"},
+  {id:"xmasMarket",name:"Marché de Noël",cost:350,color:"#ff8fb3",desc:"Noël : chalets, revenus +, bonheur ++"},
   {id:"excavator",name:"Pelleteuse",  cost:60,  color:"#ffc24d", desc:"Creuse une grande zone d'un coup"},
   {id:"dumptruck",name:"Camion",      cost:80,  color:"#ffb26b", desc:"Grande colline d'un coup"},
   {id:"grader",   name:"Niveleuse",   cost:50,  color:"#8fd694", desc:"Aplanit une grande zone d'un coup"},
@@ -665,10 +676,10 @@ var BRUSH_SIZES=[
 ];
 function brushRadius(){ return BRUSH_SIZES[clamp(state.brush||0,0,BRUSH_SIZES.length-1)].r; }
 var CAPACITY={house:4,building:18};
-var JOBS={shop:8,school:10,stadium:14,wind:2,water:2,police:12,fire:12,hospital:16};
-var POWER_USE={house:1,building:4,shop:2,school:3,stadium:6,water:1,police:3,fire:3,hospital:5};
-var WATER_USE={house:1,building:4,shop:2,school:3,stadium:5,park:1,police:2,fire:4,hospital:5};
-var UPKEEP={house:0.4,building:2,shop:2,school:6,park:1.5,stadium:9,wind:3,water:3,road:0.15,tree:0.05,police:7,fire:7,hospital:10};
+var JOBS={shop:8,school:10,stadium:14,wind:2,water:2,police:12,fire:12,hospital:16,xmasMarket:6};
+var POWER_USE={house:1,building:4,shop:2,school:3,stadium:6,water:1,police:3,fire:3,hospital:5,xmasTree:1,xmasMarket:2};
+var WATER_USE={house:1,building:4,shop:2,school:3,stadium:5,park:1,police:2,fire:4,hospital:5,xmasMarket:1};
+var UPKEEP={house:0.4,building:2,shop:2,school:6,park:1.5,stadium:9,wind:3,water:3,road:0.15,tree:0.05,police:7,fire:7,hospital:10,xmasTree:0.5,xmasMarket:3};
 var HOUSE_COLORS=["#fff1d6","#ffe0e6","#dff6e4","#fff6d9","#ffe8d1","#e6e0ff","#d9f2ff","#ffe9ec"];
 var ROOF_COLORS=["#ff8a75","#f78fb3","#a78bfa","#ffb26b","#5ec8c0","#7fb5e8","#ff9e9e"];
 var BUILDING_COLORS=["#ffe9d6","#d6ecff","#fff0c9","#d9f6df","#ffe0ea","#e6e0ff","#d9f6f2"];
@@ -684,7 +695,8 @@ var state={
   pop:0, happy:55, day:1, clock:8.2, speed:1,
   weather:"clair", weatherHours:5, temp:18,
   floodResist:0, safety:62, eventsWon:0, eventsLost:0, cleared:{}, tutorialDone:false,
-  heights:new Array(N).fill(0), lakes:{}, filled:{}, sand:{}, brush:1
+  heights:new Array(N).fill(0), lakes:{}, filled:{}, sand:{}, brush:1,
+  christmas:false /* événement de Noël optionnel : neige, guirlandes, clochettes, bonus */
 };
 var selected="house", undoStack=[], journal=[];
 var tutoFlags={placed:{},demolished:0,machine:0,camera:0};
@@ -692,7 +704,7 @@ var tutoFlags={placed:{},demolished:0,machine:0,camera:0};
    Aucun autre bâtiment dans les 8 cases voisines (routes, arbres et parcs restent
    autorisés dans la marge : ce sont le chemin, la verdure et le jardin). */
 var SPACED_TOOLS={house:true,building:true,shop:true,school:true,stadium:true,
-  wind:true,water:true,police:true,fire:true,hospital:true};
+  wind:true,water:true,police:true,fire:true,hospital:true,xmasTree:true,xmasMarket:true};
 function spacingBlock(i,type,grid){
   if(!SPACED_TOOLS[type]) return null;
   var g=grid||state.grid, x=i%COLS, y=Math.floor(i/COLS);
@@ -756,6 +768,7 @@ function load(){
     if(typeof s.eventsWon==="number") state.eventsWon=s.eventsWon;
     if(typeof s.eventsLost==="number") state.eventsLost=s.eventsLost;
     state.tutorialDone=s.tutorialDone===true;
+    state.christmas=s.christmas===true;
     if(typeof s.brush==="number") state.brush=clamp(Math.round(s.brush),0,2);
     state.heights=new Array(N).fill(0);
     if(Array.isArray(s.heights)) s.heights.forEach(function(v,idx){
@@ -824,7 +837,19 @@ var sfx={
   reverse:function(){ beep(1245,.11,"square",.055); beep(1245,.11,"square",.055,.24); beep(1245,.11,"square",.055,.48); },
   hydraulic:function(){ beep(420,.34,"sine",.045,0,760); beep(760,.3,"sine",.04,.4,430); },
   dump:function(){ beep(96,.4,"triangle",.13,0,52); beep(210,.18,"sawtooth",.05,.12,90); beep(150,.22,"triangle",.08,.3,70); },
-  dig:function(){ beep(140,.16,"sawtooth",.09,0,66); beep(90,.2,"square",.07,.16,48); }
+  dig:function(){ beep(140,.16,"sawtooth",.09,0,66); beep(90,.2,"square",.07,.16,48); },
+  christmas:function(){ /* Vive le vent, en clochettes douces */
+    var notes=[[659,0],[659,.16],[659,.32],[659,.56],[659,.72],[659,.88],[659,1.12],[784,1.28],[523,1.44],[587,1.6],[659,1.76],[698,2.08],[698,2.24],[698,2.4],[698,2.56],[659,2.72],[659,2.88],[659,3.04],[659,3.2],[587,3.36],[587,3.52],[659,3.68],[587,3.92],[784,4.08]];
+    notes.forEach(function(n){ beep(n[0],.34,"sine",.085,n[1]); beep(n[0]*2,.2,"sine",.028,n[1]); });
+  },
+  bells:function(){ /* petite pluie de clochettes, de temps en temps */
+    var scale=[1047,1175,1319,1568,1760,2093];
+    var base=Math.floor(Math.random()*3);
+    for(var k=0;k<4;k++){
+      var f=scale[Math.min(scale.length-1,base+Math.floor(Math.random()*3))];
+      beep(f,.5,"sine",.038,k*.22); beep(f*2,.3,"sine",.012,k*.22);
+    }
+  }
 };
 var rainNoise=null, rainGain=null;
 function setRainSound(level){
@@ -864,7 +889,7 @@ function addJournal(text){
 
 /* ================= simulation ================= */
 function counts(){
-  var c={house:0,building:0,shop:0,school:0,park:0,stadium:0,wind:0,water:0,road:0,tree:0,police:0,fire:0,hospital:0,total:0};
+  var c={house:0,building:0,shop:0,school:0,park:0,stadium:0,wind:0,water:0,road:0,tree:0,police:0,fire:0,hospital:0,xmasTree:0,xmasMarket:0,total:0};
   state.grid.forEach(function(v){ if(v){c[v]++;c.total++;} });
   return c;
 }
@@ -900,6 +925,9 @@ function computeSim(){
   state.heights.forEach(function(h){ if(h>maxLevel)maxLevel=h; });
   happy+=clamp(lakeCount*1.6,0,6)+clamp(sandCount*0.9,0,4);
   happy+=clamp(c.police*18/popRef,0,6)+clamp(c.fire*14/popRef,0,5);
+  /* Noël : le sapin et le marché rendent heureux, l'événement encore plus */
+  happy+=clamp(c.xmasTree*2.5,0,6)+clamp(c.xmasMarket*2.5,0,6);
+  if(state.christmas) happy+=6+clamp((c.xmasTree+c.xmasMarket)*2,0,8);
   /* pollution : bâtiments et voitures contre arbres et parcs */
   var pollution=clamp(18+c.building*4+c.shop*2.5+c.road*0.55+state.pop*0.16-c.tree*2.4-c.park*6-c.wind*2-Object.keys(state.lakes).length*0.6,0,100);
   if(state.pop>=10) happy-=Math.max(0,pollution-55)*0.22;
@@ -924,7 +952,9 @@ function computeSim(){
   if(happy<32) targetPop=Math.min(targetPop,state.pop*0.55);
   /* argent par jour */
   var taxes=state.pop*2.1*(0.65+state.happy/100*0.55);
-  var commerce=c.shop*16*(0.4+clamp(state.pop/60,0,1)) + c.stadium*14*clamp(state.pop/70,0,1);
+  var commerce=c.shop*16*(0.4+clamp(state.pop/60,0,1)) + c.stadium*14*clamp(state.pop/70,0,1)
+    + c.xmasMarket*14*(0.4+clamp(state.pop/60,0,1));
+  if(state.christmas) commerce+=c.xmasMarket*12+c.xmasTree*4+c.shop*4; /* les visiteurs dépensent au marché */
   var income=taxes+commerce;
   var balance=income-upkeep;
   var score=c.total===0?0:state.pop+c.total*2+Math.max(0,state.happy-40);
@@ -972,6 +1002,8 @@ function simStep(dtDays){
   sim=computeSim();
 }
 var EVENT_POOL=[
+  {test:function(s){return state.christmas&&s.c.xmasMarket>0&&state.pop>=10;}, run:function(){ var g=70+Math.round(state.pop*1.4); state.budget+=g; state.happy=clamp(state.happy+4,0,100); return "Soirée au marché de Noël : chocolat chaud, cadeaux et clochettes, +"+fmt(g)+" €."; }},
+  {test:function(s){return state.christmas&&s.c.xmasTree>0&&state.pop>=10;}, run:function(){ state.happy=clamp(state.happy+5,0,100); return "Tout le monde chante autour du sapin géant, la ville est magique."; }},
   {test:function(s){return s.c.shop>0&&state.pop>=15;}, run:function(){ var g=60+Math.round(state.pop*1.2); state.budget+=g; return "Jour de marché : les magasins ont bien vendu, +"+fmt(g)+" €."; }},
   {test:function(s){return s.c.stadium>0&&state.pop>=25;}, run:function(){ var g=120+Math.round(state.pop*1.5); state.budget+=g; state.happy=clamp(state.happy+4,0,100); return "Grand match au stade : ambiance de folie, +"+fmt(g)+" € de billets."; }},
   {test:function(s){return s.c.park>0&&state.pop>=12;}, run:function(){ state.happy=clamp(state.happy+5,0,100); return "Pique-nique géant au parc : tout le monde sourit."; }},
@@ -1042,6 +1074,9 @@ function toolIcon(id){
     case "grader": return '<svg viewBox="0 0 100 100"><path d="M10 58 L88 50" stroke="#7d9b76" stroke-width="8" stroke-linecap="round"/><rect x="38" y="24" width="24" height="26" rx="6" fill="#e0aa3e" '+ink+'/><rect x="44" y="30" width="13" height="13" rx="3" fill="#b8ccd4"/><path d="M44 72 L72 66 L76 82 L48 88Z" fill="#9aa2a8" '+ink+'/><circle cx="20" cy="70" r="10" fill="#333a40" '+ink+'/><circle cx="86" cy="64" r="10" fill="#333a40" '+ink+'/><circle cx="20" cy="70" r="4" fill="#c8c2b4"/><circle cx="86" cy="64" r="4" fill="#c8c2b4"/><path d="M6 92 h88" stroke="#a3a862" stroke-width="5" stroke-linecap="round"/></svg>';
     case "dredger": return '<svg viewBox="0 0 100 100"><path d="M12 66 h62 l-9 16 H22Z" fill="#4a7ba6" '+ink+'/><rect x="24" y="42" width="24" height="24" rx="5" fill="#e8e2d2" '+ink+'/><rect x="30" y="48" width="12" height="11" rx="3" fill="#b8ccd4"/><path d="M48 44 L78 20 L88 46" fill="none" stroke="#d9a441" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 46 v18" stroke="#6e7a82" stroke-width="6" stroke-linecap="round"/><path d="M6 90 q11-8 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#5d94b5" stroke-width="5" stroke-linecap="round"/></svg>';
     case "fill": return '<svg viewBox="0 0 100 100"><path d="M6 30 L54 22 L57 54 L10 56Z" fill="#c2a878" '+ink+'/><path d="M12 28 q15-12 32-3 q-16 6-32 3Z" fill="#e3cf9f" '+ink+'/><path d="M57 40 h17 l12 13 v7 H57Z" fill="#b9553a" '+ink+'/><path d="M63 44 h9 l8 9 H63Z" fill="#b8ccd4"/><circle cx="24" cy="68" r="10" fill="#333a40" '+ink+'/><circle cx="72" cy="68" r="10" fill="#333a40" '+ink+'/><path d="M14 84 q14-10 28 0 q14 8 28 0" fill="none" stroke="#d8c69c" stroke-width="7" stroke-linecap="round"/><path d="M70 84 q10-6 20 0" fill="none" stroke="#5d94b5" stroke-width="5" stroke-linecap="round"/></svg>';
+    case "xmasTree": return '<svg viewBox="0 0 100 100"><path d="M50 12 L74 46 H62 L82 72 H18 L38 46 H26Z" fill="#52703e" '+ink+'/><rect x="44" y="72" width="12" height="14" rx="3" fill="#7a5a40" '+ink+'/><path d="M50 3 l3.2 6.4 7 .9-5.1 4.9 1.3 7L50 19l-6.4 3.2 1.3-7L39.8 10.3l7-.9Z" fill="#e0aa3e" '+ink+'/><circle cx="40" cy="42" r="4.4" fill="#c9553e"/><circle cx="60" cy="50" r="4.4" fill="#e0aa3e"/><circle cx="46" cy="62" r="4.4" fill="#5d94b5"/><circle cx="64" cy="66" r="4" fill="#e8a2b8"/><circle cx="34" cy="66" r="4" fill="#e8a2b8"/><path d="M30 54 Q50 66 72 52" fill="none" stroke="#e0aa3e" stroke-width="3" stroke-linecap="round"/></svg>';
+    case "xmasMarket": return '<svg viewBox="0 0 100 100"><rect x="14" y="48" width="34" height="38" rx="5" fill="#c9a184" '+ink+'/><path d="M8 50 L31 30 L54 50Z" fill="#b9553a" '+ink+'/><rect x="54" y="52" width="32" height="34" rx="5" fill="#e8e0cc" '+ink+'/><path d="M49 54 L70 36 L91 54Z" fill="#3e7d74" '+ink+'/><path d="M14 60 h34 M54 64 h32" stroke="#f6f1e2" stroke-width="6" stroke-linecap="round"/><rect x="24" y="66" width="14" height="20" rx="3" fill="#333a40"/><circle cx="70" cy="74" r="6" fill="#e8a2b8" '+ink+'/><path d="M10 26 Q50 40 90 24" fill="none" stroke="#52703e" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="32" r="3.6" fill="#e0aa3e"/><circle cx="50" cy="35" r="3.6" fill="#c9553e"/><circle cx="72" cy="30" r="3.6" fill="#5d94b5"/></svg>';
+    case "christmasToggle": return '<svg viewBox="0 0 100 100"><g stroke="#5d94b5" stroke-width="6" stroke-linecap="round"><path d="M50 8v84M14 29l72 42M86 29L14 71"/><path d="M50 8l-10 12M50 8l10 12M50 92L40 80M50 92l10-12M14 29l16 1M14 29l7 14M86 71l-16-1M86 71l-7-14M86 29l-16 1M86 29l-7 14M14 71l16-1M14 71l7-14"/></g><circle cx="50" cy="50" r="9" fill="#e8a2b8" '+ink+'/></svg>';
     case "bulldozer": return '<svg viewBox="0 0 100 100"><path d="M18 78 L30 42 h33 l10 20" fill="#d9a441" '+ink+'/><rect x="38" y="23" width="25" height="23" rx="5" fill="#d9a441" '+ink+'/><rect x="43" y="28" width="15" height="13" rx="3" fill="#b8ccd4"/><path d="M73 62 L91 58 L91 84 L73 80 Z" fill="#9aa2a8" '+ink+'/><rect x="14" y="72" width="57" height="15" rx="7.5" fill="#333a40" '+ink+'/></svg>';
   }
   return "";
@@ -1058,9 +1093,27 @@ TOOLS.forEach(function(t){
   b.addEventListener("click",function(){ selectTool(t.id,true); });
   toolsEl.appendChild(b);
 });
+var xmasToggleBtn=document.createElement("button");
+xmasToggleBtn.type="button"; xmasToggleBtn.className="tool xmas-toggle";
+xmasToggleBtn.setAttribute("data-tool","christmasToggle");
+xmasToggleBtn.addEventListener("click",function(){ toggleChristmas(!state.christmas); });
+toolsEl.insertBefore(xmasToggleBtn,toolsEl.querySelector('[data-tool="bulldozer"]'));
+function updateChristmasButtons(){
+  var on=state.christmas;
+  xmasToggleBtn.setAttribute("aria-pressed",on?"true":"false");
+  xmasToggleBtn.setAttribute("aria-label",on?"Ranger Noël : arrêter la neige, les guirlandes et la musique":"Lancer l'événement de Noël : neige douce, guirlandes, clochettes, bonheur et revenus en plus");
+  xmasToggleBtn.innerHTML='<span class="t-ico">'+pastelIcon(toolIcon("christmasToggle"))+'</span><span>'
+    +(on?"Ranger Noël":"Lancer Noël")+'</span><span class="price">'
+    +(on?"Arrêter l'événement":"Neige + guirlandes")+'</span>';
+  var lbl=document.getElementById("christmasDrawerLbl");
+  if(lbl) lbl.textContent=on?"Ranger Noël (arrêter l'événement)":"Lancer l'événement de Noël";
+  var db=document.getElementById("btnChristmasDrawer");
+  if(db) db.setAttribute("aria-pressed",on?"true":"false");
+}
 var TOOL_CATS=[
   {id:"habiter",name:"Habiter",tools:["house","building","shop"]},
   {id:"ville",name:"Ville",tools:["school","park","stadium"]},
+  {id:"noel",name:"Noël",tools:["xmasTree","xmasMarket","christmasToggle"]},
   {id:"services",name:"Services",tools:["police","fire","hospital","wind","water"]},
   {id:"dehors",name:"Dehors",tools:["road","tree","bulldozer"]},
   {id:"machines",name:"Machines",tools:["excavator","dumptruck","grader","dredger","fill","bulldozer"]}
@@ -1078,7 +1131,7 @@ function setCat(id){
   });
   document.querySelectorAll(".tool").forEach(function(el){
     var tid=el.getAttribute("data-tool");
-    el.style.display=(tid==="bulldozer"||toolCat(tid)===id)?"flex":"none";
+    el.style.display=(tid==="bulldozer"||tid==="christmasToggle"?(tid==="bulldozer"||id==="noel"):toolCat(tid)===id)?"flex":"none";
   });
 }
 var toolCatsEl=document.getElementById("toolCats");
@@ -1202,7 +1255,7 @@ function refreshUI(){
     sim.capacity===0?"Aucun logement pour l'instant":sim.homeCov>0.92?"Ville pleine : construis des logements":sim.homeCov>0.55?"Les logements se remplissent":"Il reste de la place pour accueillir");
   document.querySelectorAll(".tool").forEach(function(el){
     var t=TOOL_BY_ID[el.getAttribute("data-tool")];
-    el.classList.toggle("cant",t.cost>state.budget);
+    if(t) el.classList.toggle("cant",t.cost>state.budget);
   });
   refreshSimRows();
   var alert="";
@@ -1236,6 +1289,7 @@ var MISSIONS=[
   {id:"m9",title:"Ville protégée",desc:"1 commissariat + 1 caserne de pompiers",reward:700,test:function(s){return s.c.police>=1&&s.c.fire>=1;}},
   {id:"m10",title:"Maire réactif",desc:"Gère bien 3 événements",reward:800,test:function(s){return state.eventsWon>=3;}},
   {id:"m11",title:"Paysagiste",desc:"Avec les Machines : crée un lac ou une colline",reward:400,test:function(s){return s.lakeCount>=1||s.maxLevel>=2;}},
+  {id:"m12",title:"Noël en ville",desc:"1 sapin géant + 1 marché de Noël (onglet Noël)",reward:500,test:function(s){return s.c.xmasTree>=1&&s.c.xmasMarket>=1;}},
   {id:"m6",title:"Grande métropole",desc:"Atteins 160 habitants",reward:1500,test:function(s){return state.pop>=160;}}
 ];
 function renderMissions(){
@@ -2300,6 +2354,174 @@ function buildTreeTile(i){
   }
   return g;
 }
+/* ===== Noël pastel : sapin géant, marché aux chalets, guirlandes ===== */
+var XMAS_BULB_COLORS=["#ff8fb3","#ffd166","#7fe0d4","#c3b2ff","#ff9e7a","#a8e063"];
+var XMAS_BULB_MATS=XMAS_BULB_COLORS.map(function(c){
+  return new THREE.MeshStandardMaterial({color:new THREE.Color(c),roughness:0.35,
+    emissive:new THREE.Color(c),emissiveIntensity:1.1});
+});
+var XMAS_STAR_MAT=new THREE.MeshStandardMaterial({color:0xffd166,roughness:0.3,
+  emissive:0xffb703,emissiveIntensity:1.2});
+var xmasGlowMat=new THREE.SpriteMaterial({map:glowTex,color:0xffe9a8,transparent:true,opacity:0.85,depthWrite:false});
+function xmasStar(parent,r,x,y,z){
+  var shape=new THREE.Shape();
+  for(var k=0;k<10;k++){
+    var a=Math.PI/2+k*Math.PI/5, rad=k%2?r*0.46:r;
+    var px=Math.cos(a)*rad, py=Math.sin(a)*rad;
+    if(k===0) shape.moveTo(px,py); else shape.lineTo(px,py);
+  }
+  shape.closePath();
+  var geo=new THREE.ExtrudeGeometry(shape,{depth:0.07,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.025,bevelSegments:1});
+  geo.translate(0,0,-0.035);
+  var m=addMesh(parent,geo,XMAS_STAR_MAT,x,y,z,false);
+  var glow=new THREE.Sprite(xmasGlowMat);
+  glow.scale.set(r*4.6,r*4.6,1); glow.position.set(x,y,z); parent.add(glow);
+  return m;
+}
+function xmasGift(parent,x,z,s,color,rot){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot||0; parent.add(g);
+  roundedWall(g,0.34*s,0.26*s,0.34*s,0.07,0,0.14*s,0,color);
+  box(g,0.36*s,0.07*s,0.1*s,0,0.29*s,0,"#fff6e8",0.03,false);
+  box(g,0.1*s,0.07*s,0.36*s,0,0.29*s,0,"#fff6e8",0.03,false);
+  ball(g,0.07*s,-0.07*s,0.36*s,0,"#ffd166",0.7);
+  ball(g,0.07*s,0.07*s,0.36*s,0,"#ffd166",0.7);
+  return g;
+}
+function xmasSnowman(parent,x,z,s,rot){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot||0; g.scale.setScalar(s||1); parent.add(g);
+  ball(g,0.3,0,0.26,0,"#ffffff",0.88);
+  ball(g,0.21,0,0.66,0,"#ffffff",0.92);
+  var nose=addMesh(g,new THREE.ConeGeometry(0.05,0.24,10),mat("#ff9e57",0.8),0,0.66,0.26,false);
+  nose.rotation.x=Math.PI/2;
+  ball(g,0.028,-0.07,0.73,0.18,"#4a3f5c"); ball(g,0.028,0.07,0.73,0.18,"#4a3f5c");
+  ball(g,0.045,-0.12,0.63,0.16,"#ffb3cd",0.7); ball(g,0.045,0.12,0.63,0.16,"#ffb3cd",0.7);
+  var scarf=addMesh(g,new THREE.TorusGeometry(0.17,0.055,8,20),mat("#ff8fb3",0.9),0,0.52,0,false);
+  scarf.rotation.x=Math.PI/2;
+  box(g,0.11,0.26,0.045,0.13,0.36,0.16,"#ff8fb3",0.02,false);
+  ball(g,0.035,0,0.36,0.27,"#4a3f5c"); ball(g,0.035,0,0.24,0.29,"#4a3f5c");
+  [-1,1].forEach(function(side){
+    var arm=addMesh(g,cylGeo(0.018,0.028,0.44,7),mat("#7a5a40",0.95),side*0.34,0.48,0,false);
+    arm.rotation.z=side*1.05;
+  });
+  return g;
+}
+/* guirlande locale : fil courbé + ampoules pastel qui scintillent */
+function xmasString(parent,pts,bulbR,seed){
+  var curve=new THREE.CatmullRomCurve3(pts);
+  addMesh(parent,new THREE.TubeGeometry(curve,20,0.014,6),mat("#2f7d5c",0.9),0,0,0,false);
+  var n=Math.max(5,Math.round(curve.getLength()/0.17));
+  for(var k=0;k<=n;k++){
+    var pt=curve.getPoint(k/n);
+    var b=ball(parent,bulbR||0.045,pt.x,pt.y-0.035,pt.z,XMAS_BULB_MATS[(k+(seed||0))%XMAS_BULB_MATS.length]);
+    b.castShadow=false;
+  }
+}
+function xmasSwag(parent,x1,y1,z1,x2,y2,z2,sag,seed){
+  var pts=[];
+  for(var k=0;k<=4;k++){
+    var t=k/4;
+    pts.push(new THREE.Vector3(lerp(x1,x2,t),lerp(y1,y2,t)-Math.sin(t*Math.PI)*(sag||0.22),lerp(z1,z2,t)));
+  }
+  xmasString(parent,pts,0.045,seed);
+}
+function buildXmasTree(i){
+  var g=new THREE.Group();
+  blobPatch(g,1.02,0.98,"#fff0f4",0,0,i+401,0.04); /* tapis de neige */
+  pathStones(g,0,1.0,0,0.55,i+403);
+  fenceLine(g,-0.95,0.9,-0.36,0.9,"#f6e8ee");
+  fenceLine(g,0.36,0.9,0.95,0.9,"#f6e8ee");
+  addMesh(g,cylGeo(0.13,0.2,0.55,12),mat("#8a6248",0.95),0,0.28,0,true);
+  var pot=addMesh(g,cylGeo(0.42,0.32,0.42,18),mat("#ff8a75",0.9),0,0.21,0,true);
+  var rim2=addMesh(g,new THREE.TorusGeometry(0.42,0.06,8,22),mat("#fff6e8",0.9),0,0.42,0,false);
+  rim2.rotation.x=Math.PI/2;
+  /* quatre étages de pâte à modeler verte, de plus en plus petits : un vrai géant */
+  var tiers=[
+    {r:1.0,y:0.42,h:1.05,c:"#3fae7c"},{r:0.8,y:1.18,h:0.95,c:"#57b87a"},
+    {r:0.58,y:1.86,h:0.85,c:"#45b58f"},{r:0.37,y:2.46,h:0.8,c:"#5ec98a"}
+  ];
+  tiers.forEach(function(tier,ti){
+    lathe(g,[[0.03,0],[tier.r*0.92,0.05],[tier.r,tier.h*0.3],[tier.r*0.72,tier.h*0.68],
+      [tier.r*0.4,tier.h*0.92],[0.03,tier.h]],tier.c,0,tier.y,0,22);
+    /* neige posée sur les branches */
+    for(var sn=0;sn<6;sn++){
+      var sa=hash(i+ti*17+sn*7)*Math.PI*2;
+      var cap=ball(g,0.13+hash(i+sn+ti)*0.07,Math.cos(sa)*tier.r*0.78,
+        tier.y+tier.h*(0.3+hash(i+sn*3+ti)*0.3),Math.sin(sa)*tier.r*0.78,"#ffffff",0.42);
+      cap.castShadow=false;
+    }
+    /* boules pastel */
+    for(var ob=0;ob<7;ob++){
+      var oa=hash(i+ti*23+ob*11)*Math.PI*2, oy=tier.y+tier.h*(0.22+hash(i+ob*5+ti)*0.5);
+      var orad=tier.r*(1-(oy-tier.y)/tier.h*0.62);
+      ball(g,0.075,Math.cos(oa)*orad,oy,Math.sin(oa)*orad,
+        pick(["#ff8fb3","#ffd166","#7fe0d4","#c3b2ff","#ff9e7a"],i+ob+ti*3));
+    }
+  });
+  /* guirlande en spirale tout autour du sapin */
+  var spiral=[];
+  for(var sp=0;sp<=26;sp++){
+    var st=sp/26, sang=st*Math.PI*5.2+0.6;
+    var srad=1.02-st*0.68;
+    spiral.push(new THREE.Vector3(Math.cos(sang)*srad,0.72+st*2.35,Math.sin(sang)*srad));
+  }
+  xmasString(g,spiral,0.052,i);
+  xmasStar(g,0.3,0,3.42,0);
+  xmasGift(g,-0.78,0.62,1,"#ff8fb3",0.4);
+  xmasGift(g,0.8,0.55,0.85,"#7fe0d4",-0.3);
+  xmasGift(g,0.62,0.88,0.65,"#c3b2ff",0.9);
+  xmasGift(g,-0.55,0.9,0.6,"#ffd166",-0.7);
+  xmasSnowman(g,-0.82,-0.35,0.95,0.5);
+  makeLamp(g,0.9,-0.55);
+  bush(g,-0.85,0.15,0.8,"#a8e0c0"); bush(g,0.88,0.1,0.75,"#a8e0c0");
+  return g;
+}
+function xmasChalet(parent,x,z,rot,roofColor,seed){
+  var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; parent.add(g);
+  roundedWall(g,0.8,0.62,0.62,0.14,0,0.36,0,"#ffe3c2");
+  roofMesh(g,0.98,0.4,0.8,0,0.66,0,roofColor,0.18);
+  roofMesh(g,1.0,0.42,0.82,0,0.72,0,"#ffffff",0.2); /* toit enneigé */
+  awning(g,0,0.56,0.36,0.78,roofColor);
+  box(g,0.72,0.1,0.3,0,0.3,0.42,"#b98a63",0.03,true); /* comptoir */
+  archWindow(g,0,0.3,0.33,0.5,0.34,0);
+  for(var k=0;k<4;k++)
+    ball(g,0.06,-0.26+k*0.17,0.42,0.44,pick(["#ff8fb3","#ffd166","#7fe0d4","#ff9e7a","#c3b2ff"],seed+k));
+  xmasSwag(g,-0.42,0.72,0.4,0.42,0.72,0.4,0.13,seed);
+  ball(g,0.09,-0.48,0.09,0.4,"#ffffff",0.7); ball(g,0.07,0.48,0.07,0.38,"#ffffff",0.7);
+  return g;
+}
+function buildXmasMarket(i){
+  var g=new THREE.Group();
+  blobPatch(g,1.02,0.98,"#fff0f4",0,0,i+411,0.04);
+  pathStones(g,0,1.0,0,0.45,i+413);
+  xmasChalet(g,-0.6,-0.48,0.32,"#ff8a75",i+1);
+  xmasChalet(g,0.6,-0.48,-0.32,"#3ec6c9",i+7);
+  xmasChalet(g,-0.68,0.42,1.05,"#a78bfa",i+13);
+  xmasChalet(g,0.68,0.42,-1.05,"#ff8fb3",i+19);
+  signBoard(g,"NOËL","#c2507a",0,1.28,-0.72,0.95,i);
+  addMesh(g,cylGeo(0.035,0.045,1.15,9),mat("#8a6248",0.9),-0.42,0.58,-0.74,false);
+  addMesh(g,cylGeo(0.035,0.045,1.15,9),mat("#8a6248",0.9),0.42,0.58,-0.74,false);
+  /* mini-sapin au centre de la place */
+  addMesh(g,cylGeo(0.07,0.11,0.3,10),mat("#8a6248",0.95),0,0.15,-0.05,true);
+  lathe(g,[[0.02,0],[0.42,0.05],[0.46,0.3],[0.3,0.66],[0.14,0.95],[0.02,1.12]],"#45b58f",0,0.26,-0.05,20);
+  var mini=[];
+  for(var sp=0;sp<=12;sp++){
+    var st=sp/12, sang=st*Math.PI*4+0.4, srad=0.46-st*0.3;
+    mini.push(new THREE.Vector3(Math.cos(sang)*srad,0.45+st*0.8,-0.05+Math.sin(sang)*srad));
+  }
+  xmasString(g,mini,0.042,i+3);
+  xmasStar(g,0.16,0,1.5,-0.05);
+  /* guirlandes tendues entre les chalets, au-dessus de la place */
+  xmasSwag(g,-0.6,1.12,-0.42,0.6,1.12,-0.42,0.2,i+21);
+  xmasSwag(g,-0.66,1.05,0.4,0.66,1.05,0.4,0.2,i+27);
+  xmasSwag(g,-0.62,1.1,-0.45,-0.66,1.05,0.4,0.16,i+31);
+  xmasSwag(g,0.62,1.1,-0.45,0.66,1.05,0.4,0.16,i+37);
+  xmasGift(g,-0.3,0.78,0.8,"#ffd166",0.3);
+  xmasGift(g,0.34,0.82,0.65,"#ff8fb3",-0.5);
+  xmasSnowman(g,0.88,-0.05,0.8,-0.6);
+  makeLamp(g,-0.9,-0.05);
+  return g;
+}
+
 function buildBulldozerGhost(){
   var g=new THREE.Group();
   [-0.42,0.42].forEach(function(pz){
@@ -2323,7 +2545,8 @@ function buildBulldozerGhost(){
   return g;
 }
 var BUILDERS={house:buildHouse,building:buildBuilding,shop:buildShop,school:buildSchool,park:buildPark,
-  stadium:buildStadium,wind:buildWind,water:buildWater,police:buildPolice,fire:buildFire,hospital:buildHospital,road:buildRoad,tree:buildTreeTile};
+  stadium:buildStadium,wind:buildWind,water:buildWater,police:buildPolice,fire:buildFire,hospital:buildHospital,road:buildRoad,tree:buildTreeTile,
+  xmasTree:buildXmasTree,xmasMarket:buildXmasMarket};
 function buildObject(type,i){
   if(type==="bulldozer") return mergeStatic(buildBulldozerGhost());
   if(MACHINE_TOOLS[type]) return buildMachineModel(type);
@@ -2971,7 +3194,7 @@ function addGardenMargin(g,v,i){
   flowerDots(g,1.2,-0.84,0.3,5,i+323);
   /* allée de pierres qui traverse le jardin jusqu'au chemin */
   pathStones(g,0,1.52,0,1.02,i+331);
-  if(v==="shop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium")
+  if(v==="shop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium"||v==="xmasMarket")
     makeLamp(g,1.3,1.3);
   if(v==="house"&&hash(i+337)>0.45) makeLamp(g,-1.3,1.3);
 }
@@ -3019,6 +3242,143 @@ function refreshRoadsAround(i){
     if(state.grid[j]==="road"&&j!==i) setTileObject(j,false);
   });
 }
+
+/* ===== événement de Noël : guirlandes partout, neige douce, clochettes ===== */
+var christmasGroup=new THREE.Group(); scene.add(christmasGroup);
+christmasGroup.visible=false;
+var christmasPointsMats=[];
+var GARLAND_H={house:1.12,building:2.35,shop:1.22,school:1.12,police:1.22,fire:1.16,
+  hospital:1.56,stadium:0.92,wind:0.7,water:0.7};
+function refreshChristmasDecor(){
+  while(christmasGroup.children.length) christmasGroup.remove(christmasGroup.children[0]);
+  christmasPointsMats=[];
+  if(!state.christmas){ christmasGroup.visible=false; return; }
+  var bulbPts=[], bulbCols=[], linePts=[];
+  var palette=XMAS_BULB_COLORS.map(function(c){ return new THREE.Color(c); });
+  var bulbIdx=0;
+  function bulb(x,y,z){
+    bulbPts.push(x,y,z);
+    var c=palette[bulbIdx++%palette.length];
+    bulbCols.push(c.r,c.g,c.b);
+  }
+  function swag(x1,y1,z1,x2,y2,z2,sag){
+    var prev=null;
+    for(var k=0;k<=8;k++){
+      var t=k/8;
+      var px=lerp(x1,x2,t), py=lerp(y1,y2,t)-Math.sin(t*Math.PI)*sag, pz=lerp(z1,z2,t);
+      bulb(px,py-0.04,pz);
+      if(prev) linePts.push(prev[0],prev[1],prev[2],px,py,pz);
+      prev=[px,py,pz];
+    }
+  }
+  function lampGarland(cx,baseY,cz){
+    var prev=null;
+    for(var k=0;k<=6;k++){
+      var a=k*1.15, px=cx+Math.cos(a)*0.1, py=baseY+0.22+k*0.13, pz=cz+Math.sin(a)*0.1;
+      bulb(px,py,pz);
+      if(prev) linePts.push(prev[0],prev[1],prev[2],px,py,pz);
+      prev=[px,py,pz];
+    }
+    bulb(cx+0.4,baseY+1.12,cz); /* l'ampoule du lampadaire devient une boule de Noël */
+  }
+  state.grid.forEach(function(v,i){
+    if(!v) return;
+    var p=tilePos(i);
+    var baseY=(v==="road"&&isWaterTile(i))?0.3:tileSurfaceY(i)+0.02;
+    if(GARLAND_H[v]){
+      var h=baseY+GARLAND_H[v];
+      swag(p.x-0.8,h,p.z+0.95,p.x+0.8,h,p.z+0.95,0.26);
+      swag(p.x-0.8,h,p.z+0.95,p.x-0.95,h-0.12,p.z+0.1,0.18);
+      swag(p.x+0.8,h,p.z+0.95,p.x+0.95,h-0.12,p.z+0.1,0.18);
+      if(v==="house"||v==="shop"||v==="school"||v==="hospital"){
+        for(var wk=0;wk<8;wk++){
+          var wa=wk/8*Math.PI*2;
+          bulb(p.x+Math.cos(wa)*0.17,h-0.52+Math.sin(wa)*0.17,p.z+0.98);
+        }
+      }
+    }
+    /* lampadaire du jardin (même emplacement que dans addGardenMargin) */
+    if(v==="shop"||v==="school"||v==="police"||v==="fire"||v==="hospital"||v==="building"||v==="stadium"||v==="xmasMarket")
+      lampGarland(p.x+1.3,baseY,p.z+1.3);
+    if(v==="house"&&hash(i+337)>0.45) lampGarland(p.x-1.3,baseY,p.z+1.3);
+    if(v==="park") lampGarland(p.x+0.86,baseY,p.z+0.86);
+    if(v==="building") lampGarland(p.x+0.84,baseY,p.z+0.84);
+    if(v==="shop") lampGarland(p.x-0.86,baseY,p.z+0.8);
+    if(v==="police"||v==="hospital") lampGarland(p.x+0.86,baseY,p.z+0.8);
+    if(v==="fire") lampGarland(p.x-0.88,baseY,p.z+0.8);
+    if(v==="xmasTree") lampGarland(p.x+0.9,baseY,p.z-0.55);
+    if(v==="xmasMarket") lampGarland(p.x-0.9,baseY,p.z-0.05);
+    if(v==="road"){
+      if(isWaterTile(i)){
+        var vert=bridgeAxis(i).vertical;
+        lampGarland(p.x+(vert?-0.6:-0.92),baseY,p.z+(vert?0.92:-0.6));
+      }else if(hash(i+99)>(isPhone?0.72:0.34)){
+        lampGarland(p.x+0.86,baseY,p.z-0.86);
+      }
+    }
+  });
+  if(bulbPts.length){
+    /* deux couches qui scintillent en alternance, un seul dessin chacune */
+    for(var layer=0;layer<2;layer++){
+      var pos=[], col=[];
+      for(var bi=layer;bi<bulbPts.length/3;bi+=2){
+        pos.push(bulbPts[bi*3],bulbPts[bi*3+1],bulbPts[bi*3+2]);
+        col.push(bulbCols[bi*3],bulbCols[bi*3+1],bulbCols[bi*3+2]);
+      }
+      var geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+      var mtl=new THREE.PointsMaterial({size:isPhone?0.36:0.32,map:glowTex,transparent:true,
+        depthWrite:false,vertexColors:true,opacity:0.95});
+      christmasPointsMats.push(mtl);
+      var pts=new THREE.Points(geo,mtl);
+      pts.frustumCulled=false;
+      christmasGroup.add(pts);
+    }
+    var lineGeo=new THREE.BufferGeometry();
+    lineGeo.setAttribute("position",new THREE.Float32BufferAttribute(linePts,3));
+    christmasGroup.add(new THREE.LineSegments(lineGeo,
+      new THREE.LineBasicMaterial({color:0x2f7d5c,transparent:true,opacity:0.75})));
+  }
+  christmasGroup.visible=true;
+}
+var xmasMusicTimer=null;
+function scheduleXmasBells(){
+  if(xmasMusicTimer){ clearInterval(xmasMusicTimer); xmasMusicTimer=null; }
+  if(!state.christmas) return;
+  xmasMusicTimer=setInterval(function(){
+    if(state.christmas&&state.sound&&audioCtx&&!document.hidden) sfx.bells();
+  },7500);
+}
+function toggleChristmas(on){
+  state.christmas=!!on;
+  updateChristmasButtons();
+  refreshChristmasDecor();
+  refreshWeatherChip();
+  refreshUI();
+  save(true);
+  scheduleXmasBells();
+  if(state.christmas){
+    sfx.christmas(); vibrate([40,60,40,60,90]);
+    confetti(powerful?110:60);
+    var spots=tilesOf("xmasMarket").concat(tilesOf("xmasTree"));
+    if(spots.length) gatherPeople(spots[0],Math.min(10,people.length));
+    var c=counts();
+    var msg=(c.xmasTree||c.xmasMarket)
+      ? "Noël est lancé à "+state.name+" ! Neige douce, guirlandes partout, clochettes, bonheur et revenus en plus. Les habitants filent au marché."
+      : "Noël est lancé à "+state.name+" ! Neige douce et guirlandes partout. Pose un sapin géant et un marché de Noël (onglet Noël) pour la fête complète.";
+    toast(msg,4600);
+    addJournal("Événement de Noël lancé : neige douce, guirlandes sur les bâtiments et les lampadaires, bonheur et revenus en plus.");
+  }else{
+    sfx.select(); vibrate(25);
+    toast("Noël est rangé : la neige, les guirlandes et les clochettes s'arrêtent. Ton sapin et ton marché restent en place, tu pourras relancer la fête quand tu veux.",4200);
+    addJournal("Noël rangé : retour à la vie normale, sapin et marché gardés en souvenir.");
+  }
+}
+document.getElementById("btnChristmasDrawer").addEventListener("click",function(){
+  setDrawer(false);
+  toggleChristmas(!state.christmas);
+});
 
 /* particules bonbon */
 var particles=[];
@@ -3404,6 +3764,12 @@ var serviceFleet={
 function pickRoutineGoal(p){
   var h=state.clock, schools=tilesOf("school"), parks=tilesOf("park"), shops=tilesOf("shop");
   var target=-1, kind="";
+  if(state.christmas){
+    var xmasSpots=tilesOf("xmasMarket").concat(tilesOf("xmasTree"));
+    if(xmasSpots.length&&Math.random()<0.6){
+      target=xmasSpots[Math.floor(Math.random()*xmasSpots.length)]; kind="Noël";
+    }
+  }
   if(p.child){
     if(h>=7&&h<9.2&&schools.length){ target=schools[Math.floor(Math.random()*schools.length)]; kind="école"; }
     else if(h>=15.5&&h<18.5&&parks.length){ target=parks[Math.floor(Math.random()*parks.length)]; kind="jeu"; }
@@ -3602,6 +3968,7 @@ var WEATHERS={
 var SEASONS=["printemps","été","automne","hiver"];
 function season(){ return SEASONS[Math.floor((state.day-1)/7)%4]; }
 var weatherBlend={rain:0,cloud:0.25,sun:1,fog:0,snow:0};
+var xmasSnowBlend=0; /* neige douce de l'événement de Noël, fondu en douceur */
 var lightningT=0, nextLightning=4;
 function weatherTick(dtHours){
   state.weatherHours-=dtHours;
@@ -3645,9 +4012,13 @@ function setWeather(w,hours,announce){
 }
 function refreshWeatherChip(){
   var w=WEATHERS[state.weather]||WEATHERS.clair;
-  document.getElementById("weatherIco").innerHTML=w.icon;
-  document.getElementById("weatherName").textContent=w.name+" · "+Math.round(state.temp)+" °C";
-  document.getElementById("weatherSub").textContent=season()+" · jour "+state.day;
+  document.getElementById("weatherIco").innerHTML=state.christmas?WEATHERS.neige.icon:w.icon;
+  document.getElementById("weatherName").textContent=
+    state.christmas&&(state.weather==="clair"||state.weather==="nuageux"||state.weather==="brouillard")
+      ? "Neige de Noël"
+      : w.name+" · "+Math.round(state.temp)+" °C";
+  document.getElementById("weatherSub").textContent=
+    (state.christmas?"Noël en ville · ":"")+season()+" · jour "+state.day;
 }
 /* pluie et neige en particules */
 var precipCount=powerful?1100:isPhone?550:800;
@@ -3671,14 +4042,16 @@ function updateWeatherVisual(dt,time){
   weatherBlend.sun+=(target.sun-weatherBlend.sun)*k;
   weatherBlend.fog+=(target.fog-weatherBlend.fog)*k;
   weatherBlend.snow+=(((state.weather==="neige")?1:0)-weatherBlend.snow)*(1-Math.exp(-0.22*dt));
-  var snowing=state.weather==="neige";
-  var level=snowing?0.85:weatherBlend.rain;
+  xmasSnowBlend+=((state.christmas?1:0)-xmasSnowBlend)*(1-Math.exp(-0.35*dt));
+  var raining=state.weather==="pluie"||state.weather==="orage";
+  var snowing=state.weather==="neige"||(xmasSnowBlend>0.04&&!raining);
+  var level=state.weather==="neige"?0.85:snowing?xmasSnowBlend*0.55:weatherBlend.rain;
   precipMat.opacity=level*(snowing?0.95:0.62);
   precipMat.color.set(snowing?0xffffff:0xaacfe8);
   precipMat.size=snowing?0.24:0.15;
   precip.visible=level>0.03;
   if(precip.visible&&!reducedMotion){
-    var fall=snowing?2.4:17, drift=snowing?Math.sin(time*0.9)*1.4:2.2;
+    var fall=snowing?(state.weather==="neige"?2.4:1.7):17, drift=snowing?Math.sin(time*0.9)*1.4:2.2;
     var arr=precipGeo.attributes.position.array;
     for(var i=0;i<precipCount;i++){
       arr[i*3+1]-=fall*dt*(0.75+((i*37)%10)/22);
@@ -3688,7 +4061,10 @@ function updateWeatherVisual(dt,time){
     }
     precipGeo.attributes.position.needsUpdate=true;
   }
-  if(snowCover){ snowCover.material.opacity=weatherBlend.snow*0.82; snowCover.visible=weatherBlend.snow>0.04; }
+  if(snowCover){
+    var cover=Math.max(weatherBlend.snow*0.82,xmasSnowBlend*0.5);
+    snowCover.material.opacity=cover; snowCover.visible=cover>0.04;
+  }
   waterMat.color.set(state.weather==="orage"||state.weather==="pluie"?0x2e5f7d:0x3d7d9e);
   /* écume de la rivière : le courant s'accélère sous la pluie */
   var flow=0.35+weatherBlend.rain*1.5;
@@ -3709,7 +4085,7 @@ function updateWeatherVisual(dt,time){
   }
   if(waterTex&&!reducedMotion) waterTex.offset.y-=dt*(0.05+weatherBlend.rain*0.2);
   updateMergedUniforms(dt,time);
-  setRainSound(state.sound?weatherBlend.rain:0);
+  setRainSound(state.sound&&!(state.christmas&&!raining)?weatherBlend.rain:0);
   refreshWeatherChipThrottled(time);
 }
 var lastChipRefresh=0;
@@ -3767,6 +4143,7 @@ function snapshot(){
 }
 var strokeSnapshotted=false;
 function afterChange(pulseId){
+  if(state.christmas) refreshChristmasDecor();
   refreshUI(); pulseStat(pulseId); save(true); syncAgents(); checkMissions();
   var t=ghostTile; clearGhost(); if(t>=0) showGhost(t);
 }
@@ -3884,6 +4261,19 @@ function tryPlace(i,isDrag){
   if(selected==="police") toast("Commissariat ouvert : la police patrouille et arrête les voleurs plus vite.");
   if(selected==="fire") toast("Caserne prête : les pompiers interviennent sur les incendies et les inondations.");
   if(selected==="hospital") toast("Hôpital ouvert : les ambulances veillent sur les habitants.");
+  if(selected==="xmasTree"||selected==="xmasMarket"){
+    if(state.christmas){
+      gatherPeople(i,Math.min(8,people.length));
+      toast(selected==="xmasTree"
+        ? "Sapin géant illuminé ! Les habitants viennent l'admirer, bonheur en plus."
+        : "Marché de Noël ouvert ! Chalets, cadeaux et chocolat chaud : les habitants arrivent et les revenus grimpent.",3800);
+    }else{
+      toast(selected==="xmasTree"
+        ? "Sapin géant planté et décoré ! Touche « Lancer Noël » dans l'onglet Noël pour la neige, les guirlandes partout et les clochettes."
+        : "Marché de Noël installé ! Touche « Lancer Noël » dans l'onglet Noël pour la neige, les guirlandes partout et les clochettes.",4200);
+    }
+    sfx.bells();
+  }
   if(selected==="wind") toast("Éolienne en marche : elle alimente 75 points d'électricité.");
   if(selected==="water") toast("Château d'eau prêt : il alimente 75 points d'eau.");
   return true;
@@ -4252,6 +4642,7 @@ function finishMachineJob(job){
   machineJob=null;
   burst(job.tile,TOOL_BY_ID[job.tool].color,powerful?22:13);
   sfx.place(); vibrate([35,50,35]);
+  if(state.christmas) refreshChristmasDecor();
   refreshUI(); save(true); syncAgents(); checkMissions();
   toast(job.chk.result,3400);
   if((job.chk.lakeTiles&&job.chk.lakeTiles.length)||(job.chk.fillTiles&&job.chk.fillTiles.length)||job.toLevels[job.tile]>=2)
@@ -5274,6 +5665,17 @@ function animate(now){
     }
     updateAgents(dt,elapsed);
     updateMachines(dt,elapsed);
+    /* Noël : ampoules et guirlandes scintillent en alternance */
+    var xmasGlow=reducedMotion?1:0.85+0.5*Math.sin(elapsed*3.4);
+    XMAS_BULB_MATS.forEach(function(m,k){
+      m.emissiveIntensity=reducedMotion?1.1:(0.85+0.55*Math.sin(elapsed*3.4+k*1.7))*(state.christmas||nightFactor>0.3?1.25:0.8);
+    });
+    XMAS_STAR_MAT.emissiveIntensity=1.1+0.5*(reducedMotion?0:Math.sin(elapsed*2.6));
+    xmasGlowMat.opacity=0.65+0.3*(reducedMotion?0:Math.sin(elapsed*2.6));
+    if(christmasPointsMats.length===2){
+      christmasPointsMats[0].opacity=reducedMotion?0.95:0.72+0.28*Math.sin(elapsed*3.2);
+      christmasPointsMats[1].opacity=reducedMotion?0.95:0.72-0.28*Math.sin(elapsed*3.2);
+    }
     /* particules */
     for(var pi=particles.length-1;pi>=0;pi--){
       var pt=particles[pi]; pt.t+=dt;
@@ -5363,7 +5765,7 @@ function applyToggles(){
 }
 document.getElementById("btnSound").addEventListener("click",function(){
   state.sound=!state.sound; applyToggles(); save(true);
-  if(state.sound) sfx.select();
+  if(state.sound){ sfx.select(); if(state.christmas) sfx.bells(); }
   toast(state.sound?"Son activé":"Son coupé");
 });
 document.getElementById("btnVib").addEventListener("click",function(){
@@ -5394,6 +5796,7 @@ document.getElementById("btnUndo").addEventListener("click",function(){
   if(typeof prev.pop==="number") state.pop=prev.pop;
   refreshAllTerrain();
   rebuildAllTiles(false); renderMissions();
+  if(state.christmas) refreshChristmasDecor();
   refreshUI(); save(true); syncAgents(); clearGhost();
   sfx.undo(); vibrate(20);
   toast("Action annulée.");
@@ -5447,6 +5850,7 @@ document.getElementById("btnSurprise").addEventListener("click",function(){
     cursor=end;
     if(cursor<order.length){ setTimeout(buildChunk,24); return; }
     surpriseBtn.disabled=false; surpriseBtn.style.opacity="";
+    if(state.christmas) refreshChristmasDecor();
     syncAgents(); checkMissions(); refreshUI(); save(true);
     plan.forEach(function(v,i){ if(v&&i%9===0) setTimeout(function(){burst(i,TOOL_BY_ID[v].color,10);},i*(powerful?12:6)); });
     sfx.mission(); vibrate([40,60,80]);
@@ -5484,6 +5888,7 @@ document.getElementById("btnRestartYes").addEventListener("click",function(){
   state.day=1; state.clock=8.2; state.speed=1;
   state.weather="clair"; state.weatherHours=6; state.temp=18;
   state.floodResist=0; state.safety=62; state.eventsWon=0; state.eventsLost=0;
+  state.christmas=false; updateChristmasButtons(); refreshChristmasDecor(); scheduleXmasBells();
   activeEvent=null; outageActive=false; clearEventVisuals(); refreshDikes(); refreshWeatherChip();
   document.getElementById("eventCard").classList.remove("show");
   dayAcc={income:0,upkeep:0}; lastDayReport={pop:0};
@@ -5597,7 +6002,7 @@ var TUTO_STEPS=[
    text:"En haut, tu suis tout : ton argent et ce que la ville gagne chaque jour, le nombre d'habitants, leur bonheur, plus l'heure et le jour. Les boutons à côté de l'heure mettent le temps en pause ou l'accélèrent. Dans le Menu, tu trouveras les besoins, les missions qui rapportent de l'argent et le journal de ta ville.",
    action:"Repère l'argent, les habitants et le bonheur, puis Suivant."},
   {title:"Attention, les événements !", target:"#btnMenu", pos:"bottom",
-   text:"La vie d'une ville n'est pas tranquille : pluie, inondation, voleurs, incendie, fête, marché... Quand un événement arrive, une carte s'affiche avec des choix et un compte à rebours : réagis vite, maire ! Dans le Menu, le bouton « Déclencher un événement surprise » te permet même d'en provoquer un.",
+   text:"La vie d'une ville n'est pas tranquille : pluie, inondation, voleurs, incendie, fête, marché... Quand un événement arrive, une carte s'affiche avec des choix et un compte à rebours : réagis vite, maire ! Dans le Menu, le bouton « Déclencher un événement surprise » te permet même d'en provoquer un. Et quand tu veux fêter : onglet Noël, un sapin géant et un marché à placer toi-même, puis « Lancer Noël » pour la neige, les guirlandes et les clochettes (rien d'obligatoire, tu peux ranger Noël quand tu veux).",
    action:"Retiens : événement = je choisis vite. Puis Suivant."},
   {title:"Ta ville est sauvegardée", target:".name-box", pos:"bottom",
    text:"Tout est sauvegardé automatiquement sur cet appareil : ta ville, ton argent, tes habitants. Tu peux renommer ta ville en haut à gauche, prendre une photo dans le Menu, et recommencer une nouvelle ville si tu veux. Le tutoriel ne reviendra pas tout seul, mais tu pourras le revoir depuis le Menu.",
@@ -5703,6 +6108,9 @@ if(state.pop>sim.capacity&&sim.capacity>0) state.pop=sim.capacity;
 refreshAllTerrain();
 rebuildAllTiles(false);
 renderMissions();
+updateChristmasButtons();
+refreshChristmasDecor();
+scheduleXmasBells();
 selectTool("house",false);
 applyToggles();
 applySpeed();
@@ -5714,7 +6122,9 @@ updateCamera(1);
 syncAgents();
 lastDayReport={pop:state.pop};
 if(hadSave&&sim.c.total>0){
-  addJournal("Bon retour à "+state.name+" : la ville a continué de vivre.");
+  addJournal(state.christmas
+    ? "Bon retour à "+state.name+" : Noël est toujours en ville, neige et guirlandes comprises."
+    : "Bon retour à "+state.name+" : la ville a continué de vivre.");
   if(state.tutorialDone) setTimeout(function(){ toast("Bon retour à "+state.name+" ! Pose des maisons, les habitants arrivent tout de suite.",3400); },600);
 }else{
   addJournal("Bienvenue, maire ! Immense terrain dégagé, rivière, lac et collines. Chaque bâtiment garde son jardin : rien n'est collé.");
